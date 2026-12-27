@@ -40,7 +40,8 @@ extension BrowserModel {
         }
         // The highlight starts now, even when the main actor cannot run the cleanup task right away.
         let deadline = clock.now.advanced(by: .seconds(SidebarPulse.duration) + .milliseconds(100))
-        let reveal = SidebarReveal(tabID: tab.id, token: (sidebarReveal?.token ?? 0) + 1, start: .now)
+        let reveal = SidebarReveal(tabID: tab.id, token: (sidebarScrollRequest?.token ?? 0) + 1, start: .now)
+        sidebarScrollRequest = reveal
         sidebarReveal = reveal
         Task { [weak self] in
             try? await clock.sleep(until: deadline, tolerance: nil)

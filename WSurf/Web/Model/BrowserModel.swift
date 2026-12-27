@@ -41,7 +41,9 @@ final class BrowserModel {
     }
     /// The tab whose title is being edited in the sidebar, if any. A row sets it while its field is open.
     var tabRenameID: UUID?
-    /// The tab the sidebar was last asked to show, and when; nil once its highlight is over. See `revealInSidebar`.
+    /// The list observes changes only. A busy layout can pick up the latest scroll after the highlight has ended.
+    var sidebarScrollRequest: SidebarReveal?
+    /// Only the active highlight. See `revealInSidebar`.
     var sidebarReveal: SidebarReveal?
 
     private let webViewFactory: (@MainActor () -> WKWebView)?

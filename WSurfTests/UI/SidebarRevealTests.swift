@@ -267,12 +267,36 @@ struct SidebarRevealTests {
         let before = try offset(of: rig)
 
         rig.browser.revealInSidebar(pages[80])
+        try #require(await waitUntil { rig.isOnScreen(target) }, "the lazy list reached the requested row")
         try await rig.settle(rounds: 20)
 
         #expect(try offset(of: rig) > before + 1_000, "the list went down to it")
         let center = try distanceFromCenter(of: target, in: rig)
         #expect(center < 60, "the row sits \(center) pt from the middle of the list")
         #expect(rig.isOnScreen(target))
+    }
+
+    @Test func aBusyFloatingListStillShowsTheLastTabAfterItsPulseEnds() async throws {
+        let rig = SidebarDriveRig(floating: true)
+        defer { rig.close() }
+        let pages = rig.addPages(160)
+        try await rig.settle()
+        let target = SidebarItem.tab(pages[80].id)
+        try #require(rig.frame(of: target) == nil)
+        let before = try offset(of: rig)
+
+        // Simulate a busy main actor. Both requests and the pulse cleanup land before the next layout.
+        rig.browser.revealInSidebar(pages[120])
+        rig.browser.revealInSidebar(pages[80])
+        try #require(rig.browser.sidebarReveal?.tabID == pages[80].id)
+        rig.browser.sidebarReveal = nil
+        try #require(await waitUntil { rig.isOnScreen(target) }, "the lazy list reached the latest requested row")
+        try await rig.settle(rounds: 20)
+
+        try #require(try offset(of: rig) > before + 1_000, "the scroll must outlive the highlight")
+        #expect(try distanceFromCenter(of: target, in: rig) < 60)
+        #expect(rig.isOnScreen(target))
+        #expect(rig.browser.sidebarReveal == nil, "scrolling does not restart the highlight")
     }
 
     @Test func aTabAtTheTopStopsAtTheTopEvenFromFarDown() async throws {

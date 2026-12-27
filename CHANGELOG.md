@@ -12,6 +12,7 @@ release notes will be added above this provenance record.
 - If the page changes while you decide, the client can ask again for the page now on screen. Declining still stops repeat requests. Taking over a tab stops running actions, and sharing it again lets the client start a new action.
 - Fixed a crash that could occur when WSurf first refreshed shared settings after you signed in to iCloud.
 - Fixed a timing issue that could leave a Chromium sign-in pop-up without password autofill or passkey support.
+- A busy sidebar now scrolls to the newest tab even if its highlight has already faded.
 
 ## 0.2.9 (build 41) — 2026-12-23
 

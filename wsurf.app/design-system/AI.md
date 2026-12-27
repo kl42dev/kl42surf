@@ -16,6 +16,7 @@ Use violet for the person’s actions on the website. Use mint to identify the a
 ## Describe what a person can do
 
 - Use the current US English menu and Settings labels. Show one observable action and result per example.
+- In the sidebar, scroll the newest addressed tab into view even if layout finishes after its highlight fades. Keep the two gentle pulses or one fade with Reduce Motion. Leave the list still during a drag, rename or manual scroll.
 - “Fully private. Fully yours.” is the homepage line. Explain the choices alongside it. A local model can process a request on the Mac. A selected external provider receives the request and the content included with it. iCloud sync is an explicit choice for each supported category.
 - In Website Settings, show the engine currently running the page. When sign-in temporarily keeps a different engine, reuse the sign-in explanation and name the saved website default. Reserve the submitted-request explanation for form submissions.
 - In **Settings → Sync → This Mac**, use a native text field for the local Mac name. In the full sidebar, show a compact uppercase name such as **STUDIO** beside an unloaded shared tab only while that Mac has recently reported the same tab loaded. Use the row’s text color and keep the close button accessible. Opening the tab here hides the label.
