@@ -5,6 +5,13 @@ This file preserves release notes inherited from the upstream
 describe upstream Linen releases, not releases published by WSurf. New WSurf
 release notes will be added above this provenance record.
 
+## 0.3.0 (build 42) — 2026-12-27
+
+- MCP clients can see when a tab is waiting for your approval. Asking for the same URL again while you decide returns the same tab ID. The page stays private until you approve it.
+- **Open and Share** lets the requesting connection control the tabs it opens on that website for the rest of the session. Parallel requests for the same website share one prompt. Other connections and your existing tabs keep their own permissions.
+- If the page changes while you decide, the client can ask again for the page now on screen. Declining still stops repeat requests. Taking over a tab stops running actions, and sharing it again lets the client start a new action.
+- Fixed a crash that could occur when WSurf first refreshed shared settings after you signed in to iCloud.
+
 ## 0.2.9 (build 41) — 2026-12-23
 
 - WSurf checks which iCloud environment owns the saved sync state before connecting. If it can’t verify a match, Settings → Sync explains why sharing is paused. Your local profiles remain available.
