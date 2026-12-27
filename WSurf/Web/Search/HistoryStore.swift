@@ -617,7 +617,7 @@ final class HistoryStore {
         if let hit = searchCache[key] {
             return hit
         }
-        guard let pattern = FTS5Pattern(matchingAllPrefixesIn: needle) else { return [] }
+        guard let pattern = Self.prefixPattern(for: needle) else { return [] }
         if searchesInFlight.insert(key).inserted {
             let version = dataVersion
             backgroundSearchCount += 1
@@ -647,7 +647,17 @@ final class HistoryStore {
         withMutation(keyPath: \.searchRevision) { storedSearchRevision += 1 }
     }
 
-    private nonisolated static func fetchMatches(_ db: Database, _ pattern: FTS5Pattern, limit: Int) throws -> [Entry] {
+    /// GRDB opens temporary databases to tokenize and validate each query. A single ASCII
+    /// word needs only case folding and the prefix marker. Lowercasing also keeps AND,
+    /// NOT and OR literal. Bind the result as a MATCH argument in either case.
+    private nonisolated static func prefixPattern(for needle: String) -> String? {
+        if !needle.isEmpty, needle.utf8.allSatisfy(WordPrefixes.isLetterOrDigit) {
+            return needle.lowercased() + "*"
+        }
+        return FTS5Pattern(matchingAllPrefixesIn: needle)?.rawPattern
+    }
+
+    private nonisolated static func fetchMatches(_ db: Database, _ pattern: String, limit: Int) throws -> [Entry] {
         try Entry.fetchAll(
             db,
             sql: """
@@ -686,7 +696,7 @@ final class HistoryStore {
     private func searchEverything(_ query: String, limit: Int) -> [Entry] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !needle.isEmpty else { return Array(entries.prefix(limit)) }
-        guard let pattern = FTS5Pattern(matchingAllPrefixesIn: needle) else { return [] }
+        guard let pattern = Self.prefixPattern(for: needle) else { return [] }
         flushPendingTitles()
         return read { db in try Self.fetchMatches(db, pattern, limit: limit) } ?? []
     }
@@ -715,7 +725,7 @@ final class HistoryStore {
             } ?? []
         }
 
-        guard let pattern = FTS5Pattern(matchingAllPrefixesIn: needle) else { return [] }
+        guard let pattern = Self.prefixPattern(for: needle) else { return [] }
         return read { db in
             try Entry.fetchAll(
                 db,

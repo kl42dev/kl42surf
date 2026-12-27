@@ -13,6 +13,7 @@ release notes will be added above this provenance record.
 - Fixed a crash that could occur when WSurf first refreshed shared settings after you signed in to iCloud.
 - Fixed a timing issue that could leave a Chromium sign-in pop-up without password autofill or passkey support.
 - A busy sidebar now scrolls to the newest tab even if its highlight has already faded.
+- WSurf prepares history suggestions faster as you type words made up of English letters and digits in the address field.
 
 ## 0.2.9 (build 41) — 2026-12-23
 

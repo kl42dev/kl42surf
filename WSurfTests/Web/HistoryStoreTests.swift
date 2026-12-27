@@ -258,6 +258,25 @@ struct HistoryStoreTests {
         #expect(store.search("cumenta").isEmpty)
     }
 
+    @Test func fullTextPrefixesFindTheSamePagesAsGRDB() throws {
+        let (store, database) = makeStore()
+        store.record(url: "https://example.com/first", title: "Android Notebook 007 Nearfield")
+        store.record(url: "https://example.com/second", title: "Orchard A3beta Škola Café")
+        store.record(url: "https://example.com/third", title: "Android 008 Cafe")
+
+        let queries = ["AND", "NOT", "OR", "NEAR", "007", "a3B", "aNdR", "Ško", "CAFÉ", "and 007", "and-008", "a3b*", "title:android", "***"]
+        for query in queries {
+            let expected = try database.writer.read { db -> Set<String> in
+                guard let pattern = FTS5Pattern(matchingAllPrefixesIn: query) else { return [] }
+                return try String.fetchSet(db, sql: "SELECT url FROM historyPage_ft WHERE historyPage_ft MATCH ?", arguments: [pattern])
+            }
+            let full = HistoryQuery(terms: query, dateRange: nil)
+            #expect(Set(store.search(matching: full).map(\.url)) == expected, "full history: \(query)")
+            let dated = HistoryQuery(terms: query, dateRange: Date.distantPast..<Date.distantFuture)
+            #expect(Set(store.search(matching: dated).map(\.url)) == expected, "dated history: \(query)")
+        }
+    }
+
     /// Waits for the background read of a search to land, as a view that read the rows would be told.
     private func waitForSearch(of store: HistoryStore, after revision: Int) async {
         for _ in 0..<400 where store.searchRevision == revision {
