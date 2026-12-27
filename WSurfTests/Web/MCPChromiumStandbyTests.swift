@@ -474,11 +474,12 @@ struct MCPChromiumStandbyTests {
         #expect(browser.tabs.map(\.id) == [owner?.id].compactMap { $0 })
         #expect(browser.history.visits.isEmpty)
 
-        var injected = false
+        var failedPreparation: Task<Void, Error>?
         if failPreparation {
             native?.devTools.commandObserver = { method, _ in
-                guard method == "Security.enable", !injected else { return }
-                injected = true
+                guard method == "Security.enable", failedPreparation == nil else { return }
+                // The approval can finish after the failure has already cleared the page's task.
+                failedPreparation = native?.preparation
                 throw ChromiumError.protocolFailure("One-time setup failure")
             }
         }
@@ -496,9 +497,9 @@ struct MCPChromiumStandbyTests {
         let opened = try #require(browser.tabs.first { $0 !== owner })
         #expect(opened.liveView?.chromium === native)
         if failPreparation {
-            let preparation = try #require(native?.preparation)
+            try #require(await waitUntil { failedPreparation != nil })
+            let preparation = try #require(failedPreparation)
             await #expect(throws: ChromiumError.self) { try await preparation.value }
-            #expect(injected)
             #expect(native?.preparation == nil)
         }
         if firstTab {

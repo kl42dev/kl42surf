@@ -97,7 +97,7 @@ struct SidebarRevealTests {
 
     /// A page that is opened from `opener` and has an address, without a web view: the tab goes where a new tab goes.
     @discardableResult
-    private func open(_ browser: BrowserModel, after opener: BrowserTab? = nil) -> BrowserTab {
+    private func open(_ browser: BrowserModel, after opener: BrowserTab? = nil, clock: some Clock<Duration> = ContinuousClock()) -> BrowserTab {
         let address = "https://new-\(UUID().uuidString.prefix(8).lowercased()).example/"
         let url = URL(string: address)
         let tab = browser.makeTab(for: url, restoring: true)
@@ -105,7 +105,7 @@ struct SidebarRevealTests {
         tab.pageTitle = address
         tab.deferRestore(state: nil, url: url)
         browser.insert(tab, after: opener)
-        browser.revealInSidebar(tab)
+        browser.revealInSidebar(tab, clock: clock)
         return tab
     }
 
@@ -179,10 +179,17 @@ struct SidebarRevealTests {
 
     @Test func theRequestEndsWithThePulse() async throws {
         let browser = model()
-        open(browser)
-        try #require(browser.sidebarReveal != nil)
-        let ended = await waitUntil(timeout: .seconds(SidebarPulse.duration + 0.4)) { browser.sidebarReveal == nil }
-        #expect(ended, "the request is over once the pulse is, with its margin")
+        let clock = TestClock()
+        let tab = open(browser, clock: clock)
+        // Advance before the cleanup task gets the main actor, as on a busy window.
+        clock.advance(by: .seconds(SidebarPulse.duration))
+        try #require(await waitUntil { clock.pendingCount == 1 })
+        clock.advance(by: .milliseconds(99))
+        #expect(clock.pendingCount == 1)
+        #expect(browser.sidebarReveal?.tabID == tab.id)
+        clock.advance(by: .milliseconds(1))
+        #expect(clock.pendingCount == 0)
+        #expect(await waitUntil { browser.sidebarReveal == nil })
     }
 
     @Test func aTabThatLandsInAShutFolderOpensItAndOnlyThat() {

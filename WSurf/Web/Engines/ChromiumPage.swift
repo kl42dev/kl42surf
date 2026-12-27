@@ -105,6 +105,7 @@ final class ChromiumPage: NSView {
     var pendingPopups: [Int32: ChromiumPage] = [:]
     /// While CEF makes this pop-up page's browser: its address, and the end of its opener's hold on it.
     private var popupInCreation: (address: URL, release: @MainActor () -> Void)?
+    private var awaitsPopupCommit = false
     private var popupWaiters: [CheckedContinuation<Void, Never>] = []
     /// How a link chosen from the context menu is opened.
     nonisolated enum LinkOpening {
@@ -282,6 +283,7 @@ final class ChromiumPage: NSView {
                 throw ChromiumError.closed
             }
             _ = attached
+            awaitsPopupCommit = popup
             preparation = Task { [weak self] in
                 guard let self else { throw ChromiumError.closed }
                 try await prepareDocument(popup: popup)
@@ -711,6 +713,17 @@ final class ChromiumPage: NSView {
     func didStartLoad() {
         mainFrameGeneration &+= 1
         guard !initialDocument, !awaitingNativeNavigation, !closing, !isClosed else { return }
+        // CEF reports the commit even when DevTools finished setup on the blank document
+        // and missed Page.frameNavigated. Serialize the checks so each script runs once.
+        if awaitsPopupCommit, let initial = preparation {
+            awaitsPopupCommit = false
+            let generation = mainFrameGeneration
+            preparation = Task { [weak self] in
+                try await initial.value
+                guard let self, !closing, !isClosed, !Task.isCancelled, generation == mainFrameGeneration else { return }
+                await devTools.runScriptsInEarlierDocuments()
+            }
+        }
         updateNativeSecurity()
         owner?.isLoading = true
     }

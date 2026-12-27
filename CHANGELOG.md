@@ -11,6 +11,7 @@ release notes will be added above this provenance record.
 - **Open and Share** lets the requesting connection control the tabs it opens on that website for the rest of the session. Parallel requests for the same website share one prompt. Other connections and your existing tabs keep their own permissions.
 - If the page changes while you decide, the client can ask again for the page now on screen. Declining still stops repeat requests. Taking over a tab stops running actions, and sharing it again lets the client start a new action.
 - Fixed a crash that could occur when WSurf first refreshed shared settings after you signed in to iCloud.
+- Fixed a timing issue that could leave a Chromium sign-in pop-up without password autofill or passkey support.
 
 ## 0.2.9 (build 41) — 2026-12-23
 
