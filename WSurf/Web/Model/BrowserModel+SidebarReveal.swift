@@ -22,7 +22,7 @@ extension BrowserModel {
 
     /// Opens the folders that are shut around `tab` (only those: nothing else opens) and asks the sidebar to show its
     /// row. Clicking or switching to an existing tab never comes here.
-    func revealInSidebar(_ tab: BrowserTab) {
+    func revealInSidebar(_ tab: BrowserTab, clock: some Clock<Duration> = ContinuousClock()) {
         let item = SidebarItem.tab(tab.id)
         guard tabsByID[tab.id] === tab, !tab.isClosed, isShown(item), !hiddenSidebarTabIDs.contains(tab.id) else { return }
         var opened = false
@@ -38,10 +38,13 @@ extension BrowserModel {
         if opened {
             scheduleSave()
         }
-        let reveal = SidebarReveal(tabID: tab.id, token: (sidebarReveal?.token ?? 0) + 1, start: .now)
+        // The highlight starts now, even when the main actor cannot run the cleanup task right away.
+        let deadline = clock.now.advanced(by: .seconds(SidebarPulse.duration) + .milliseconds(100))
+        let reveal = SidebarReveal(tabID: tab.id, token: (sidebarScrollRequest?.token ?? 0) + 1, start: .now)
+        sidebarScrollRequest = reveal
         sidebarReveal = reveal
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(SidebarPulse.duration + 0.1))
+            try? await clock.sleep(until: deadline, tolerance: nil)
             guard let self, sidebarReveal == reveal else { return }
             sidebarReveal = nil
         }

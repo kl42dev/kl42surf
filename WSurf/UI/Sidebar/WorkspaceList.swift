@@ -251,7 +251,8 @@ struct WorkspaceList<TopBar: View, BottomBar: View>: View {
         .onScrollPhaseChange { _, phase in
             isScrolling = phase == .interacting || phase == .decelerating
         }
-        .onChange(of: browser.sidebarReveal) { _, reveal in
+        // A newly mounted list must not replay a scroll from when the sidebar was hidden.
+        .onChange(of: browser.sidebarScrollRequest) { _, reveal in
             guard let reveal else { return }
             Task { @MainActor in await show(reveal, with: proxy) }
         }
@@ -322,7 +323,10 @@ struct WorkspaceList<TopBar: View, BottomBar: View>: View {
                     try? await Task.sleep(for: .milliseconds(16))
                 }
             }
-            guard browser.sidebarReveal == reveal, drag == nil, !isScrolling else { return }
+            guard browser.sidebarScrollRequest == reveal, drag == nil, !isScrolling,
+                  browser.folderRenameID == nil, browser.tabRenameID == nil,
+                  let tab = browser.tab(id: reveal.tabID), !tab.isClosed, browser.isShown(tab),
+                  !browser.hiddenSidebarTabIDs.contains(tab.id) else { return }
             proxy.scrollTo(step.item, anchor: step.anchor)
         }
     }
