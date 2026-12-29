@@ -1,10 +1,12 @@
 # Two-Mac CloudKit transport trial
 
-Studio creates a synthetic marker in the WSurf private CloudKit Development database.
+Studio creates a synthetic marker in the private CloudKit Development database for `iCloud.dev.kl42.surf`.
 Air acknowledges it. Studio reads the reply and clears the marker's encrypted payload.
 Each trial addresses one UUID-named `Device` record in the reusable private zone
 `wsurf-development-transport-v2`. The helper runs as a background-only bundle with
-the WSurf app ID, Development container and development push entitlements.
+the `dev.kl42.surf` app ID, Development container and development push entitlements.
+Use the kl42 Surf development profile. The helper keeps its historical
+`WSurfCloudTransport` executable name.
 
 Use the physical Studio and Air covered by the selected profile, with users already
 signed in to the same Apple Account for iCloud. The helper hashes the Mac product
@@ -26,7 +28,7 @@ python3 -B Tools/CloudKitTransportProbe/build.py self-test
 
 ## Automated website settings trial
 
-For the 0.2.0 (32) trial, complete full minor validation and required CI on the
+Before a live trial, complete full minor validation and required CI on the
 reviewed merge to `main`. Build and sign the helper at that same commit using
 the instructions below. Studio and Air can use the owner's existing macOS
 sessions signed into the same personal Apple Account. Each needs access to the
@@ -40,7 +42,7 @@ one endpoint when running on that Mac.
 
 ```sh
 python3 -B Tools/CloudKitTransportProbe/settings_pair.py \
-  "$PROBE_ZIP" "$PROBE_SHA256" "$PWD/build/icloud-transport/settings-trial-32" \
+  "$PROBE_ZIP" "$PROBE_SHA256" "$PWD/build/icloud-transport/settings-trial" \
   --studio "$STUDIO_SSH" --air "$AIR_SSH"
 ```
 
@@ -83,7 +85,7 @@ error and any cleanup error. A successfully aborted trial can be repeated with
 a fresh evidence directory.
 
 This checks the feature record codec, conditional CloudKit delivery and reset
-in the owner's Development database. The probe does not launch WSurf, list
+in the owner's Development database. The probe does not launch kl42 Surf, list
 zones, open user profiles or use Keychain, passkeys, vaults, or production
 browsing data. The raw `Device` marker trial below remains available separately.
 
@@ -153,5 +155,5 @@ After a lost cleanup response, a second cleanup accepts the empty payload.
 The marker uses the encrypted `payload` field on record type `Device`. A first
 Development write can initialize this type in its schema.
 A successful round trip verifies private CloudKit transport for the two Macs.
-The WSurf tab-sharing and vault acceptance tests exercise separate UI and passkey
-paths using disposable data. [WSurf signing and device trials](../../RELEASING.md#test-icloud-with-an-apple-development-signature)
+The kl42 Surf tab-sharing and vault acceptance tests exercise separate UI and passkey
+paths using disposable data. [kl42 Surf signing and device trials](../../RELEASING.md#test-icloud-with-an-apple-development-signature)

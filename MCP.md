@@ -51,7 +51,7 @@ Configuration…** asks for a name, pairs an app under that name and copies a
 configuration that holds its token. The copy carries the concealed-item marker
 that clipboard managers honor; keep it private anyway.
 
-The `WSurf --mcp` relay reads the variable and writes one hello line on the
+The kl42 Surf relay reads the variable and writes one hello line on the
 socket before any MCP traffic: `{"wsurf":"hello","v":1,"token":"…"}`. The line
 is at most 512 bytes and must arrive within 2 seconds. kl42 Surf compares hashes in
 constant time and binds the connection to the paired client. A first line that
@@ -90,9 +90,12 @@ could not read. Every app asks for approval each time it connects.
 
 ### Tool profiles
 
-`WSurf --mcp --tools=core` lists and accepts only kl42 Surf's own tools, `--tools=playwright` only the Playwright MCP aliases,
-and `--tools=all` (the default) both. A call to a tool outside the profile is refused as an unknown tool. An unknown profile
-name stops the relay with an error. A smaller catalog saves a client's context; the tools behave the same in every profile.
+Run the kl42 Surf executable with `--mcp` and choose a tool profile.
+Use `--tools=core` for the native tools, `--tools=playwright` for the Playwright
+MCP aliases or `--tools=all` (the default) for both. The relay treats a tool
+outside the selected profile as unknown. An unknown profile name stops the
+relay with an error. A smaller catalog saves client context. Tools behave
+the same in every profile.
 
 ### Per-app policy
 
@@ -437,8 +440,8 @@ and always answers. A Playwright name acts on the tab that was current when the 
 can show a sheet or change what the user sees (`requestAccess`, `requestUserLogin`, `newTab`, `navigate`, `switchTab`,
 `closeTab`, `openComparison`, `compareTabs` and the matching Playwright names) also take one global turn. Joining an existing tab approval needs no additional turn. Taking over a tab,
 stopping a connection or its window, or disconnecting cancels the running calls and ends the waiting ones without running them.
-Through `WSurf --mcp`, a client's cancellation of one request (`notifications/cancelled`) is passed on for that request only;
-the connection, its access and the calls beside it continue.
+The relay forwards a client's cancellation (`notifications/cancelled`) for that request alone.
+The connection, its access and the other calls continue.
 
 ### Background pointer and keyboard input
 
@@ -1175,7 +1178,7 @@ tool arguments, typed text, page content or tool output. The log lives in memory
 
 ## Implementation
 
-`WSurf --mcp` starts a relay before initializing AppDelegate, profiles, databases,
+Launching kl42 Surf with `--mcp` starts a relay before initializing AppDelegate, profiles, databases,
 or WebKit. It keeps a standard MCP stdio session alive independently of the
 browser and forwards tool calls over a Unix socket. Browser connections are
 initialized on demand, including after a restart; sharing grants and observations

@@ -123,7 +123,7 @@ Once, in the Apple Developer portal:
 3. Open Profiles and add a Developer ID profile.
 4. Select the `dev.kl42.surf` App ID and your Developer ID Application
    certificate.
-5. Give the profile a name, for example `WSurf Developer ID`. Do not use the
+5. Give the profile a name, for example `kl42 Surf Developer ID`. Do not use the
    characters `&`, `<` or `>`. The export step puts the name in a plist.
 6. Download the profile as `kl42surf.provisionprofile`.
 7. Check that the host profile grants the Keychain group, associated domain,

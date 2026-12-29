@@ -35,10 +35,16 @@ a disconnected target but never open suggestions or trigger metadata lookups.
 Only a visible, populated panel runs the geometry watcher; ownership, policy and
 origin are still revalidated before presentation and around authenticated filling.
 Typing or dismissal requires another focus/click interaction to reopen the panel.
-Any dismissal ends the interaction, also one WSurf makes itself (Escape, a click
-elsewhere, another window, a lookup that found nothing): the next focus or click
-on the same field, which the page script reports with the same field token,
-starts a new lookup instead of being taken for the old one.
+Escape, a click elsewhere, switching windows or an empty lookup ends the
+interaction. The next focus or click starts a new lookup even if the script
+reports the same field token.
+
+In WebKit, the main frame of `https://accounts.google.com` can already show
+an email chooser below the username field. When kl42 Surf has suggestions,
+it offers a **Passwords** button first. Typing, arrow keys and Return still
+reach the field. Click the button or press Option–Down Arrow to see the list.
+It opens above the field when there is room for the controls and a result.
+Password fields and Chromium keep their usual behavior.
 
 A password or verification-code list holds only accounts saved for the page's
 exact origin. When it would be empty but an unlocked vault holds accounts (for
@@ -109,7 +115,7 @@ choosing the row puts a small native field, named for the frame's site, over the
 subview of its content view, never a popover or panel: the list needs the key window), and focuses it. The code the person picks
 in the system's list is inserted into that field whole, or typed and confirmed with Return (3 to 12 letters and digits), and fills
 that one field through the transport a vault code uses, only while the request, its frame, document and field are unchanged
-(`validate`, then the page script's own checks at dispatch). WSurf never reads Messages or Mail. Escape, a click elsewhere, losing
+(`validate`, then the page script's own checks at dispatch). kl42 Surf never reads Messages or Mail. Escape, a click elsewhere, losing
 focus, a navigation or load, another tab, the window resigning key, moving, resizing or closing, an agent taking the tab, or three
 minutes end it with nothing filled; the field is emptied and its editor's undo is off, so the code is in no log, Input History,
 pasteboard, undo store or vault. The row is never in a private window, in a tab an agent controls, or for a password field.
@@ -217,8 +223,9 @@ exercised end to end:
   Key…", which hands the same request to the system's authenticator (passkeys
   in Apple Passwords, a phone, a security key). Nothing is handed over unless
   the user chooses that. Private tabs use the system's authenticator directly.
-  The vault's own unlock passkey (relying party wsurf.app) is a separate
-  native ceremony and is not part of this.
+  The vault uses a separate native unlock passkey for `kl42.dev`. Before
+  testing a signed build, verify the [domain association](../../../RELEASING.md#nosco-distribution-prerequisites).
+  WSurf’s unlock passkey remains with WSurf.
 
 ### Pick Credential…
 

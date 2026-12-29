@@ -453,6 +453,6 @@ Code from Linen retains its [Apache 2.0 license](LICENSES/Apache-2.0.txt)
 and attribution as described in [NOTICE](NOTICE).
 
 Preserve existing copyright notices and SPDX headers. For new kl42 Surf files
-that support comments, use `SPDX-FileCopyrightText: 2026 WSurf Agency` and
+that support comments, use `SPDX-FileCopyrightText: 2026 Nosco d.o.o.` and
 `SPDX-License-Identifier: MIT`. For files containing both Linen code and
 kl42 Surf changes, use `SPDX-License-Identifier: Apache-2.0 AND MIT`.
