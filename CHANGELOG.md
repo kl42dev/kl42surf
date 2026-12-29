@@ -5,6 +5,10 @@ This file preserves release notes inherited from the upstream
 describe upstream Linen releases, not releases published by WSurf. New WSurf
 release notes will be added above this provenance record.
 
+## Unreleased
+
+- On Google’s email step in WebKit, use **Passwords** or **Option–Down Arrow** to show saved logins. The browser no longer opens its account list on top of another email chooser when the field receives focus.
+
 ## 0.3.0 (build 42) — 2026-12-27
 
 - MCP clients can see when a tab is waiting for your approval. Asking for the same URL again while you decide returns the same tab ID. The page stays private until you approve it.

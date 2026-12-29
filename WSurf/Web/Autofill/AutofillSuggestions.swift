@@ -217,7 +217,7 @@ final class AutofillSuggestions {
         if let panel {
             panel.parent?.removeChildWindow(panel)
             panel.orderOut(nil)
-            panel.contentView = nil
+            panel.discardContent()
         }
         panel = nil; self.page = nil; searchIndex = nil; choose = nil; selection.state = .init(rowCount: 0)
         navigation = nil; loading = nil
@@ -555,6 +555,10 @@ extension AutofillSuggestions {
             }
             self.fill(id, request: request, in: page)
         }
+        if page.engine == .webKit, request.kind == .password, request.typeToSearch,
+           request.frame.isMainFrame, origin == "https://accounts.google.com" {
+            panel.offerPasswords(near: field, within: area)
+        }
         window.addChildWindow(panel, ordered: .above); panel.orderFront(nil)
         AutofillDiagnostics.note(.dropdownShown, kind: request.kind, count: records.count)
         observe(page, window: window)
@@ -607,6 +611,16 @@ extension AutofillSuggestions {
             return event
         }
         guard event.type == .keyDown, let page, let index = searchIndex, pageHasFocus ?? Self.isFocused(page) else { dismiss(); return event }
+        if let panel, panel.offersPasswords {
+            // The system chooser owns ordinary typing, arrows and Return until disclosure.
+            if event.keyCode == 125, event.modifierFlags.intersection([.command, .option, .control, .shift]) == .option {
+                if !event.isARepeat { panel.revealPasswords() }
+                hold(event.keyCode)
+                return nil
+            }
+            if event.keyCode == 53 { dismiss() }
+            return event
+        }
         let explicitSearch = selection.state.isExplicitSearch
         let key = AutofillSuggestionSearch.KeyInput(event, acceptsComposedText: explicitSearch)
         let modifiers: NSEvent.ModifierFlags = explicitSearch ? [.command, .control] : [.command, .control, .option]
