@@ -102,10 +102,10 @@ struct MCPTransportTests {
     }
 
     @Test(.timeLimit(.minutes(1))) func localSocketAcceptsObjectValuedInitializationCapabilities() async throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let endpoint = directory + "/browser.sock"
-        let server = MCP.Server(name: "WSurf fixture", version: "1")
+        let server = MCP.Server(name: "kl42 Surf fixture", version: "1")
         let listener = try LocalMCPListener(path: endpoint) { connection in
             Task {
                 do {
@@ -131,11 +131,11 @@ struct MCPTransportTests {
         let result = try #require(object["result"] as? [String: Any])
         #expect(result["protocolVersion"] as? String == "2025-06-18")
         let info = try #require(result["serverInfo"] as? [String: Any])
-        #expect(info["name"] as? String == "WSurf fixture")
+        #expect(info["name"] as? String == "kl42 Surf fixture")
     }
 
     @Test(.timeLimit(.minutes(1))) func relayAcceptsObjectValuedInitializationWithoutBrowserAccess() async throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         let pair = await InMemoryTransport.createConnectedPair()
         try await pair.server.connect()
         try await pair.client.connect()
@@ -166,7 +166,7 @@ struct MCPTransportTests {
     }
 
     @Test(.timeLimit(.minutes(1))) func relayCanStartBeforeBrowserAndRecoverAfterItLaunches() async throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let endpoint = directory + "/browser.sock"
         let pair = await InMemoryTransport.createConnectedPair()
@@ -195,7 +195,7 @@ struct MCPTransportTests {
     }
 
     @Test(.timeLimit(.minutes(1))) func relayFailsInterruptedActionsWithoutReplayingThem() async throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let endpoint = directory + "/browser.sock"
         let probe = SuspendedRelayCall()
@@ -243,7 +243,7 @@ struct MCPTransportTests {
     /// Two calls run side by side through the relay; the client cancels one. Only that request is cancelled in WSurf: the socket
     /// stays up (so the connection keeps its grants and secrets), the other call returns, and the next call uses the same socket.
     @Test(.timeLimit(.minutes(1))) func relayCancelsOneRequestWithoutClosingTheConnection() async throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let endpoint = directory + "/browser.sock"
         let probe = CancellableRelayCall()
@@ -281,11 +281,11 @@ struct MCPTransportTests {
         #expect(await waitUntil { await probe.started == 1 })
         let quick = try await client.send(CallTool.request(.init(name: "listTabs")))
         try await client.cancelRequest(slow.requestID, reason: "test")
-        #expect(await waitUntil { await probe.cancelled == 1 }, "WSurf cancelled the one request")
+        #expect(await waitUntil { await probe.cancelled == 1 }, "kl42 Surf cancelled the one request")
         let answer = try await quick.value
         #expect(answer.isError != true, "the call beside it returned")
         let (_, again) = try await client.callTool(name: "listTabs")
-        #expect(again == false, "the next call still reaches WSurf")
+        #expect(again == false, "the next call still reaches kl42 Surf")
         #expect(connections == 1, "the relay kept its one socket")
         await client.disconnect()
         try await running.value
@@ -294,7 +294,7 @@ struct MCPTransportTests {
     @Test func enablementSurvivesShutdownAndExplicitDisablePersists() async throws {
         let name = AppDatabase.defaultsSuite("wsurf-mcp-preference-test-\(UUID().uuidString)")
         let defaults = try #require(UserDefaults(suiteName: name))
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         defer {
             defaults.removePersistentDomain(forName: name)
             try? FileManager.default.removeItem(atPath: directory)
@@ -319,7 +319,7 @@ struct MCPTransportTests {
     }
 
     @Test func privateFocusDeniesNewConnectionsWithoutRetargetingExistingOnes() async throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let browser = BrowserModel(database: .temporary())
         let privateBrowser = BrowserModel(context: .shared(for: .privateBrowsing()), windowID: UUID())
@@ -467,7 +467,7 @@ struct MCPTransportTests {
     }
 
     @Test func endpointRejectsInsecureDirectoriesAndCompetingListeners() throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         #expect(mkdir(directory, 0o755) == 0)
         #expect(throws: (any Error).self) {
@@ -482,7 +482,7 @@ struct MCPTransportTests {
     }
 
     @Test func standardClientCanDiscoverToolsWithoutBrowserAccess() async throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         let endpoint = directory + "/browser.sock"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let browser = BrowserModel(database: .temporary())
@@ -515,7 +515,7 @@ struct MCPTransportTests {
     }
 
     @Test(.timeLimit(.minutes(1))) func bundledStdioRelaySurvivesBrowserRestartAndExitsOnEOF() async throws {
-        let directory = "/tmp/wsurf-mcp-test-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-test-\(UUID().uuidString)"
         let endpoint = directory + "/browser.sock"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let browser = BrowserModel(database: .temporary())

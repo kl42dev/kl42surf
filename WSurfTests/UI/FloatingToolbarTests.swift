@@ -304,7 +304,7 @@ struct FloatingToolbarTests {
         #expect(panel.isExcludedFromWindowsMenu)
         #expect(!panel.isReleasedWhenClosed)
         #expect(!panel.isRestorable)
-        #expect(panel.accessibilityLabel() == String(localized: "WSurf Toolbar"))
+        #expect(panel.accessibilityLabel() == String(localized: "kl42 Surf Toolbar"))
         #expect(panel.accessibilitySubrole() == .floatingWindow)
     }
 

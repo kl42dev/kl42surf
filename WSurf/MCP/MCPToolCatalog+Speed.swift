@@ -87,12 +87,12 @@ nonisolated extension MCPToolCatalog {
                     required: false),
             ]
             note =
-                " With x and y, or pointer true, WSurf hit-tests the point and sends trusted pointer input: through DevTools on Chromium, "
+                " With x and y, or pointer true, kl42 Surf hit-tests the point and sends trusted pointer input: through DevTools on Chromium, "
                 + "also in a background tab without moving the user's cursor or focus; a background WebKit tab refuses. File inputs, "
                 + "password reveal toggles on a protected form, and consequential buttons keep their protections."
         case "hoverOnPage":
             added = [pointerX, pointerY]
-            note = " Or give x and y. On Chromium the pointer is a DevTools pointer, so it works in a background tab and WSurf need not be active."
+            note = " Or give x and y. On Chromium the pointer is a DevTools pointer, so it works in a background tab and kl42 Surf need not be active."
         case "scrollPage":
             added = [pointerX, pointerY]
             note = " With x and y the wheel scrolls whatever is under that point (DevTools wheel input on Chromium)."

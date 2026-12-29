@@ -76,8 +76,8 @@ struct CredentialFilesSection: View {
             Button("Cancel", role: .cancel) { opening = nil }
         } message: { _ in
             Text("""
-                WSurf decrypts a copy for the app you choose. That app can keep its own copy, for example in its recent documents. \
-                WSurf removes its copy when the vault locks or WSurf quits.
+                kl42 Surf decrypts a copy for the app you choose. That app can keep its own copy, for example in its recent documents. \
+                kl42 Surf removes its copy when the vault locks or kl42 Surf quits.
                 """)
         }
     }

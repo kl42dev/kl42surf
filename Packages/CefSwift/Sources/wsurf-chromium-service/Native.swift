@@ -95,7 +95,7 @@ enum Clock {
     }
 }
 
-private let logger = Logger(subsystem: "io.wsagency.wsurf.chromium-service", category: "service")
+private let logger = Logger(subsystem: "dev.kl42.surf.chromium-service", category: "service")
 
 /// One line to the unified log. The service never writes a CDP payload, a URL or a cookie here (plan §1.8): only its own
 /// lifecycle, so the lines are public.

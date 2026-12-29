@@ -133,7 +133,7 @@ struct ChromiumFingerprintTests {
             #expect(genuineHeaders["sec-ch-ua"]?.isEmpty == false)
             #expect(genuineHeaders["user-agent"] == genuine.userAgent)
 
-            #expect(overridden.userAgent == "\(genuine.userAgent) WSurf/\(UpdateFeed.currentVersion)")
+            #expect(overridden.userAgent == "\(genuine.userAgent) kl42Surf/\(UpdateFeed.currentVersion)")
             #expect(overridden.worker == overridden.userAgent)
             #expect(overridden.hints == genuine.hints)
             #expect(overridden.wsurfKeys.isEmpty)

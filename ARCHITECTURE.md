@@ -1,7 +1,7 @@
 <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
 # Architecture
 
-WSurf is a macOS SwiftUI app with default WebKit and on-demand embedded Chromium
+kl42 Surf is a macOS SwiftUI app with default WebKit and on-demand embedded Chromium
 through CEF. Swift 6 strict concurrency and Main Actor default isolation are enabled.
 
 ## Runtime structure
@@ -138,7 +138,7 @@ its pages, so each row uploads once.
 initialized until quit because CEF cannot be restarted in-process. Its AppKit
 application subclass is installed at startup without loading Chromium.
 The native child host view must be released to receive `on_before_close`; a
-tab closes that child, never the containing WSurf window.
+tab closes that child, never the containing kl42 Surf window.
 
 External-app approvals require a proven requesting origin and app identity.
 Ambiguous, inherited or opaque sources may request one-time consent but cannot
@@ -156,7 +156,7 @@ CEF frame IDs are not DevTools frame IDs. Ordinary JavaScript and permission
 operations retain their asynchronous live-document checks.
 
 A Chromium page's DevTools session reaches only the page's own renderer, so a
-cross-site (out-of-process) iframe got none of WSurf's page scripts. The session
+cross-site (out-of-process) iframe got none of kl42 Surf's page scripts. The session
 auto-attaches to each one (`Target.setAutoAttach`, flat protocol, the frame
 paused until its scripts are registered) and gives it a child `ChromiumDevTools`
 that sends with the frame's `sessionId` through the page's connection and keeps
@@ -294,7 +294,7 @@ everyday one) and the developer site before every removal.
 
 ## Assistant execution and context
 
-Providers propose actions. WSurf checks permissions, runs each action once, and
+Providers propose actions. kl42 Surf checks permissions, runs each action once, and
 saves its result in a checkpoint. Resuming an interrupted task preserves user
 answers and requires verification before retrying an action with an unknown outcome.
 Repeated failures or unchanged results eventually pause the task.

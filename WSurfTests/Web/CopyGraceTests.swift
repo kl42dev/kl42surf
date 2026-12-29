@@ -60,7 +60,7 @@ struct CopyGraceTests {
             account.totp = TOTPGenerator(secret: Self.seed, algorithm: .sha1, period: 30, digits: 8, issuer: "Example", userName: "ada")
             let prompt = Prompt()
             let clock = TestClock()
-            let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+            let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
             defer { pasteboard.releaseGlobally() }
             let grace = CopyGrace(now: { clock.now })
             let model = CredentialSettingsModel(
@@ -208,7 +208,7 @@ struct CopyGraceTests {
             let grace = CopyGrace(now: { graceClock.now })
             let account = VaultFixtures.account(password: "pw-secret")
             try await VaultManagerFixture.save([account], in: vault.vault)
-            let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+            let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
             defer { pasteboard.releaseGlobally() }
             let model = CredentialSettingsModel(
                 profile: vault.profile, pasteboard: pasteboard, manager: vault.manager, verifyUser: { try await prompt.verify($0) },
@@ -249,7 +249,7 @@ struct CopyGraceTests {
             let grace = CopyGrace(now: { graceClock.now })
             let account = VaultFixtures.account(password: "pw-secret")
             try await VaultManagerFixture.save([account], in: vault.vault)
-            let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+            let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
             defer { pasteboard.releaseGlobally() }
             let model = CredentialSettingsModel(
                 profile: vault.profile, pasteboard: pasteboard, manager: vault.manager, verifyUser: { try await prompt.verify($0) },
@@ -285,7 +285,7 @@ struct CopyGraceTests {
             var pasteboards: [NSPasteboard] = []
             for (vault, account) in zip(vaults, accounts) {
                 try await VaultManagerFixture.save([account], in: vault)
-                let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+                let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
                 pasteboards.append(pasteboard)
                 let model = CredentialSettingsModel(
                     profile: profile, pasteboard: pasteboard, manager: vault.manager, verifyUser: { try await prompt.verify($0) }, clock: clock

@@ -35,7 +35,7 @@ struct VoiceConversationUITests {
         let window = NSWindow(contentRect: NSRect(x: 80, y: 80, width: 360, height: 600),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        window.title = "WSurf voice UI verification"
+        window.title = "kl42 Surf voice UI verification"
         window.contentView = NSHostingView(rootView: VoiceChatPreview(coordinator: coordinator, session: session, space: space)
             .frame(width: 360, height: 600))
         window.makeKeyAndOrderFront(nil)

@@ -17,10 +17,16 @@ extension OnboardingUI {
                 WelcomeIntro(model: model) { revealed in
                     VStack(spacing: 0) {
                         Heading(
-                            title: "Welcome to WSurf",
+                            title: "Welcome to kl42 Surf",
                             caption: "A browser with a built-in assistant."
                         )
                         .introReveal(revealed, delay: 0)
+
+                        Text(verbatim: "by Noscode")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 6)
+                            .introReveal(revealed, delay: 0)
 
                         Actions(
                             primary: "Continue",
@@ -188,7 +194,7 @@ extension OnboardingUI {
             Screen {
                 Heading(
                     title: "Import your bookmarks",
-                    caption: "Import bookmarks from another browser, and open links from other apps in WSurf."
+                    caption: "Import bookmarks from another browser, and open links from other apps in kl42 Surf."
                 )
 
                 SettingsCard {
@@ -202,7 +208,7 @@ extension OnboardingUI {
 
                     DetailRow(
                         title: "Default browser",
-                        caption: "Open links from other apps in WSurf."
+                        caption: "Open links from other apps in kl42 Surf."
                     ) {
                         SettingsButton(
                             title: defaultBrowserButton,
@@ -222,7 +228,7 @@ extension OnboardingUI {
                 }
 
                 if model.handedOverToSystemSettings, !model.isDefaultBrowser {
-                    Text("In System Settings, choose WSurf as the default web browser.")
+                    Text("In System Settings, choose kl42 Surf as the default web browser.")
                         .font(Theme.Font.label)
                         .foregroundStyle(.secondary)
                         .padding(.top, 10)
@@ -249,13 +255,13 @@ extension OnboardingUI {
             Screen(scrollable: true) {
                 Heading(
                     title: "Your passwords, always yours",
-                    caption: "Bring logins, passkeys and 2FA codes from Apple Passwords into WSurf’s encrypted vault — nothing is deleted, and you can export back anytime."
+                    caption: "Bring logins, passkeys and 2FA codes from Apple Passwords into kl42 Surf’s encrypted vault — nothing is deleted, and you can export back anytime."
                 )
 
                 SettingsCard {
                     PasswordFactRow(
                         symbol: "lock.shield",
-                        title: "Why WSurf has its own vault",
+                        title: "Why kl42 Surf has its own vault",
                         caption: """
                             Works in both WebKit and Chromium tabs, supports per-Space vaults and optional end-to-end encrypted iCloud sync, \
                             and keeps credentials isolated from AI assistants unless you approve.
@@ -276,7 +282,7 @@ extension OnboardingUI {
                         symbol: "arrow.left.arrow.right",
                         title: "Export back to Apple Passwords anytime",
                         caption: """
-                            No lock-in. WSurf tracks passwords, passkeys and 2FA codes you create or update here, so in Settings → Autofill \
+                            No lock-in. kl42 Surf tracks passwords, passkeys and 2FA codes you create or update here, so in Settings → Autofill \
                             you can export all items — or only new and updated ones — back to Apple Passwords, or save an encrypted backup or CSV.
                             """
                     )
@@ -288,7 +294,7 @@ extension OnboardingUI {
                 SettingsCard {
                     DetailRow(
                         title: "Apple Passwords",
-                        caption: "In Apple Passwords, choose File → Export Data to Another App… and pick WSurf. WSurf opens the review automatically."
+                        caption: "In Apple Passwords, choose File → Export Data to Another App… and pick kl42 Surf. kl42 Surf opens the review automatically."
                     ) {
                         SettingsButton(
                             title: "Open Apple Passwords",

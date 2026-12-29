@@ -75,7 +75,7 @@ final class MainMenu: NSObject, NSMenuItemValidation {
 
     func install() {
         let root = NSMenu()
-        root.addItem(submenu(appMenu(), titled: "WSurf"))
+        root.addItem(submenu(appMenu(), titled: "kl42 Surf"))
         root.addItem(submenu(fileMenu(), titled: "File"))
         root.addItem(submenu(editMenu(), titled: "Edit"))
         root.addItem(submenu(viewMenu(), titled: "View"))
@@ -108,7 +108,7 @@ final class MainMenu: NSObject, NSMenuItemValidation {
 
     private func appMenu() -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(command("About WSurf", #selector(showAbout)))
+        menu.addItem(command("About kl42 Surf", #selector(showAbout)))
         menu.addItem(.separator())
         menu.addItem(command("Check for Updates…", #selector(checkForUpdates)))
         menu.addItem(command("Release Notes…", #selector(showReleaseNotes)))
@@ -123,7 +123,7 @@ final class MainMenu: NSObject, NSMenuItemValidation {
         NSApp.servicesMenu = services
 
         menu.addItem(.separator())
-        menu.addItem(chain("Hide WSurf", #selector(NSApplication.hide(_:)), key: "h"))
+        menu.addItem(chain("Hide kl42 Surf", #selector(NSApplication.hide(_:)), key: "h"))
         menu.addItem(chain(
             "Hide Others",
             #selector(NSApplication.hideOtherApplications(_:)),
@@ -132,7 +132,7 @@ final class MainMenu: NSObject, NSMenuItemValidation {
         ))
         menu.addItem(chain("Show All", #selector(NSApplication.unhideAllApplications(_:))))
         menu.addItem(.separator())
-        menu.addItem(chain("Quit WSurf", #selector(NSApplication.terminate(_:)), key: "q"))
+        menu.addItem(chain("Quit kl42 Surf", #selector(NSApplication.terminate(_:)), key: "q"))
         return menu
     }
 
@@ -253,7 +253,7 @@ final class MainMenu: NSObject, NSMenuItemValidation {
         menu.addItem(command("Show Lyrics", #selector(toggleLyrics), key: "y", modifiers: [.command, .option]))
         menu.addItem(submenu(playerCornerMenu(), titled: "Move Player to Corner"))
         // ⌃⌘M: ⌘M minimizes, ⇧⌘M is the window style and ⌥⌘M is the system's Minimize All; ⌃⌘M was free.
-        menu.addItem(command("Mute WSurf", #selector(toggleWSurfMute), key: "m", modifiers: [.command, .control]))
+        menu.addItem(command("Mute kl42 Surf", #selector(toggleWSurfMute), key: "m", modifiers: [.command, .control]))
         menu.addItem(command("Show Site in Menu Bar", #selector(toggleSiteInMenuBar)))
         menu.addItem(.separator())
         let developer = NSMenu()

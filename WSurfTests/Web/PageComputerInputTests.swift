@@ -24,7 +24,7 @@ struct PageComputerInputTests {
         window.isReleasedWhenClosed = false
         window.contentView = page
         window.orderBack(nil)
-        window.title = "WSurf computer input verification"
+        window.title = "kl42 Surf computer input verification"
         page.loadHTMLString("<!doctype html><body style='margin:0'>\(html)</body>", baseURL: nil)
         #expect(await PageSettle.untilIdle(page))
         if foreground {

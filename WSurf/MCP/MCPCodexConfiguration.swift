@@ -24,14 +24,14 @@ nonisolated enum MCPCodexConfiguration {
         guard original != nil else { return .absent }
         return try withStagedConfiguration(original) { directory in
             let entries = try servers(executable: executable, directory: directory)
-            guard let existing = entries.first(where: { $0["name"] as? String == "wsurf" }) else { return .absent }
+            guard let existing = entries.first(where: { $0["name"] as? String == "kl42surf" }) else { return .absent }
             guard let transport = existing["transport"] as? [String: Any],
                   MCPClientConfiguration.matches(transport, command: command, arguments: arguments) else { throw MCPClientSetupError.conflictingServer }
             return .installed(token: MCPClientConfiguration.token(in: transport))
         }
     }
 
-    /// Adds the `wsurf` server, or with a token sets only its `WSURF_MCP_TOKEN` variable. Returns nil when nothing
+    /// Adds the `kl42surf` server, or with a token sets only its `KL42SURF_MCP_TOKEN` variable. Returns nil when nothing
     /// needs to change.
     static func adding(
         to original: Data?, executable: URL, command: String,
@@ -47,13 +47,13 @@ nonisolated enum MCPCodexConfiguration {
     ) throws -> Data? {
         let configuration = directory.appending(path: "config.toml")
         let before = try servers(executable: executable, directory: directory)
-        let existing = before.first(where: { $0["name"] as? String == "wsurf" })
+        let existing = before.first(where: { $0["name"] as? String == "kl42surf" })
         if let existing {
             guard let transport = existing["transport"] as? [String: Any],
                   MCPClientConfiguration.matches(transport, command: command, arguments: arguments) else { throw MCPClientSetupError.conflictingServer }
             guard token != nil else { return nil }
         } else {
-            _ = try run(executable, arguments: ["mcp", "add", "wsurf", "--", command] + arguments, directory: directory)
+            _ = try run(executable, arguments: ["mcp", "add", "kl42surf", "--", command] + arguments, directory: directory)
         }
         if let token {
             // The token goes into the staged file, not onto the codex command line where `ps` would show it.
@@ -63,12 +63,12 @@ nonisolated enum MCPCodexConfiguration {
             try Data(settingToken(token, in: text).utf8).write(to: configuration, options: .atomic)
         }
         let after = try servers(executable: executable, directory: directory)
-        guard let installed = after.first(where: { $0["name"] as? String == "wsurf" }),
+        guard let installed = after.first(where: { $0["name"] as? String == "kl42surf" }),
               let transport = installed["transport"] as? [String: Any],
               MCPClientConfiguration.matches(transport, command: command, arguments: arguments),
               MCPClientConfiguration.token(in: transport) == token,
-              NSDictionary(dictionary: indexed(before.filter { $0["name"] as? String != "wsurf" }))
-                  .isEqual(to: indexed(after.filter { $0["name"] as? String != "wsurf" })),
+              NSDictionary(dictionary: indexed(before.filter { $0["name"] as? String != "kl42surf" }))
+                  .isEqual(to: indexed(after.filter { $0["name"] as? String != "kl42surf" })),
               existing.map({ withoutToken($0) == withoutToken(installed) }) ?? true
         else {
             throw MCPClientSetupError.commandFailed
@@ -76,10 +76,10 @@ nonisolated enum MCPCodexConfiguration {
         return try MCPConfigurationFile(url: configuration).original
     }
 
-    /// `toml` with `WSURF_MCP_TOKEN` set in the `[mcp_servers.wsurf.env]` table. Only that one value changes: the codex
+    /// `toml` with `KL42SURF_MCP_TOKEN` set in the `[mcp_servers.kl42surf.env]` table. Only that one value changes: the codex
     /// CLI then parses the result, and the caller keeps it only if every other server and setting is unchanged.
     static func settingToken(_ token: String, in toml: String) -> String {
-        let table = "[mcp_servers.wsurf.env]"
+        let table = "[mcp_servers.kl42surf.env]"
         let assignment = "\(MCPPairing.environmentName) = \"\(token)\""
         var lines = toml.components(separatedBy: "\n")
         guard let header = lines.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == table }) else {

@@ -32,7 +32,7 @@ nonisolated final class DeviceAudioCapture: @unchecked Sendable {
             AVNumberOfChannelsKey: 1, AVLinearPCMIsFloatKey: true,
             AVLinearPCMBitDepthKey: 32, AVLinearPCMIsNonInterleaved: true,
         ]
-        output.setSampleBufferDelegate(samples, queue: DispatchQueue(label: "io.wsagency.wsurf.microphone-samples", qos: .default))
+        output.setSampleBufferDelegate(samples, queue: DispatchQueue(label: "dev.kl42.surf.microphone-samples", qos: .default))
     }
 
     func start() throws {

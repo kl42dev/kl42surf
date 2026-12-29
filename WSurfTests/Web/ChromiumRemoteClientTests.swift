@@ -27,7 +27,7 @@ import XPC
 struct ChromiumRemoteClientTests {
     // MARK: Helpers
 
-    static let noSuchService = "io.wsagency.wsurf.test.no-such-chromium-service"
+    static let noSuchService = "dev.kl42.surf.test.no-such-chromium-service"
 
     final class FakeNow {
         var now: TimeInterval = 1000

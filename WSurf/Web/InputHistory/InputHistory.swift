@@ -172,7 +172,7 @@ final class InputHistory {
             }
             guard generations[id, default: 0] == generation, !retired.contains(id) else { return }
         }
-        let entries = try await store.unlock(reason: String(localized: "Open Input History in WSurf."), vault: vault)
+        let entries = try await store.unlock(reason: String(localized: "Open Input History in kl42 Surf."), vault: vault)
         guard generations[id, default: 0] == generation, !retired.contains(id) else { return }
         unlocked[id] = entries
         counts[id] = entries.count

@@ -28,7 +28,7 @@ struct AppearanceThemeSection: View {
 
     private var materialCaption: LocalizedStringResource {
         GlassPolicy.fallsBack(reduceTransparency: reduceTransparency, contrast: contrast)
-            ? "Reduce transparency or increase contrast is on in System Settings, so WSurf uses Plain."
+            ? "Reduce transparency or increase contrast is on in System Settings, so kl42 Surf uses Plain."
             : "Glass shows your desktop through the window. It uses more GPU."
     }
 
@@ -45,7 +45,7 @@ struct AppearanceThemeSection: View {
             return "Edit this theme’s base colors, text and accent under Colors."
         }
         guard settings.canSaveAnotherTheme else {
-            return "You have saved \(BrowserSettings.userThemeLimit) themes, the most WSurf keeps. Delete one to save another."
+            return "You have saved \(BrowserSettings.userThemeLimit) themes, the most kl42 Surf keeps. Delete one to save another."
         }
         return "Saves a copy named “\(settings.customThemeName(for: settings.selectedTheme))” with this theme’s brightness, material and layout, and opens its colors."
     }
@@ -55,7 +55,7 @@ struct AppearanceThemeSection: View {
         if let origin = settings.themeResetOrigin {
             return "Puts this theme’s colors and settings back to “\(origin.name)”, the theme it was made from."
         }
-        return "Puts this theme’s brightness, transparency and layout settings back to how WSurf ships them."
+        return "Puts this theme’s brightness, transparency and layout settings back to how kl42 Surf ships them."
     }
 
     private var resetTitle: Text {
@@ -66,7 +66,7 @@ struct AppearanceThemeSection: View {
         if let origin = settings.themeResetOrigin {
             return Text("Its colors, brightness, transparency, spacing, folder indent and layout go back to “\(origin.name)”, the theme it was made from. You can’t undo this.")
         }
-        return Text("Its brightness, transparency, spacing, folder indent and layout go back to how WSurf ships them. You can’t undo this.")
+        return Text("Its brightness, transparency, spacing, folder indent and layout go back to how kl42 Surf ships them. You can’t undo this.")
     }
 
     private var confirmsDeletion: Binding<Bool> {

@@ -33,7 +33,7 @@ nonisolated enum AutofillSaveIndex {
     static let keychain: any AutofillSecureStorage = AutofillKeychainStorage(access: .whenUnlocked)
 
     static func service(_ profileID: UUID) -> String {
-        var namespace = "io.wsagency.wsurf.autofill"
+        var namespace = "dev.kl42.surf.autofill"
         if AppDatabase.isRunningTests { namespace += ".tests.\(ProcessInfo.processInfo.processIdentifier)" }
         #if DEBUG
         if StageMode.isActive { namespace += ".stage" }

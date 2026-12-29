@@ -204,7 +204,7 @@ enum TranslationModel: Hashable {
     case fast
     case accurate
 
-    static let log = Logger(subsystem: "io.wsagency.wsurf", category: "translation")
+    static let log = Logger(subsystem: "dev.kl42.surf", category: "translation")
 
     static func choose(
         from source: Locale.Language,

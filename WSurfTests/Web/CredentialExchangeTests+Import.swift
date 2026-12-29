@@ -445,7 +445,7 @@ extension CredentialExchangeTests {
             selection: [.init(accountID: accountID, password: false, passkeyIDs: [passkeyID], totp: false)],
             format: .v1
         )
-        #expect(selected.exporterRelyingPartyIdentifier == "wsurf.app")
+        #expect(selected.exporterRelyingPartyIdentifier == "kl42.dev")
         let exported = credentials(in: selected)
         #expect(exported.count == 1)
         guard case let .passkey(exportedPasskey) = try #require(exported.first) else {

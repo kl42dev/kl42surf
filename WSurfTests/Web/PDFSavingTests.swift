@@ -23,7 +23,7 @@ struct PDFSavingTests {
         let image = NSImage(size: NSSize(width: 612, height: 792), flipped: false) { rect in
             NSColor.white.setFill()
             rect.fill()
-            NSAttributedString(string: "WSurf PDF fixture", attributes: [.font: NSFont.systemFont(ofSize: 48)])
+            NSAttributedString(string: "kl42 Surf PDF fixture", attributes: [.font: NSFont.systemFont(ofSize: 48)])
                 .draw(at: NSPoint(x: 60, y: 600))
             return true
         }

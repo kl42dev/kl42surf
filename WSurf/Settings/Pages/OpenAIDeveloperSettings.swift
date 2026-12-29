@@ -54,7 +54,7 @@ private struct OpenAIJSONSettingsEditor: View {
     @State private var saved = false
 
     var body: some View {
-        Text("Changes apply after you save. WSurf manages permissions, model selection, and conversation state.")
+        Text("Changes apply after you save. kl42 Surf manages permissions, model selection, and conversation state.")
             .font(.callout).foregroundStyle(.secondary)
         OpenAIJSONField(title: "Additional response parameters", text: $parameters)
         OpenAIJSONField(title: "Hosted tool definitions", text: $tools)

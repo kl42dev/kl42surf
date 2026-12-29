@@ -16,7 +16,7 @@ final class BenchWindow {
         guard !headless else { window = nil; return }
         let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 1100, height: 800),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "WSurf workflow benchmark"
+        window.title = "kl42 Surf workflow benchmark"
         window.isReleasedWhenClosed = false
         self.window = window
     }

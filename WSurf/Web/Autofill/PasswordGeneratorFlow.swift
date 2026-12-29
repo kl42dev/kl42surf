@@ -445,12 +445,12 @@ final class PasswordGeneratorFlow {
         case .savedNotFilled(let host):
             alert.messageText = String(localized: "Password Saved but Not Filled")
             alert.informativeText = String(
-                localized: "WSurf saved the password for \(host), but the field changed, so nothing was filled. Right-click the field and choose Pick Credential… to fill it."
+                localized: "kl42 Surf saved the password for \(host), but the field changed, so nothing was filled. Right-click the field and choose Pick Credential… to fill it."
             )
         case .savedFormUnsafe(let host):
             alert.messageText = String(localized: "Password Saved but Not Filled")
             alert.informativeText = String(
-                localized: "WSurf saved the password for \(host), but this form now sends what you type to another website, so nothing was filled."
+                localized: "kl42 Surf saved the password for \(host), but this form now sends what you type to another website, so nothing was filled."
             )
         case .fieldChanged:
             alert.messageText = String(localized: "Couldn’t Generate a Password")
@@ -465,7 +465,7 @@ final class PasswordGeneratorFlow {
             alert.informativeText = String(localized: "Credentials can’t be opened")
         case .noVault:
             alert.messageText = String(localized: "Couldn’t Generate a Password")
-            alert.informativeText = String(localized: "WSurf saves a generated password in a vault. Set up a vault in Settings first.")
+            alert.informativeText = String(localized: "kl42 Surf saves a generated password in a vault. Set up a vault in Settings first.")
             alert.addButton(withTitle: String(localized: "Set Up Vault…"))
             alert.addButton(withTitle: String(localized: "Cancel"))
             if await alert.beginSheetModal(for: window) == .alertFirstButtonReturn {

@@ -320,7 +320,7 @@ struct UpdateRow: View {
     private var statusTitle: LocalizedStringResource {
         switch model.phase {
         case .available:
-            "Version \(model.version) is available. Installing restarts WSurf."
+            "Version \(model.version) is available. Installing restarts kl42 Surf."
         case .downloading:
             "Downloading update"
         case .extracting:

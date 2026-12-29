@@ -16,9 +16,9 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CHECKER = ROOT / "Tools/check-icloud-production-signing.py"
-APP = "io.wsagency.wsurf"
+APP = "dev.kl42.surf"
 EXCHANGE = APP + ".CredentialExchange"
-TEAM = "5X68L55TNU"
+TEAM = "Z6TMX9BK5Y"
 APP_ID = "com.apple.application-identifier"
 TEAM_KEY = "com.apple.developer.team-identifier"
 PROVIDER = "com.apple.developer.authentication-services.autofill-credential-provider"
@@ -29,9 +29,9 @@ SERVICES = "com.apple.developer.icloud-services"
 ENVIRONMENT = "com.apple.developer.icloud-container-environment"
 PUSH = "com.apple.developer.aps-environment"
 MANAGED_PASSKEY = "com.apple.developer.web-browser.public-key-credential"
-DOMAIN = "webcredentials:wsurf.app"
+DOMAIN = "webcredentials:kl42.dev"
 CLOUD = {
-    CONTAINERS: ["iCloud.io.wsagency.wsurf"], SERVICES: ["CloudKit"],
+    CONTAINERS: ["iCloud.dev.kl42.surf"], SERVICES: ["CloudKit"],
     ENVIRONMENT: "Production", PUSH: "production",
 }
 EXTRA_CLOUD = [
@@ -75,7 +75,7 @@ class ProductionSigningTests(unittest.TestCase):
                 self.signed_exchange if identifier == EXCHANGE else self.signed
             ),
         }):
-            verify(Path("fixture/WSurf.app"))
+            verify(Path("fixture/kl42 Surf.app"))
 
     def test_prepare_cli_writes_only_the_four_production_entitlements_on_top_of_the_base(self):
         output = BytesIO()
@@ -97,7 +97,7 @@ class ProductionSigningTests(unittest.TestCase):
         grants[ENVIRONMENT] = ["Development", "Production"]
         grants[CONTAINERS] = ["iCloud.example.other", *CLOUD[CONTAINERS]]
         for domains in [DOMAIN, [DOMAIN], "webcredentials:*", ["*"]]:
-            for group in ["EXAMPLE." + APP, "EXAMPLE.io.wsagency.*", "EXAMPLE.*"]:
+            for group in ["EXAMPLE." + APP, "EXAMPLE.dev.kl42.*", "EXAMPLE.*"]:
                 for services in ["*", ["*"], ["CloudDocuments", "CloudKit"]]:
                     with self.subTest(domains=domains, group=group, services=services):
                         grants.update({DOMAINS: domains, GROUPS: [group], SERVICES: services})
@@ -140,8 +140,8 @@ class ProductionSigningTests(unittest.TestCase):
     def test_rejects_missing_or_inadequate_host_grants_at_prepare_and_verify(self):
         grants = self.host["Entitlements"]
         for key, invalid in {
-            GROUPS: [["*"], ["OTHER.*"], ["EXAMPLE.io.*.wsurf"]],
-            DOMAINS: [["applinks:wsurf.app"], ["webcredentials:other.example"]],
+            GROUPS: [["*"], ["OTHER.*"], ["EXAMPLE.dev.*.surf"]],
+            DOMAINS: [["applinks:kl42.dev"], ["webcredentials:other.example"]],
             PROVIDER: [False, 1], CONTAINERS: [["*"], ["iCloud.example.other"]],
             SERVICES: [["CloudDocuments"]], ENVIRONMENT: ["Development", ["Development"], "*"],
             PUSH: ["development", ["production"]],
@@ -193,7 +193,7 @@ class ProductionSigningTests(unittest.TestCase):
                 del signed[key]
 
     def test_verify_checks_each_bundle_against_its_own_developer_id_signature_requirement(self):
-        app = Path("fixture/WSurf.app")
+        app = Path("fixture/kl42 Surf.app")
         exchange = app / "Contents/PlugIns/WSurfCredentialExchange.appex"
         documents = {
             app / "Contents/embedded.provisionprofile": self.host,

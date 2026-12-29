@@ -21,7 +21,7 @@ struct LinkPeekTests {
     }
 
     @Test func systemPagesAreNotPeekedAt() {
-        #expect(!LinkPeekLoader.canPeek(URL(string: "wsurf://settings")!))
+        #expect(!LinkPeekLoader.canPeek(URL(string: "kl42surf://settings")!))
     }
 
     @Test func aTakeawaySplitsAtItsLabel() {

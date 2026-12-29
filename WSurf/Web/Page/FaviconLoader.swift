@@ -494,7 +494,7 @@ final class FaviconLoader {
         let base = AppDatabase.isRunningTests
             ? AppDatabase.supportDirectory
             : FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("WSurf", isDirectory: true)
+                .appendingPathComponent("kl42 Surf", isDirectory: true)
         return base.appendingPathComponent("Favicons", isDirectory: true)
     }
 }

@@ -5,7 +5,7 @@ import Foundation
 
 /// Where the out-of-process Chromium service lives in the app bundle (D4, `Packages/CefSwift/WSURF-PATCHES.md` patch 3).
 ///
-/// `Tools/embed-chromium.sh` builds `Contents/XPCServices/WSurf Chromium.xpc` only for a build with
+/// `Tools/embed-chromium.sh` builds `Contents/XPCServices/kl42 Surf Chromium.xpc` only for a build with
 /// `WSURF_CHROMIUM_OOP_BUILD=YES`. That build has one copy of CEF's framework and helpers, inside the service, because
 /// Chromium's helper sandbox reads only inside its browser process's main bundle. The default build has no service and keeps
 /// them in `Contents/Frameworks`. The layout decides, so no switch is read here.
@@ -13,7 +13,7 @@ nonisolated enum ChromiumServiceBundle {
     static let frameworkName = "Chromium Embedded Framework.framework"
 
     static var url: URL {
-        Bundle.main.bundleURL.appending(path: "Contents/XPCServices/WSurf Chromium.xpc", directoryHint: .isDirectory)
+        Bundle.main.bundleURL.appending(path: "Contents/XPCServices/kl42 Surf Chromium.xpc", directoryHint: .isDirectory)
     }
 
     /// Whether the running app has the service: the gate of every test that needs it.
@@ -41,6 +41,6 @@ nonisolated enum ChromiumServiceBundle {
 
     /// The main helper's executable, from the service's copy when the app has one.
     static var helperExecutable: URL? {
-        frameworks?.appending(path: "WSurf Helper.app/Contents/MacOS/WSurf Helper", directoryHint: .notDirectory)
+        frameworks?.appending(path: "kl42 Surf Helper.app/Contents/MacOS/kl42 Surf Helper", directoryHint: .notDirectory)
     }
 }

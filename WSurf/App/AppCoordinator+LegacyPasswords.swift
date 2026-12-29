@@ -19,7 +19,7 @@ extension AppCoordinator {
         let alert = NSAlert()
         alert.messageText = String(localized: "Move Your Saved Passwords")
         alert.informativeText = String(localized: """
-            WSurf now keeps passwords only in Credential Manager, an encrypted vault you unlock with a passkey. Passwords saved in \
+            kl42 Surf now keeps passwords only in Credential Manager, an encrypted vault you unlock with a passkey. Passwords saved in \
             the profile “\(profile.name)” aren’t filled until you import them. Nothing is deleted without your confirmation.
             """)
         alert.addButton(withTitle: String(localized: "Import…"))

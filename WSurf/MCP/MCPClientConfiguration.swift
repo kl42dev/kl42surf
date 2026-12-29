@@ -129,28 +129,28 @@ nonisolated enum MCPClientSetupError: Error, LocalizedError {
         case .invalidConfiguration:
             String(localized: "The configuration could not be read. Fix its format or use Copy Configuration.")
         case .conflictingServer:
-            String(localized: "A different server named wsurf is already configured. Review that entry in the client before adding WSurf.")
+            String(localized: "A different server named kl42surf is already configured. Review that entry in the client before adding kl42 Surf.")
         case .unsafeFile:
             String(localized: "Choose a regular configuration file owned by you. Linked files are not changed automatically.")
         case .changedFile:
             String(localized: "The client changed its configuration during setup. Try again after closing the client.")
         case .missingCodex:
-            String(localized: "Install Codex or its command-line tool to add WSurf automatically. You can also use Copy Configuration.")
+            String(localized: "Install Codex or its command-line tool to add kl42 Surf automatically. You can also use Copy Configuration.")
         case .commandFailed:
             String(localized: "Codex could not update the configuration. Check it in Codex or use Copy Configuration.")
         case .fileAccess:
-            String(localized: "WSurf couldn’t save the configuration. Check the file’s permissions and try again.")
+            String(localized: "kl42 Surf couldn’t save the configuration. Check the file’s permissions and try again.")
         case .pairingUnavailable:
-            String(localized: "Pairing isn’t available because WSurf can’t reach its secure storage. The app asks for approval each time it connects.")
+            String(localized: "Pairing isn’t available because kl42 Surf can’t reach its secure storage. The app asks for approval each time it connects.")
         case .pairingFailed:
-            String(localized: "WSurf added the app but couldn’t save its pairing. Choose Pair to try again.")
+            String(localized: "kl42 Surf added the app but couldn’t save its pairing. Choose Pair to try again.")
         }
     }
 }
 
 nonisolated enum MCPClientConfiguration {
     static var command: String {
-        Bundle.main.executableURL?.path ?? "/Applications/WSurf.app/Contents/MacOS/WSurf"
+        Bundle.main.executableURL?.path ?? "/Applications/kl42 Surf.app/Contents/MacOS/kl42 Surf"
     }
 
     static var arguments: [String] {
@@ -186,21 +186,21 @@ nonisolated enum MCPClientConfiguration {
         in data: Data?, command: String, arguments: [String] = MCPClientConfiguration.arguments
     ) throws -> MCPClientInstallation {
         let (_, servers) = try parse(data)
-        guard let existing = servers["wsurf"] else { return .absent }
+        guard let existing = servers["kl42surf"] else { return .absent }
         guard let entry = existing as? [String: Any], matches(entry, command: command, arguments: arguments) else {
             throw MCPClientSetupError.conflictingServer
         }
         return .installed(token: token(in: entry))
     }
 
-    /// Adds the `wsurf` entry, or with a token sets only `env.WSURF_MCP_TOKEN` on a matching entry. Everything else in
+    /// Adds the `kl42surf` entry, or with a token sets only `env.KL42SURF_MCP_TOKEN` on a matching entry. Everything else in
     /// the file and in the entry stays as it is. Returns nil when nothing needs to change.
     static func addingJSON(
         to data: Data?, kind: MCPClientKind, command: String,
         arguments: [String] = MCPClientConfiguration.arguments, token: String? = nil
     ) throws -> Data? {
         var (root, servers) = try parse(data)
-        if let existing = servers["wsurf"] {
+        if let existing = servers["kl42surf"] {
             guard var entry = existing as? [String: Any], matches(entry, command: command, arguments: arguments) else {
                 throw MCPClientSetupError.conflictingServer
             }
@@ -212,9 +212,9 @@ nonisolated enum MCPClientConfiguration {
             }
             environment[MCPPairing.environmentName] = token
             entry["env"] = environment
-            servers["wsurf"] = entry
+            servers["kl42surf"] = entry
         } else {
-            servers["wsurf"] = entry(command: command, kind: kind, arguments: arguments, token: token)
+            servers["kl42surf"] = entry(command: command, kind: kind, arguments: arguments, token: token)
         }
         root["mcpServers"] = servers
         return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) + Data([10])
@@ -237,7 +237,7 @@ nonisolated enum MCPClientConfiguration {
     }
 }
 
-/// Whether a client's configuration has the WSurf server, and the pairing token it passes.
+/// Whether a client's configuration has the kl42 Surf server, and the pairing token it passes.
 nonisolated enum MCPClientInstallation: Equatable, Sendable {
     case absent
     case installed(token: String?)

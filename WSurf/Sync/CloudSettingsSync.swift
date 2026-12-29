@@ -141,7 +141,7 @@ final class CloudSettingsSync: SyncZoneHandler {
     ) {
         self.stateFile = stateFile
         self.checkpointClock = clock
-        self.resetDefaults = resetDefaults ?? UserDefaults(suiteName: AppDatabase.defaultsSuite("io.wsagency.wsurf.settings-recovery"))!
+        self.resetDefaults = resetDefaults ?? UserDefaults(suiteName: AppDatabase.defaultsSuite("dev.kl42.surf.settings-recovery"))!
         self.snapshot = snapshot
         self.apply = apply
         self.discardWebsiteApprovals = discardWebsiteApprovals

@@ -46,7 +46,7 @@ try:
     with (app / "Contents/Info.plist").open("rb") as f:
         plist = plistlib.load(f)
     if (plist.get("WSurfProbeCommit") != commit or plist.get("WSurfDevelopmentTransportProbe") is not True
-        or plist.get("CFBundleIdentifier") != "io.wsagency.wsurf"
+        or plist.get("CFBundleIdentifier") != "dev.kl42.surf"
         or plist.get("CFBundleExecutable") != "WSurfCloudTransport"):
         raise ValueError("unexpected probe identity")
     print(root)

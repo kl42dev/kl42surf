@@ -192,7 +192,7 @@ enum CertificateTrust {
 
     private static func detail(host: String, trust: SecTrust, fingerprint: String) -> String {
         var lines = [
-            String(localized: "WSurf can’t confirm that this certificate belongs to \(host). Somebody may be impersonating the website."),
+            String(localized: "kl42 Surf can’t confirm that this certificate belongs to \(host). Somebody may be impersonating the website."),
             "",
         ]
         if let summary = leafSummary(of: trust) {

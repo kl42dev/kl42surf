@@ -32,7 +32,7 @@ extension ProfileTests {
             let prefix = AutofillVaults.serviceNamespace()
             switch self {
             case .cards:
-                return "io.wsagency.wsurf.payment-cards.tests.\(ProcessInfo.processInfo.processIdentifier).\(id)/cards"
+                return "dev.kl42.surf.payment-cards.tests.\(ProcessInfo.processInfo.processIdentifier).\(id)/cards"
             case .contacts:
                 return "\(prefix).contacts.\(id)/records.when-unlocked"
             case .passwords:

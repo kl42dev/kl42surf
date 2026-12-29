@@ -49,7 +49,7 @@ DD="$PWD/build/DD"
 . Tools/disk-hygiene.sh
 wsurf_preflight_disk_guard || exit 2
 wsurf_setup_run_tmpdir
-trap 'wsurf_exit_cleanup "io.wsagency.wsurf$WSURF_BUNDLE_ID_SUFFIX" "io.wsagency.wsurf$WSURF_BUNDLE_ID_SUFFIX-oop"' EXIT
+trap 'wsurf_exit_cleanup "dev.kl42.surf$WSURF_BUNDLE_ID_SUFFIX" "dev.kl42.surf$WSURF_BUNDLE_ID_SUFFIX-oop"' EXIT
 SOURCE_PACKAGES="$DD/SourcePackages"
 SPM_ARGS=()
 if [ -n "${WSURF_SOURCE_PACKAGES_CACHE:-}" ]; then
@@ -242,7 +242,7 @@ test_runs() {
 }
 
 test_cefkit() {
-  local framework="$DD/Build/Products/Debug/WSurf.app/Contents/Frameworks/Chromium Embedded Framework.framework"
+  local framework="$DD/Build/Products/Debug/kl42 Surf.app/Contents/Frameworks/Chromium Embedded Framework.framework"
   [ -d "$framework" ] || { echo "error: no Framework for CefKitTests at $framework" >&2; return 2; }
   CEF_FRAMEWORK_PATH="$framework" python3 Tools/run-xcodebuild-with-watchdog.py -- \
     swift test --package-path Packages/CefSwift --scratch-path "$PWD/build/cefkit-tests" --no-parallel
@@ -294,5 +294,5 @@ else
   skip "Coverage and budgets" "minor validation"
 fi
 skip "Uploads" "artifacts stay in $OUT"
-skip "Remove test identity" "fixed identity io.wsagency.wsurf$WSURF_BUNDLE_ID_SUFFIX is reused; only its code_sign_clone goes on exit"
+skip "Remove test identity" "fixed identity dev.kl42.surf$WSURF_BUNDLE_ID_SUFFIX is reused; only its code_sign_clone goes on exit"
 finish

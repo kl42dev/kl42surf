@@ -51,7 +51,7 @@ extension CredentialExchangeTests {
     @Test func unsupportedKindsAreOmittedAndDisclosed() throws {
         let secret = "must-not-appear-in-the-review"
         let cases = unsupportedCredentials(secret)
-        #expect(cases.count == 2, "every kind WSurf still does not store: the rest are kept as items")
+        #expect(cases.count == 2, "every kind kl42 Surf still does not store: the rest are kept as items")
         for (credential, kind) in cases {
             let preview = try imported([basicAuthentication(username: "ada", password: "pw"), credential])
 

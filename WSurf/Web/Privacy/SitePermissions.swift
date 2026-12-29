@@ -356,7 +356,7 @@ final class SitePermissions {
     /// Google sign-in requires WebKit. A site that starts its own session before redirecting there (OpenAI) needs no entry:
     /// the flow's cookies follow the tab to WebKit (`SignInCookieHandoff.copy`) and its session comes back (`mirror`).
     nonisolated private static let builtInWebKitOnlyOrigins: Set<String> = {
-        // Experiment, to go once measured: `defaults write io.wsagency.wsurf experiment.chromiumSignIn -bool YES` (or the launch
+        // Experiment, to go once measured: `defaults write dev.kl42.surf experiment.chromiumSignIn -bool YES` (or the launch
         // argument `-experiment.chromiumSignIn YES`) lifts the rule from the next launch, to see whether Google still refuses
         // sign-in in embedded Chromium. Read once: every use of the rule sees the same answer for the whole launch.
         UserDefaults.standard.bool(forKey: chromiumSignInKey) ? [] : ["https://accounts.google.com"]

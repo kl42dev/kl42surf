@@ -95,7 +95,7 @@ extension CredentialSettingsModel {
         case VaultSyncFailure.unavailable, VaultSyncFailure.tooLarge, is URLError:
             return String(localized: "Couldn’t reach iCloud. Check your connection and try again.")
         case VaultSyncError.unsupportedGeneration, VaultSyncError.unsupportedFormat:
-            return String(localized: "This vault was synced by a newer version of WSurf. Update WSurf to add it.")
+            return String(localized: "This vault was synced by a newer version of kl42 Surf. Update kl42 Surf to add it.")
         case CredentialManagerError.syncedVaultOfAnotherProfile:
             return String(localized: "This vault belongs to another profile.")
         default:
@@ -106,7 +106,7 @@ extension CredentialSettingsModel {
     private static func storeMessage(for error: any Error) -> String? {
         switch error {
         case CredentialStoreError.migrationNeedsConfirmation:
-            return String(localized: "This vault was saved by an older version of WSurf. Unlocking it upgrades it to the new format. Confirm to continue.")
+            return String(localized: "This vault was saved by an older version of kl42 Surf. Unlocking it upgrades it to the new format. Confirm to continue.")
         case CredentialStoreError.tooManyVaults:
             return String(localized: "This profile already has the most vaults it can hold.")
         case CredentialStoreError.noAuthority:
@@ -116,7 +116,7 @@ extension CredentialSettingsModel {
         case CredentialStoreError.passkeyUnusable:
             return String(localized: "That passkey is no longer enrolled in that vault. Choose a passkey again.")
         case CredentialStoreError.stateChanged:
-            return String(localized: "Your credential files changed while WSurf was reading them. Check again.")
+            return String(localized: "Your credential files changed while kl42 Surf was reading them. Check again.")
         case CredentialStoreError.noSuchVault:
             return String(localized: "That vault is no longer listed. Check again.")
         case CredentialStoreError.lastVault:

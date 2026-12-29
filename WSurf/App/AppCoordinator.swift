@@ -825,7 +825,7 @@ final class AppCoordinator {
     static let speechNotReadyMessage = String(localized: "Speech recognition is starting. Try again shortly.")
 
     static let microphoneDeniedMessage = String(
-        localized: "Allow WSurf to use the microphone under Privacy & Security > Microphone."
+        localized: "Allow kl42 Surf to use the microphone under Privacy & Security > Microphone."
     )
 
     func microphoneIsReady() -> Bool {

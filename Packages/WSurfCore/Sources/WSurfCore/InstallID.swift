@@ -20,7 +20,7 @@ nonisolated public struct KeychainInstallIDStorage: InstallIDStorage {
 
     private let service: String
 
-    public init(service: String = "\(Bundle.main.bundleIdentifier ?? "io.wsagency.wsurf").sync-install-id") {
+    public init(service: String = "\(Bundle.main.bundleIdentifier ?? "dev.kl42.surf").sync-install-id") {
         self.service = service
     }
 

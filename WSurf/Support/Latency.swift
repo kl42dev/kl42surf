@@ -7,8 +7,8 @@ import Foundation
 import os
 
 nonisolated enum Pipeline {
-    static let log = Logger(subsystem: "io.wsagency.wsurf", category: "pipeline")
-    static let signposter = OSSignposter(subsystem: "io.wsagency.wsurf", category: "pipeline")
+    static let log = Logger(subsystem: "dev.kl42.surf", category: "pipeline")
+    static let signposter = OSSignposter(subsystem: "dev.kl42.surf", category: "pipeline")
 }
 
 struct LatencyTrace {

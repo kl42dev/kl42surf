@@ -15,7 +15,7 @@ import Testing
 @Suite(.serialized)
 struct MCPStopPausesStandingGrantsTests {
     private final class Running {
-        let directory = "/tmp/wsurf-mcp-stop-pause-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-stop-pause-\(UUID().uuidString)"
         var endpoint: String { directory + "/browser.sock" }
         /// Its own permissions, so a test can set the Website access default without touching the shared profile's file.
         let browser = BrowserModel(

@@ -70,7 +70,7 @@ struct OpenAIFileLiveTests {
         let context = try #require(CGContext(consumer: consumer, mediaBox: &bounds, nil))
         context.beginPDFPage(nil)
         context.textPosition = CGPoint(x: 30, y: 150)
-        let text = NSAttributedString(string: "WSurf document marker: MAPLE_85.", attributes: [.font: NSFont.systemFont(ofSize: 24)])
+        let text = NSAttributedString(string: "kl42 Surf document marker: MAPLE_85.", attributes: [.font: NSFont.systemFont(ofSize: 24)])
         CTLineDraw(CTLineCreateWithAttributedString(text), context)
         context.endPDFPage()
         context.closePDF()

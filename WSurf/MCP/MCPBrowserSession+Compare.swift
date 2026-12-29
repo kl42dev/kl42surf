@@ -75,7 +75,7 @@ extension MCPBrowserSession {
             return MCPCompareTools.result(
                 .invalidInput,
                 message: "The tabs differ in size. Give both the same size with setViewport, or put them side by side with openComparison. "
-                    + "Chromium may not apply setViewport while WSurf is in the background.",
+                    + "Chromium may not apply setViewport while kl42 Surf is in the background.",
                 [
                     "a": .object(["viewport": Self.viewportValue(a.layout)]),
                     "b": .object(["viewport": Self.viewportValue(b.layout)]),

@@ -69,9 +69,9 @@ public nonisolated struct CredentialImportOmission: Equatable, Sendable {
             let label = kind?.label ?? String(localized: "This item")
             return String(localized: "\(label) isn’t supported yet, so it wasn’t imported.")
         case .passkeyAlgorithmNotSupported:
-            return String(localized: "A passkey uses a signature type other than ES256, which WSurf doesn’t support, so it wasn’t imported.")
+            return String(localized: "A passkey uses a signature type other than ES256, which kl42 Surf doesn’t support, so it wasn’t imported.")
         case .passkeyKeyUnreadable:
-            return String(localized: "A passkey’s private key isn’t in a format WSurf can read, so it wasn’t imported.")
+            return String(localized: "A passkey’s private key isn’t in a format kl42 Surf can read, so it wasn’t imported.")
         case .passkeyCredentialIDInvalid:
             return String(localized: "A passkey’s credential ID is empty or longer than \(WebsitePasskey.credentialIDLimit) bytes, so it wasn’t imported.")
         case .passkeyUserHandleMissing:
@@ -85,9 +85,9 @@ public nonisolated struct CredentialImportOmission: Equatable, Sendable {
         case .passkeyWebsiteNotAllowed:
             return String(localized: "A passkey’s website isn’t a valid name or is a domain suffix such as “com”, so it wasn’t imported.")
         case .passkeyWebsiteNotChecked:
-            return String(localized: "A passkey’s website couldn’t be checked because WSurf’s list of domain suffixes isn’t available, so it wasn’t imported.")
+            return String(localized: "A passkey’s website couldn’t be checked because kl42 Surf’s list of domain suffixes isn’t available, so it wasn’t imported.")
         case .codeNotKept:
-            return String(localized: "A verification code has settings WSurf can’t use, so it wasn’t imported.")
+            return String(localized: "A verification code has settings kl42 Surf can’t use, so it wasn’t imported.")
         case .extraLogin:
             return String(localized: "It has more than one login. Only the first was imported.")
         case .extraCode:
@@ -109,7 +109,7 @@ public nonisolated struct CredentialImportOmission: Equatable, Sendable {
         case .extraFields:
             return String(localized: "An item has more than \(SecureItem.fieldLimit) values. Only the first \(SecureItem.fieldLimit) were imported.")
         case .nothingToKeep:
-            return String(localized: "It has nothing WSurf can store yet, so it wasn’t imported.")
+            return String(localized: "It has nothing kl42 Surf can store yet, so it wasn’t imported.")
         }
     }
 }
@@ -173,7 +173,7 @@ nonisolated extension CredentialExchangeError.CredentialKind {
         case .wifi:
             String(localized: "A Wi-Fi network")
         case .unknown:
-            String(localized: "A kind of item WSurf doesn’t know")
+            String(localized: "A kind of item kl42 Surf doesn’t know")
         }
     }
 }

@@ -54,7 +54,7 @@ nonisolated extension MCPToolCatalog {
         parameters.insert(selector, at: (parameters.firstIndex { $0.name == "ref" } ?? parameters.count - 1) + 1)
         if entry.name == "pressKey" { parameters.append(modifiers) }
         let how = entry.name == "pressKey"
-            ? " Sends the key to the page only, never to WSurf's menus or windows."
+            ? " Sends the key to the page only, never to kl42 Surf's menus or windows."
             : ""
         return Entry(
             name: entry.name,
@@ -70,7 +70,7 @@ nonisolated extension MCPToolCatalog {
                 Drag from one element to another, or by an offset, in the top document. By default it dispatches the DOM events of a drag \
                 (dragstart, dragover, drop, or pointer and mouse events); they are untrusted and work with the tab in the background. \
                 With pointer true it sends trusted pointer input instead (DevTools mouse events on Chromium, native mouse events on WebKit); \
-                on WebKit the tab must be visible, on Chromium a background tab works; WSurf need not be active. \
+                on WebKit the tab must be visible, on Chromium a background tab works; kl42 Surf need not be active. \
                 The source is a readPage ref or a selector; the destination is toRef, toSelector, or dx and dy CSS \
                 pixels from the source's centre. A selector end needs development access. Both ends must be visible in the viewport; \
                 frames, file inputs, disabled and sensitive elements are refused. Returns what the drag changed; verify it.

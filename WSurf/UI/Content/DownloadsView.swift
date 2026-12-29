@@ -236,7 +236,7 @@ private struct DownloadFileRow: View, Equatable {
                 Button("Preview File", action: onPreview)
                 Button("Open") { downloads.open(item) }
                 if let destination = item.destination, DownloadWorkspace.rendersInBrowser(destination) {
-                    Button("Open in WSurf") { browser.openDownloadInTab(item) }
+                    Button("Open in kl42 Surf") { browser.openDownloadInTab(item) }
                 }
                 Button("Show in Finder") { downloads.revealInFinder(item) }
             }
@@ -332,7 +332,7 @@ private struct DownloadRowMenu: View {
                 }
             }
             if item.browserFile != nil {
-                Button("Open in WSurf") { browser.openDownloadInTab(item) }
+                Button("Open in kl42 Surf") { browser.openDownloadInTab(item) }
             }
             Divider()
             Button("Show in Finder") { downloads.revealInFinder(item) }

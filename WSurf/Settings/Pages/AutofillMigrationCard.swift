@@ -264,7 +264,7 @@ final class AutofillMigrationModel {
             text += " " + String(localized: "\(report.missing) of \(report.total) aren’t in the vault, so erasing deletes them permanently.")
         }
         return text + " " + String(localized: """
-            WSurf then erases the cards and addresses saved on this Mac, and the list it suggested them from. Autofill fills them from \
+            kl42 Surf then erases the cards and addresses saved on this Mac, and the list it suggested them from. Autofill fills them from \
             the vault. This can’t be undone.
             """)
     }

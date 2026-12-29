@@ -68,7 +68,7 @@ struct AudioIndicatorViewTests {
                 host.layoutSubtreeIfNeeded()
                 return host.fittingSize.width > 0 && host.fittingSize.height > 0
             }
-            #expect(!isDrawn(), "nothing plays and WSurf is not muted")
+            #expect(!isDrawn(), "nothing plays and kl42 Surf is not muted")
 
             tab.isPlayingAudio = true
             #expect(await waitUntil { isDrawn() }, "a tab plays")
@@ -106,7 +106,7 @@ struct AudioIndicatorViewTests {
             menu.install()
             let root = try #require(NSApp.mainMenu)
             let view = try #require(root.items.first { $0.submenu?.title == String(localized: "View") }?.submenu)
-            let item = try #require(view.items.first { $0.title == String(localized: "Mute WSurf") })
+            let item = try #require(view.items.first { $0.title == String(localized: "Mute kl42 Surf") })
 
             #expect(item.keyEquivalent == "m")
             #expect(item.keyEquivalentModifierMask == [.command, .control])
@@ -121,11 +121,11 @@ struct AudioIndicatorViewTests {
             #expect(NSApp.sendAction(action, to: item.target, from: item))
             #expect(app.isMuted && tab.isMuted)
             #expect(menu.validateMenuItem(item))
-            #expect(item.title == String(localized: "Unmute WSurf"), "the item says what it will do")
+            #expect(item.title == String(localized: "Unmute kl42 Surf"), "the item says what it will do")
             #expect(NSApp.sendAction(action, to: item.target, from: item))
             #expect(!app.isMuted && !tab.isMuted)
             #expect(menu.validateMenuItem(item))
-            #expect(item.title == String(localized: "Mute WSurf"))
+            #expect(item.title == String(localized: "Mute kl42 Surf"))
             finish(app)
         }
     }

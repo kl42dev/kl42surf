@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: 2026 Nosco d.o.o.
 // SPDX-License-Identifier: MIT
 
 import AppKit
@@ -38,20 +39,24 @@ extension AutofillSecretsTests {
                 #expect(!panel.frame.intersects(competing))
                 #expect(!panel.frame.intersects(field))
                 let button = try #require(panel.contentView as? NSButton)
-                @MainActor func press(_ flags: NSEvent.ModifierFlags) throws -> Bool {
+                @MainActor func press(_ flags: NSEvent.ModifierFlags, repeating: Bool = false, type: NSEvent.EventType = .keyDown) throws -> Bool {
                     let event = try #require(NSEvent.keyEvent(
-                        with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
+                        with: type, location: .zero, modifierFlags: flags, timestamp: 0,
                         windowNumber: rig.window.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "",
-                        isARepeat: false, keyCode: 125
+                        isARepeat: repeating, keyCode: 125
                     ))
                     return suggestions.consumesKey(event, pageHasFocus: true)
                 }
                 #expect(try !press([]), "the first chooser keeps its arrow keys")
                 if keyboard {
                     #expect(try press(.option))
+                    #expect(try press(.option, repeating: true))
+                    #expect(try press([], type: .keyUp))
                 } else {
                     try #require(button.sendAction(button.action, to: button.target))
                 }
+                #expect(!panel.frame.intersects(competing))
+                #expect(!panel.frame.intersects(field))
             }
             #expect(!(panel.contentView is NSButton))
             #expect(panel.frame.width >= 300)

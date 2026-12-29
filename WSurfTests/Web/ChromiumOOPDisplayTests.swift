@@ -14,7 +14,7 @@ import WebKit
 /// D4-9: what a `ChromiumPage` in the Chromium service needs to be seen. Its size and scale reach the service (`browser.resize`), its
 /// frames land in its layer (the frame sink), and where it is (a window, the shelf, hidden) reaches the service as one
 /// `browser.visibility` per run-loop turn. Real pages through the real service, fixtures on 127.0.0.1: every test needs
-/// `WSurf Chromium.xpc` (the OOP lane: `Tools/run-chromium-oop-tests.sh ChromiumOOPDisplayTests`) and is skipped without it. The
+/// `kl42 Surf Chromium.xpc` (the OOP lane: `Tools/run-chromium-oop-tests.sh ChromiumOOPDisplayTests`) and is skipped without it. The
 /// lane's invocation holds no in-process Chromium suite: the process latches out of process at the first page here, for good.
 @MainActor
 @Suite(.serialized)

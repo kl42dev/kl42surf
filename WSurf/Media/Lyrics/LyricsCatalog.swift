@@ -135,7 +135,7 @@ nonisolated struct LRCLIB: LyricsSource {
     }
 
     static var userAgent: String {
-        "WSurf/\(UpdateFeed.currentVersion) (https://github.com/\(UpdateFeed.owner)/\(UpdateFeed.repository))"
+        "kl42Surf/\(UpdateFeed.currentVersion) (https://github.com/\(UpdateFeed.owner)/\(UpdateFeed.repository))"
     }
 
     // MARK: - Decoding

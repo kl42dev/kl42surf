@@ -8,7 +8,7 @@ import Testing
 @testable import WSurfVault
 
 // The vault's own unlock passkey (`PasskeyVaultUnlocker`) is a native AuthenticationServices ceremony for the relying party
-// wsurf.app, and its passkey is kept in the user's passkey provider (Apple Passwords). It is a different thing from the
+// kl42.dev, and its passkey is kept in the user's passkey provider (Apple Passwords). It is a different thing from the
 // passkeys of websites, which a page's calls reach through `WebAuthnAdapter` and, on the user's choice, the system's
 // authenticator. These tests keep the two apart: nothing a page can ask for reaches the unlock relying party, and the pieces
 // the unlock needs from the signed app are still declared. The ceremony itself is native and owner-operated; that a request
@@ -23,9 +23,9 @@ struct PasskeyVaultUnlockGuardTests {
     }
 
     @Test func theUnlockPasskeyStaysOnItsOwnRelyingPartyAndTheAppStillDeclaresIt() throws {
-        #expect(PasskeyVaultUnlocker.relyingParty == "wsurf.app")
+        #expect(PasskeyVaultUnlocker.relyingParty == "kl42.dev")
         let declared = try entitlements()
-        #expect((declared["com.apple.developer.associated-domains"] as? [String])?.contains("webcredentials:wsurf.app") == true)
+        #expect((declared["com.apple.developer.associated-domains"] as? [String])?.contains("webcredentials:kl42.dev") == true)
         // The vaults of the autofill stores, the old password list among them, are read through the data protection keychain.
         #expect((declared["keychain-access-groups"] as? [String])?.isEmpty == false)
         // The app does not ask for the managed browser entitlement; the system's own passkey flow stays the engine's.
@@ -36,9 +36,9 @@ struct PasskeyVaultUnlockGuardTests {
         let site = try #require(URL(string: "https://example.test"))
         #expect(throws: (any Error).self) { try RelyingPartyPolicy.validate(rpID: PasskeyVaultUnlocker.relyingParty, origin: site) }
         // The app's own site is the only origin that can name it, and a lookalike is not it.
-        let own = try #require(URL(string: "https://wsurf.app"))
-        #expect(try RelyingPartyPolicy.validate(rpID: PasskeyVaultUnlocker.relyingParty, origin: own) == "wsurf.app")
-        let lookalike = try #require(URL(string: "https://wsurf.app.example.test"))
+        let own = try #require(URL(string: "https://kl42.dev"))
+        #expect(try RelyingPartyPolicy.validate(rpID: PasskeyVaultUnlocker.relyingParty, origin: own) == "kl42.dev")
+        let lookalike = try #require(URL(string: "https://kl42.dev.example.test"))
         #expect(throws: (any Error).self) { try RelyingPartyPolicy.validate(rpID: PasskeyVaultUnlocker.relyingParty, origin: lookalike) }
     }
 }

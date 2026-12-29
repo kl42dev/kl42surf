@@ -1,14 +1,14 @@
 <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
 # Security
 
-WSurf keeps API keys in the macOS Keychain. An agent operates live web pages,
+kl42 Surf keeps API keys in the macOS Keychain. An agent operates live web pages,
 and the app installs extensions from the Chrome Web Store. If you find a
 security defect in one of these areas, report it privately.
 
 ## Reporting a vulnerability
 
 Use GitHub’s private vulnerability reporting on this repository
-([**Security › Report a vulnerability**](https://github.com/wsagency/wsurf/security/advisories/new)).
+([**Security › Report a vulnerability**](https://github.com/kl42dev/kl42surf/security/advisories/new)).
 Do not open a public issue for an exploitable vulnerability.
 
 You get an acknowledgment in one week or less. There is no bounty program,
@@ -29,7 +29,7 @@ your report.
   `WSurf/Web/Assistant/AgentActionPolicy.swift`).
 - Installing, verifying and updating extensions
   (`WSurf/Extensions/CRXVerifier.swift`,
-  `WSurf/Extensions/ExtensionUpdates.swift`). WSurf checks the Chrome Web Store
+  `WSurf/Extensions/ExtensionUpdates.swift`). kl42 Surf checks the Chrome Web Store
   for updates daily. Updates requiring additional access wait for user approval.
   Granting that access without approval is a defect.
 - Credentials (`WSurf/Agent/Providers/CredentialStore.swift`). A key goes only
@@ -65,7 +65,7 @@ your report.
     longer open the vault. The backup holds the old vault under its old
     wrappers: it does not contain later changes, is not covered by purge and
     still decrypts anything purged later for whoever can unlock those
-    wrappers. WSurf never deletes or overwrites it.
+    wrappers. kl42 Surf never deletes or overwrites it.
   - Removal. Removing an unlock passkey stops its normal unlock of the current
     vault only. The vault key is not rotated, so a removed passkey that still
     has a copy of the vault file containing its wrapper can decrypt that copy
@@ -79,7 +79,7 @@ your report.
     entry holds, wrapped under a key derived from the vault key. A file is
     decrypted only when the person previews, opens or saves a copy of it;
     Quick Look and Open With get a copy in a private folder of the user's
-    Caches that WSurf removes when the preview closes, when a vault locks,
+    Caches that kl42 Surf removes when the preview closes, when a vault locks,
     at quit and at the next launch, but the app it was opened in may keep
     its own copy. A file is removed once no entry, earlier version or Trash
     entry names it (after a purge, Delete Vault or an unsaved edit); like a
@@ -89,14 +89,14 @@ your report.
     data, 32 wrappers; 16 active vaults per profile (each Trash in addition);
     a history row is capped at 8,000,000 bytes and history has no count
     limit. An export hands data to the system and records only that hand-off; Apple Passwords decides what
-    it does with it, WSurf gets no receipt and cannot see or undo it, so a
+    it does with it, kl42 Surf gets no receipt and cannot see or undo it, so a
     hand-off is never reported as accepted, written or synced.
 - Download filenames (`WSurf/Web/System/DownloadManager.swift`). The app does
   not run in a sandbox, so treat a filename from a server as a path until you
-  have proved it safe. WSurf quarantines each completed file for Gatekeeper to
+  have proved it safe. kl42 Surf quarantines each completed file for Gatekeeper to
   examine, and a path that skips the quarantine stamp is a defect. The list of
   finished downloads is written to disk; a private download never is.
-- Certificate exceptions (`WSurf/Web/Privacy/CertificateTrust.swift`). WSurf
+- Certificate exceptions (`WSurf/Web/Privacy/CertificateTrust.swift`). kl42 Surf
   sends every server-trust challenge to the system and allows certificate
   exceptions only when enabled in Privacy settings. An exception belongs to one
   host paired with one certificate fingerprint. The app holds it in memory only.
@@ -118,9 +118,9 @@ your report.
   one origin: the scheme, the host and the port. A page that is not on TLS is
   refused without asking the person. Camera, microphone, location and
   notifications are for the main frame only, and what a page is told about its
-  permission has to match what WSurf stored. A frame using the containing page’s
+  permission has to match what kl42 Surf stored. A frame using the containing page’s
   permission, or a page receiving an incorrect permission status, is a defect.
-- The lyrics lookup (`WSurf/Media/Lyrics/LyricsModel.swift`). WSurf sends the
+- The lyrics lookup (`WSurf/Media/Lyrics/LyricsModel.swift`). kl42 Surf sends the
   track and artist names to lrclib.net, only while the setting is on and never
   for a private tab. A lookup from a private tab, or one made while the setting
   is off, is a defect.

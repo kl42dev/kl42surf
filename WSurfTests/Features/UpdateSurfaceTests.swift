@@ -13,6 +13,13 @@ import Testing
 /// and when the sidebar says WSurf was updated.
 @MainActor
 struct UpdateSurfaceTests {
+    @Test func bothUpdateChannelsUseTheIndependentRepository() {
+        let releases = "https://github.com/kl42dev/kl42surf/releases/"
+        #expect(UpdateFeed.appcastURL(for: .release).absoluteString == releases + "latest/download/appcast.xml")
+        #expect(UpdateFeed.appcastURL(for: .preview).absoluteString == releases + "download/tip/appcast-tip.xml")
+        #expect(UpdateFeed.newIssueURL.absoluteString == "https://github.com/kl42dev/kl42surf/issues/new/choose")
+    }
+
     /// Quiet while idle, and quiet again once dismissed.
     @Test func theBannerKnowsWhenToAppear() {
         let model = UpdateModel()

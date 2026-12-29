@@ -23,17 +23,17 @@ SERVICES = "com.apple.developer.icloud-services"
 ENVIRONMENT = "com.apple.developer.icloud-container-environment"
 PUSH = "com.apple.developer.aps-environment"
 CLOUD = {
-    CONTAINER: ["iCloud.io.wsagency.wsurf"],
+    CONTAINER: ["iCloud.dev.kl42.surf"],
     SERVICES: ["CloudKit"],
     ENVIRONMENT: "Development",
     PUSH: "development",
 }
 
 
-APP = "io.wsagency.wsurf"
+APP = "dev.kl42.surf"
 EXCHANGE = APP + ".CredentialExchange"
 APP_ID = "com.apple.application-identifier"
-TEAM = "5X68L55TNU"
+TEAM = "Z6TMX9BK5Y"
 TEAM_KEY = "com.apple.developer.team-identifier"
 DEV_CONTAINERS = "com.apple.developer.icloud-container-development-container-identifiers"
 KV_STORE = "com.apple.developer.ubiquity-kvstore-identifier"
@@ -95,7 +95,7 @@ class DevelopmentSigningTests(unittest.TestCase):
             "read_profile": lambda path: (exchange or self.exchange_profile) if ".appex" in str(path) else (host or self.profile),
             "signed_entitlements": lambda bundle, ident, profile: (extension or self.signed_extension) if ident == EXCHANGE else (signed or self.signed),
         }):
-            verify(Path("fixture/WSurf.app"), uuid)
+            verify(Path("fixture/kl42 Surf.app"), uuid)
 
     @staticmethod
     def grants(profile, changes):
@@ -111,7 +111,7 @@ class DevelopmentSigningTests(unittest.TestCase):
         check = runpy.run_path(str(CHECKER))
         for key, value in [
             (CONTAINER, ["*"]), (SERVICES, ["CloudDocuments"]), (ENVIRONMENT, ["Production"]),
-            (PUSH, "production"), ("com.apple.application-identifier", "EXAMPLE.io.wsagency.other"),
+            (PUSH, "production"), ("com.apple.application-identifier", "EXAMPLE.dev.kl42.other"),
         ]:
             with self.subTest(key=key):
                 altered = {**self.profile, "Entitlements": {**self.profile["Entitlements"], key: value}}
@@ -144,11 +144,11 @@ class DevelopmentSigningTests(unittest.TestCase):
                     self.verify(host=profile)
                 with self.subTest(key=key, value=value, mode="verify-signed"), self.assertRaises(ValueError):
                     self.verify(signed={**self.signed, key: value})
-        for group in ["EXAMPLE.*", "EXAMPLE.io.wsagency.*", "EXAMPLE." + APP]:
-            for domains in ["*", ["*"], ["webcredentials:wsurf.app"]]:
+        for group in ["EXAMPLE.*", "EXAMPLE.dev.kl42.*", "EXAMPLE." + APP]:
+            for domains in ["*", ["*"], ["webcredentials:kl42.dev"]]:
                 with self.subTest(group=group, domains=domains):
                     self.verify(host=self.grants(self.profile, {GROUPS: [group], DOMAINS: domains}))
-        for wrong in ["*", "OTHER.*", "EXAMPLE.io.other.*", "EXAMPLE.io.*.wsurf"]:
+        for wrong in ["*", "OTHER.*", "EXAMPLE.io.other.*", "EXAMPLE.dev.*.surf"]:
             with self.subTest(keychain_grant=wrong), self.assertRaises(ValueError):
                 self.verify(host=self.grants(self.profile, {GROUPS: [wrong]}))
         for key, value in [(GROUPS, ["EXAMPLE.*"]), (DOMAINS, ["*"]), (PROVIDER, 1)]:

@@ -9,7 +9,7 @@ import XPC
 
 @testable import WSurf
 
-/// The layout of the out-of-process Chromium service (D4-2): `WSurf Chromium.xpc` exists only in a build with
+/// The layout of the out-of-process Chromium service (D4-2): `kl42 Surf Chromium.xpc` exists only in a build with
 /// `WSURF_CHROMIUM_OOP_BUILD=YES` (`Tools/run-chromium-oop-tests.sh`), so every test that needs it is gated per test on
 /// `ChromiumServiceBundle.isPresent` and is skipped in the default build.
 struct ChromiumServiceBundleTests {
@@ -20,7 +20,7 @@ struct ChromiumServiceBundleTests {
         ChromiumServiceBundle.url
     }
     /// The five helper apps, in the order `Tools/embed-chromium.sh` writes them.
-    private static let helperNames = ["WSurf Helper", "WSurf Helper (Alerts)", "WSurf Helper (GPU)", "WSurf Helper (Plugin)", "WSurf Helper (Renderer)"]
+    private static let helperNames = ["kl42 Surf Helper", "kl42 Surf Helper (Alerts)", "kl42 Surf Helper (GPU)", "kl42 Surf Helper (Plugin)", "kl42 Surf Helper (Renderer)"]
     private var appIdentifier: String {
         Bundle.main.bundleIdentifier ?? ""
     }
@@ -82,7 +82,7 @@ struct ChromiumServiceBundleTests {
         }
         // The in-process path is what the Chromium suites run, and it loads from the service's copy.
         #expect(ChromiumServiceBundle.frameworkDirectory == own.appending(path: ChromiumServiceBundle.frameworkName, directoryHint: .isDirectory))
-        #expect(ChromiumServiceBundle.helperExecutable?.path.hasSuffix("WSurf Chromium.xpc/Contents/Frameworks/WSurf Helper.app/Contents/MacOS/WSurf Helper") == true)
+        #expect(ChromiumServiceBundle.helperExecutable?.path.hasSuffix("kl42 Surf Chromium.xpc/Contents/Frameworks/kl42 Surf Helper.app/Contents/MacOS/kl42 Surf Helper") == true)
     }
 
     @Test(.enabled(if: ChromiumServiceBundle.isPresent))

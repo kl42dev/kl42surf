@@ -13,7 +13,7 @@ struct AppearanceDockIconSection: View {
             title: "Dock icon", symbol: "dock.rectangle",
             footnote: "Finder and Applications keep the standard icon. Only Default follows your Mac’s icon and widget style."
         ) {
-            DetailRow(caption: "Changes the Dock icon while WSurf is running.", layout: .stacked) {
+            DetailRow(caption: "Changes the Dock icon while kl42 Surf is running.", layout: .stacked) {
                 LazyVGrid(columns: AppearanceThumbnailMetrics.columns, spacing: AppearanceThumbnailMetrics.spacing) {
                     ForEach(DockIconChoice.allCases, id: \.self) { choice in
                         PreviewChoiceCard(label: choice.label, isSelected: settings.dockIcon == choice) {

@@ -23,7 +23,7 @@ struct CredentialErasureNote {
         }
         if !cloudVaultNames.isEmpty {
             let names = cloudVaultNames.formatted(.list(type: .and))
-            notes.append(String(localized: "WSurf will also remove \(names) from iCloud. Your other devices keep their copies. To keep a vault in iCloud, turn off Sync with iCloud for it first."))
+            notes.append(String(localized: "kl42 Surf will also remove \(names) from iCloud. Your other devices keep their copies. To keep a vault in iCloud, turn off Sync with iCloud for it first."))
         }
         if !sharedCopies.isEmpty || !vaultRemovals.isEmpty {
             notes.append(String(localized: "Macs sharing this profile will ask whether to create a new iCloud instance or delete their local copy."))
@@ -45,7 +45,7 @@ struct CredentialErasureNote {
             }
             return String(localized: "“\(vault.name)” holds \(credentials) credentials and \(trash) in Trash")
         }
-        return String(localized: "Its credential vaults, with their Trash and earlier versions, are erased with it and WSurf can’t undo this: \(lines.joined(separator: "; ")).")
+        return String(localized: "Its credential vaults, with their Trash and earlier versions, are erased with it and kl42 Surf can’t undo this: \(lines.joined(separator: "; ")).")
     }
 
     /// `nil` when the profile has no vault to mention. An open vault's credentials are counted from its candidates
@@ -65,7 +65,7 @@ struct CredentialErasureNote {
             if consent?.isEmpty == false {
                 throw Profile.VaultListUnavailable()
             }
-            let text = String(localized: "Its credential files can’t be read right now, so they may contain recoverable items. They are erased with it and WSurf can’t undo this.")
+            let text = String(localized: "Its credential files can’t be read right now, so they may contain recoverable items. They are erased with it and kl42 Surf can’t undo this.")
             return Self(text: text, vaultRemovals: [], sharedCopies: copies)
         }
         guard let store = try? CredentialManager.store(for: profile) else { return try unreadable() }

@@ -32,7 +32,7 @@ struct CredentialOpenWebsiteTests {
     @Test func anAddressGoesToTheOpenerOnlyAsHTTPS() async throws {
         let profile = Profile(id: UUID(), name: "Open Website", symbol: "key", color: .blue)
         let vault = try #require(try await VaultManagerFixture.make(profile: profile, passkeys: VaultPasskeys(), vaults: [.unlocked]).vaults.first)
-        let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
         defer { pasteboard.releaseGlobally() }
         let model = CredentialSettingsModel(profile: profile, pasteboard: pasteboard, manager: vault.manager)
         let recorder = Recorder()

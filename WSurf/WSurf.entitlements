@@ -5,7 +5,7 @@
 <dict>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>webcredentials:wsurf.app</string>
+		<string>webcredentials:kl42.dev</string>
 	</array>
 	<key>com.apple.developer.authentication-services.autofill-credential-provider</key>
 	<true/>
@@ -25,7 +25,7 @@
 	     queries do not set an access group. -->
 	<key>keychain-access-groups</key>
 	<array>
-		<string>$(AppIdentifierPrefix)io.wsagency.wsurf</string>
+		<string>$(AppIdentifierPrefix)dev.kl42.surf</string>
 	</array>
 </dict>
 </plist>

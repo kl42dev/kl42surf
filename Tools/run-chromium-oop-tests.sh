@@ -59,7 +59,7 @@ DD="${WSURF_OOP_DERIVED_DATA:-$PWD/build/DD-oop}"
 . Tools/disk-hygiene.sh
 wsurf_preflight_disk_guard || exit 2
 wsurf_setup_run_tmpdir
-trap 'wsurf_exit_cleanup "io.wsagency.wsurf$WSURF_BUNDLE_ID_SUFFIX"' EXIT
+trap 'wsurf_exit_cleanup "dev.kl42.surf$WSURF_BUNDLE_ID_SUFFIX"' EXIT
 SPM_ARGS=()
 if [[ -n "${WSURF_SOURCE_PACKAGES_CACHE:-}" ]]; then
     mkdir -p "$WSURF_SOURCE_PACKAGES_CACHE"

@@ -7,7 +7,7 @@ set -euo pipefail
 # .cef/ folder, so a new worktree downloads it once, unless WSURF_CEF_PACKAGE names a package folder that already holds it.
 package="${WSURF_CEF_PACKAGE:-$SRCROOT/Packages/CefSwift}"
 # D4 (the out-of-process Chromium service): with the build setting WSURF_CHROMIUM_OOP_BUILD=YES the script also builds and
-# assembles Contents/XPCServices/WSurf Chromium.xpc, and the CEF framework and the five helpers live only inside it (Chromium's
+# assembles Contents/XPCServices/kl42 Surf Chromium.xpc, and the CEF framework and the five helpers live only inside it (Chromium's
 # helper sandbox reads only inside its browser process's main bundle). Unset, or any other value, the script does exactly what
 # it did before the service existed: same commands, same bundle, same fingerprint.
 oop=
@@ -26,7 +26,7 @@ if [[ -z "$oop" ]]; then
     # they stay empty, and CodeSign refuses an .xpc with no Info.plist. Only empty folders go (rmdir), so the default app is
     # exactly what it was. A service that has an Info.plist is not a leftover but a real one, from an earlier build with the
     # switch in the same DerivedData: it would stay, and the runtime would take its stale copy of CEF, so stop instead.
-    leftover="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/XPCServices/WSurf Chromium.xpc"
+    leftover="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/XPCServices/kl42 Surf Chromium.xpc"
     if [[ -e "$leftover/Contents/Info.plist" ]]; then
         echo "error: $leftover is a service from a build with WSURF_CHROMIUM_OOP_BUILD=YES; use a clean DerivedData for a build without it." >&2
         exit 1
@@ -67,13 +67,13 @@ if [[ -n "$oop" ]]; then
     # service only when EVERY one of these holds, and anything unset, empty or unknown is NO (fail closed, PR #153 review M2):
     #   - the configuration is exactly Debug (not Release, and not another name that is ad hoc signed later),
     #   - the identity is positively ad hoc: CODE_SIGN_IDENTITY and EXPANDED_CODE_SIGN_IDENTITY are both "-",
-    #   - the bundle id carries a test or stage suffix (io.wsagency.wsurf.<suffix>, never the production id),
+    #   - the bundle id carries a test or stage suffix (dev.kl42.surf.<suffix>, never the production id),
     #   - the caller asked for them explicitly: WSURF_SERVICE_DEBUG_OPS=YES (Tools/run-chromium-oop-tests.sh does; a staged DEBUG build
     #     passes it on the xcodebuild command line). The manifest is read again each time, because the define comes from the
     #     environment and a cached manifest may be of another value.
     debugOps=NO
     if [[ "${CONFIGURATION:-}" == Debug && "${CODE_SIGN_IDENTITY:-}" == - && "${EXPANDED_CODE_SIGN_IDENTITY:-}" == - \
-        && "${PRODUCT_BUNDLE_IDENTIFIER:-}" == io.wsagency.wsurf.?* && "${WSURF_SERVICE_DEBUG_OPS:-}" == YES ]]; then
+        && "${PRODUCT_BUNDLE_IDENTIFIER:-}" == dev.kl42.surf.?* && "${WSURF_SERVICE_DEBUG_OPS:-}" == YES ]]; then
         debugOps=YES
     fi
     WSURF_SERVICE_DEBUG_OPS="$debugOps" /usr/bin/xcrun swift build --package-path "$package" --scratch-path "$scratch" \
@@ -106,9 +106,9 @@ if [[ -n "$oop" ]]; then
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleExecutable</key><string>WSurf Chromium</string>
+<key>CFBundleExecutable</key><string>kl42 Surf Chromium</string>
 <key>CFBundleIdentifier</key><string>${PRODUCT_BUNDLE_IDENTIFIER}.chromium</string>
-<key>CFBundleName</key><string>WSurf Chromium</string>
+<key>CFBundleName</key><string>kl42 Surf Chromium</string>
 <key>CFBundlePackageType</key><string>XPC!</string>
 <key>CFBundleShortVersionString</key><string>${MARKETING_VERSION}</string>
 <key>CFBundleVersion</key><string>${CURRENT_PROJECT_VERSION}</string>
@@ -128,7 +128,7 @@ contents="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH"
 resources="$contents/Resources"
 # Where the framework and the helpers go: the app's Frameworks, or with the service the service's, and only there.
 frameworks="$contents/Frameworks"
-xpc="$contents/XPCServices/WSurf Chromium.xpc"
+xpc="$contents/XPCServices/kl42 Surf Chromium.xpc"
 [[ -z "$oop" ]] || frameworks="$xpc/Contents/Frameworks"
 stamp="$DERIVED_FILE_DIR/ChromiumBundle.fingerprint"
 # The service executable's hash as built: codesign rewrites the copy in the bundle, so the bundle cannot be compared to it.
@@ -142,18 +142,18 @@ sign() {
 
 if [[ -f "$stamp" && "$(cat "$stamp")" == "$fingerprint" \
     && -d "$frameworks/Chromium Embedded Framework.framework" \
-    && -x "$frameworks/WSurf Helper (Renderer).app/Contents/MacOS/WSurf Helper (Renderer)" ]]; then
+    && -x "$frameworks/kl42 Surf Helper (Renderer).app/Contents/MacOS/kl42 Surf Helper (Renderer)" ]]; then
     # A change to the service's code alone is not in the fingerprint, which names what the rest of the bundle was made from: it
     # replaces the service's executable and seals the .xpc again, and the framework and the helpers keep their signatures.
     if [[ -n "$oop" && "$(cat "$serviceStamp" 2>/dev/null)" != "$serviceHash" ]]; then
-        cp -f "$service" "$xpc/Contents/MacOS/WSurf Chromium"
+        cp -f "$service" "$xpc/Contents/MacOS/kl42 Surf Chromium"
         sign "$xpc"
         printf '%s' "$serviceHash" > "$serviceStamp"
     fi
     exit 0
 fi
 
-if [[ -n "$oop" && ( -e "$contents/Frameworks/Chromium Embedded Framework.framework" || -e "$contents/Frameworks/WSurf Helper.app" ) ]]; then
+if [[ -n "$oop" && ( -e "$contents/Frameworks/Chromium Embedded Framework.framework" || -e "$contents/Frameworks/kl42 Surf Helper.app" ) ]]; then
     echo "error: $contents/Frameworks already holds a CEF framework or helpers from a build without the service; the one-copy layout needs its own DerivedData (build/DD-oop, see Tools/run-chromium-oop-tests.sh)." >&2
     exit 1
 fi
@@ -173,7 +173,7 @@ done < <(/usr/bin/find "$frameworks/Chromium Embedded Framework.framework" -type
 sign "$frameworks/Chromium Embedded Framework.framework"
 
 for suffix in '' ' (Alerts)' ' (GPU)' ' (Plugin)' ' (Renderer)'; do
-    name="WSurf Helper$suffix"
+    name="kl42 Surf Helper$suffix"
     bundle="$frameworks/$name.app"
     mkdir -p "$bundle/Contents/MacOS"
     cp -f "$helper" "$bundle/Contents/MacOS/$name"
@@ -205,10 +205,10 @@ PLIST
 done
 
 if [[ -n "$oop" ]]; then
-    # WSurf Chromium.xpc runs CEF's browser process, windowless, out of WSurf's process. Signed last, over its own framework and
+    # kl42 Surf Chromium.xpc runs CEF's browser process, windowless, out of WSurf's process. Signed last, over its own framework and
     # helpers, which are signed above.
     mkdir -p "$xpc/Contents/MacOS"
-    cp -f "$service" "$xpc/Contents/MacOS/WSurf Chromium"
+    cp -f "$service" "$xpc/Contents/MacOS/kl42 Surf Chromium"
     printf '%s\n' "$servicePlist" > "$xpc/Contents/Info.plist"
     sign "$xpc"
     printf '%s' "$serviceHash" > "$serviceStamp"

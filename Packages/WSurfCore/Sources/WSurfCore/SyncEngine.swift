@@ -6,7 +6,7 @@ import os
 
 /// The sync log. Event kinds and counts only: never a URL, a title, a device name, a zone name or a user ID.
 nonisolated enum SyncLog {
-    static let logger = Logger(subsystem: "io.wsagency.wsurf", category: "sync")
+    static let logger = Logger(subsystem: "dev.kl42.surf", category: "sync")
 }
 
 /// Zone names. `devices` holds one `Device` record per install; `p-<profile UUID>` holds one `DeviceSession` per install;

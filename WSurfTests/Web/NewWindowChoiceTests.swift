@@ -143,7 +143,7 @@ struct NewWindowChoiceTests {
         try rig.choose(Self.linkIdentifier, in: menu)
 
         #expect(probe.chosen == 1)
-        #expect(rig.askForWindow(Self.link) == nil, "WSurf cannot tell what WebKit will open, so it is a pop-up like any other")
+        #expect(rig.askForWindow(Self.link) == nil, "kl42 Surf cannot tell what WebKit will open, so it is a pop-up like any other")
     }
 
     @Test func openFrameIsNotWrappedForItNamesNoAddress() throws {

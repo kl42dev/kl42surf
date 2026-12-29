@@ -230,7 +230,7 @@ private struct AutofillSaveDescription: View {
                     .lineLimit(2).truncationMode(.middle)
                 if offer.needsVault {
                     Text("""
-                        WSurf saves passwords in an encrypted vault that you unlock with a passkey. There is no recovery: if you lose \
+                        kl42 Surf saves passwords in an encrypted vault that you unlock with a passkey. There is no recovery: if you lose \
                         every passkey that unlocks the vault, its passwords can’t be recovered. This password isn’t saved now. After you \
                         set up the vault, sign in again to save it.
                         """)

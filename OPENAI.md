@@ -1,7 +1,7 @@
 <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
 # OpenAI integration
 
-WSurf uses its Responses client for providers configured with the Responses
+kl42 Surf uses its Responses client for providers configured with the Responses
 adapter. Other providers use AnyLanguageModel. The implementation lives in
 `WSurf/Agent/Providers/OpenAI`.
 
@@ -10,14 +10,14 @@ adapter. Other providers use AnyLanguageModel. The implementation lives in
 Open Settings > Assistant > OpenAI to configure voice, external connections,
 and data use. Developer Settings contains advanced JSON and model overrides.
 
-For supported models on the official OpenAI endpoint, WSurf enables web search,
+For supported models on the official OpenAI endpoint, kl42 Surf enables web search,
 code interpreter, and image generation automatically. Model capability checks
 control availability. Custom endpoints and utility jobs keep separate settings.
 OpenAI usage charges apply.
 
-Browser actions, including screenshot and pointer tools, pass through WSurf's
+Browser actions, including screenshot and pointer tools, pass through kl42 Surf's
 permission checks. Hosted tools do not grant extra access to local tabs, files,
-or credentials. Hosted shell runs in an OpenAI container; WSurf does not
+or credentials. Hosted shell runs in an OpenAI container; kl42 Surf does not
 execute local shell commands from model output. Unknown action types stop with
 an unsupported-action result.
 
@@ -44,7 +44,7 @@ are private conversation data and must not enter diagnostic exports.
 ## Voice
 
 OpenAI dictation uses microphone transcription. Voice conversations use the
-Realtime connection and PCM playback, with browser work delegated to WSurf's
+Realtime connection and PCM playback, with browser work delegated to kl42 Surf's
 assistant. Conversation text follows the chat's storage lifecycle. Users can
 choose on-device voice in settings.
 
@@ -53,8 +53,8 @@ conversation stops its active session. Microphone access requires macOS permissi
 
 ## External connections
 
-Remote MCP servers configured in OpenAI settings are separate from WSurf's own
-[MCP server](MCP.md). WSurf's server shares selected browser tabs with an
+Remote MCP servers configured in OpenAI settings are separate from kl42 Surf's own
+[MCP server](MCP.md). kl42 Surf's server shares selected browser tabs with an
 external client. OpenAI connections let the built-in assistant use a remote
 service.
 
@@ -65,7 +65,7 @@ Tool approvals and browser action permissions remain separate checks.
 ## Validation
 
 The default test suite uses fixtures. Live tests require an explicit opt-in and
-may incur API charges. Use a normally signed development build to access WSurf's
+may incur API charges. Use a normally signed development build to access kl42 Surf's
 saved Keychain credential. An inherited `OPENAI_API_KEY` is also supported. Do
 not put a key in command arguments or checked-in configuration.
 
@@ -115,4 +115,4 @@ accounting, not live cost or comparative model performance.
 
 The `browser-agent-bench` adapter name and `TEST_RUNNER_BAB_LINEN_*` variables
 are external consumer protocol identifiers retained for compatibility; they do
-not identify the WSurf app or its local namespaces.
+not identify the kl42 Surf app or its local namespaces.

@@ -8,7 +8,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "WSurf"
+            "value" : "kl42 Surf"
           }
         }
       }
@@ -20,13 +20,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "WSurf"
+            "value" : "kl42 Surf"
           }
         }
       }
     },
     "CFBundleTypeName" : {
-      "comment" : "The document kind Finder shows for files WSurf can open. Use the platform’s own name for an HTML file.",
+      "comment" : "The document kind Finder shows for files kl42 Surf can open. Use the platform’s own name for an HTML file.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -38,7 +38,7 @@
       }
     },
     "CFBundleURLName" : {
-      "comment" : "Names the kind of link WSurf can open, shown where the system lists apps that handle web addresses.",
+      "comment" : "Names the kind of link kl42 Surf can open, shown where the system lists apps that handle web addresses.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -50,7 +50,7 @@
       }
     },
     "NSCameraUsageDescription" : {
-      "comment" : "System permission prompt: “WSurf would like to access the camera.” One sentence saying why. Match app style: curly apostrophes, no exclamation marks.",
+      "comment" : "System permission prompt: “kl42 Surf would like to access the camera.” One sentence saying why. Match app style: curly apostrophes, no exclamation marks.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -61,13 +61,13 @@
       }
     },
     "NSHumanReadableCopyright" : {
-      "comment" : "The copyright line under the version in the standard About panel, and in the Finder’s Get Info. “WSurf Agency” is a name and “Business Source License 1.1” a license name — leave them as is. Only the word Copyright is translated.",
+      "comment" : "The copyright line under the version in the standard About panel, and in the Finder’s Get Info. Keep the legal name Nosco d.o.o. unchanged. Only the word Copyright is translated.",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Copyright © 2026 WSurf Agency. Business Source License 1.1."
+            "value" : "Copyright © 2026 Nosco d.o.o."
           }
         }
       }
@@ -101,7 +101,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WSurf uses your microphone for dictation and voice conversations. Websites can use it only with your permission."
+            "value" : "kl42 Surf uses your microphone for dictation and voice conversations. Websites can use it only with your permission."
           }
         }
       }

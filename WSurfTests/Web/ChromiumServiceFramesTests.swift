@@ -13,7 +13,7 @@ import XPC
 /// D4-7: the frames of a windowless browser in the Chromium service, as a test connection (standing in for WSurf's frames
 /// connection) receives them: copies of CEF's IOSurfaces from a ring of `CefRemote.frameRingSize`, on the frames connection, with
 /// the entry timestamp. Raw XPC (`ChromiumServiceClient`), pages from a fixture server on 127.0.0.1. Every test needs
-/// `WSurf Chromium.xpc` (the OOP lane: `Tools/run-chromium-oop-tests.sh ChromiumServiceFramesTests`), is serialized, and ends by
+/// `kl42 Surf Chromium.xpc` (the OOP lane: `Tools/run-chromium-oop-tests.sh ChromiumServiceFramesTests`), is serialized, and ends by
 /// waiting for its service instance to leave. WSurf's own side of the connection is D4-3 (the sink) and D4-5 (the client).
 @Suite(.serialized)
 struct ChromiumServiceFramesTests {

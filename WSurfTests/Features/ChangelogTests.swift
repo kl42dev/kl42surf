@@ -15,10 +15,10 @@ struct ChangelogTests {
     /// The shape of the real file: a comment and the provenance paragraph first, WSurf's sections newest first, then the
     /// Linen history, whose own `## 0.1.1` and `## 0.1.0` share their numbers with WSurf's.
     private let file = """
-        <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
+        <!-- Modified for kl42 Surf by wsagency in 2026; based on Linen by Kavoye. -->
         # Changelog
         This file preserves release notes inherited from the upstream project.
-        New WSurf release notes will be added above this provenance record.
+        New kl42 Surf release notes will be added above this provenance record.
 
         ## 0.1.3 (build 3) — 2026-10-23
 
@@ -41,7 +41,7 @@ struct ChangelogTests {
 
         ## 0.1.1 (build 1) — 2026-10-21
 
-        - WSurf’s first build.
+        - kl42 Surf’s first build.
 
         ## 0.1.0 (build 0)
 
@@ -107,13 +107,13 @@ struct ChangelogTests {
         #expect(!everything.contains("Upstream Linen history"))
 
         let first = Changelog.sections(in: file, installed: "0.1.1").first
-        #expect(first?.body == "- WSurf’s first build.", "0.1.1 is WSurf's build 1, not Linen's 0.1.1")
+        #expect(first?.body == "- kl42 Surf’s first build.", "0.1.1 is kl42 Surf's build 1, not Linen's 0.1.1")
     }
 
     @Test func theCommentAndTheProvenanceParagraphAreNotShown() {
         let everything = Changelog.sections(in: file).map(\.body).joined(separator: "\n")
 
-        #expect(!everything.contains("Modified for WSurf"))
+        #expect(!everything.contains("Modified for kl42 Surf"))
         #expect(!everything.contains("preserves release notes inherited"))
         #expect(!everything.contains("provenance record"))
         #expect(!everything.contains("# Changelog"))

@@ -326,7 +326,7 @@ extension PageDriver {
             : await evaluateJSON(scripted("return JSON.stringify(R.inspect(\(ref)));"), in: view)
         guard let object = answer else { return "The page did not respond. Use findElements again." }
         if object["stale"] as? Bool == true { return staleMessage }
-        if object["denied"] as? Bool == true { return "That element belongs to WSurf's own page tools and cannot be inspected." }
+        if object["denied"] as? Bool == true { return "That element belongs to kl42 Surf's own page tools and cannot be inspected." }
         return "ELEMENT:\n\(compactJSON(object))\nobservationID: \(prior.id)"
     }
 

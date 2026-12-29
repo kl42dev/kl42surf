@@ -61,7 +61,7 @@ struct ExtensionWebsiteAccessTests {
     @Test func theWebsiteDropsSchemePathAndWWW() {
         #expect(ExtensionManager.website(of: URL(string: "https://www.Example.com/a?b")) == "example.com")
         #expect(ExtensionManager.website(of: URL(string: "http://news.example.com")) == "news.example.com")
-        #expect(ExtensionManager.website(of: URL(string: "wsurf://settings")) == nil)
+        #expect(ExtensionManager.website(of: URL(string: "kl42surf://settings")) == nil)
         #expect(ExtensionManager.website(of: URL(string: "file:///tmp/a.html")) == nil)
     }
 

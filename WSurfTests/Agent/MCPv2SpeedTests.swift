@@ -83,9 +83,9 @@ struct MCPv2SpeedTests {
     }
 
     @Test func toolProfilesFilterTheCatalog() throws {
-        #expect(try MCPToolCatalog.Profile.parse(["WSurf", "--mcp"]).get() == nil)
-        #expect(try MCPToolCatalog.Profile.parse(["WSurf", "--mcp", "--tools=core"]).get() == .core)
-        #expect(try MCPToolCatalog.Profile.parse(["WSurf", "--mcp", "--tools", "playwright"]).get() == .playwright)
+        #expect(try MCPToolCatalog.Profile.parse(["kl42 Surf", "--mcp"]).get() == nil)
+        #expect(try MCPToolCatalog.Profile.parse(["kl42 Surf", "--mcp", "--tools=core"]).get() == .core)
+        #expect(try MCPToolCatalog.Profile.parse(["kl42 Surf", "--mcp", "--tools", "playwright"]).get() == .playwright)
         #expect(try MCPToolCatalog.Profile.parse(["--tools=ALL"]).get() == .all)
         #expect((try? MCPToolCatalog.Profile.parse(["--tools=everything"]).get()) == nil, "an unknown profile is an error")
         let core = MCPToolCatalog.listed(for: .core).map(\.name)

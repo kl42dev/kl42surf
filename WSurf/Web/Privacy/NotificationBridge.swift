@@ -272,11 +272,11 @@ extension NotificationBridge {
         case .met:
             String(localized: "The page now shows what you were waiting for: \(condition)")
         case .unreachable:
-            String(localized: "WSurf can’t read this page anymore, so it paused the watch.")
+            String(localized: "kl42 Surf can’t read this page anymore, so it paused the watch.")
         case .expired:
-            String(localized: "WSurf stopped watching this page after 30 days.")
+            String(localized: "kl42 Surf stopped watching this page after 30 days.")
         case .denied:
-            String(localized: "WSurf stopped watching this page because this website’s Assistant Access is now No Access.")
+            String(localized: "kl42 Surf stopped watching this page because this website’s Assistant Access is now No Access.")
         }
     }
 

@@ -137,7 +137,7 @@ struct InputHistorySettings: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("""
-                WSurf will remember text you type on websites in every window of this profile, including passwords. It stays \
+                kl42 Surf will remember text you type on websites in every window of this profile, including passwords. It stays \
                 encrypted on this Mac. It is never synced, and never shown to assistants or connected apps. Nothing is recorded in \
                 a tab while the assistant or a connected app works in it. Entries are deleted after the time you choose. Anyone who \
                 knows your Mac password can open it. Card numbers, security codes and one-time codes are not recorded.

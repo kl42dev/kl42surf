@@ -721,7 +721,7 @@ struct MicroWindowTests {
 
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("WindowFrames-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let database = AppDatabase(at: directory.appendingPathComponent("WSurf.sqlite"))
+        let database = AppDatabase(at: directory.appendingPathComponent("kl42surf.sqlite"))
         #expect(!database.isEphemeral)
         #expect(try BrowserApplication.persistedWindowIDs(of: profile, in: database).isEmpty)
     }

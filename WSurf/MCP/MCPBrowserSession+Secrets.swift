@@ -69,7 +69,7 @@ extension MCPBrowserSession {
             case .registered:
                 continue
             case .tooShort:
-                return failure("A secret must be at least \(MCPSecretScrubber.minimumBytes) characters so WSurf can keep it out of results. Nothing was typed.", code: .invalidInput)
+                return failure("A secret must be at least \(MCPSecretScrubber.minimumBytes) characters so kl42 Surf can keep it out of results. Nothing was typed.", code: .invalidInput)
             case .tooMany:
                 let reset = agentWindowScope == nil ? "Disconnect to type more." : "Open another Agent Micro Window to type more."
                 return failure("This session already typed \(MCPSecretScrubber.maximumSecrets) different secrets. \(reset) Nothing was typed.")

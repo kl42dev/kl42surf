@@ -409,7 +409,7 @@ extension MCPBrowserSession {
                 return PageDriver.backgroundWebKitPointer
             }
             // A visible WebKit tab hovers with the real pointer, which needs a control to aim at.
-            return point == nil ? nil : "Hover at x and y needs a Chromium tab (setTabEngine). On WebKit, hover a ref; WSurf must be the active app."
+            return point == nil ? nil : "Hover at x and y needs a Chromium tab (setTabEngine). On WebKit, hover a ref; kl42 Surf must be the active app."
         default:
             return nil
         }

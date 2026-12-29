@@ -24,7 +24,7 @@ extension AgentToolkit {
         guard center.isScheduling else {
             return fail(AppDatabase.ownsSession
                 ? "This profile can’t watch pages right now."
-                : "Another copy of WSurf is running, so this one can’t watch pages. Tell the person to ask in the other copy.")
+                : "Another copy of kl42 Surf is running, so this one can’t watch pages. Tell the person to ask in the other copy.")
         }
         guard let view = targetWebView, let url = view.url, PageWatchReader.canWatch(url) else {
             return fail("Open the page to watch first. Only websites can be watched.")
@@ -118,13 +118,13 @@ extension AgentToolkit {
             return """
                 Watching \(watch.place) every \(Self.interval(watch.period)), \(access). Watch ID: \(watch.id.uuidString)
                 Waiting for: \(watch.condition.isEmpty ? "any change to the main content" : watch.condition)
-                \(now)The person gets one notification when it happens, and then the watch ends. WSurf checks the page only \
+                \(now)The person gets one notification when it happens, and then the watch ends. kl42 Surf checks the page only \
                 while it is open, on this Mac. The watch also ends after 30 days.
                 """
         case .alreadyMet(let verdict):
             return "No watch was set: the page already shows it." + (showsState ? "\n" + fencedPageOutput(verdict.message) : "")
         case .unreadable:
-            return "WSurf couldn’t read this page in the background, so it can’t watch it."
+            return "kl42 Surf couldn’t read this page in the background, so it can’t watch it."
         case .noModel:
             return "Waiting for something specific needs Apple Intelligence on this Mac, which isn’t available. Offer to watch for any change instead."
         case .undecided:
@@ -132,7 +132,7 @@ extension AgentToolkit {
         case .duplicate(let existing):
             return "Already watching this page for that. Watch ID: \(existing.id.uuidString)"
         case .full:
-            return "WSurf watches up to \(PageWatch.limit) pages. Ask the person which watch to stop first."
+            return "kl42 Surf watches up to \(PageWatch.limit) pages. Ask the person which watch to stop first."
         case .denied:
             return "The person set this website to No Access for the assistant, so it can’t be watched."
         }

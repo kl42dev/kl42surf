@@ -204,7 +204,7 @@ final class InputHistoryListModel {
         case InputHistoryError.vaultDeleted:
             String(localized: "Input History was cleared because the vault it was kept with was deleted.")
         case InputHistoryError.unavailable:
-            String(localized: "Another copy of WSurf is keeping Input History.")
+            String(localized: "Another copy of kl42 Surf is keeping Input History.")
         default:
             String(localized: "Couldn’t open Input History. Try again.")
         }

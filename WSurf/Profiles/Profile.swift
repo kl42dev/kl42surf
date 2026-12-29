@@ -146,7 +146,7 @@ extension Profile {
 
     struct VaultListUnavailable: LocalizedError {
         var errorDescription: String? {
-            String(localized: "WSurf couldn’t read this profile’s vault list. Try deleting the profile again.")
+            String(localized: "kl42 Surf couldn’t read this profile’s vault list. Try deleting the profile again.")
         }
     }
 

@@ -35,12 +35,12 @@ public nonisolated enum CredentialAutoLock: Int, CaseIterable, Sendable {
         case .oneHour:
             String(localized: "After 1 hour")
         case .whenWSurfQuits:
-            String(localized: "When WSurf quits")
+            String(localized: "When kl42 Surf quits")
         }
     }
 
     static func key(for vaultID: UUID) -> String {
-        "io.wsagency.wsurf.credentialVault.autoLock." + vaultID.uuidString.lowercased()
+        "dev.kl42.surf.credentialVault.autoLock." + vaultID.uuidString.lowercased()
     }
 
     /// `object(forKey:)`, not `integer(forKey:)`: a missing key must not read as 0, which is `whenWSurfQuits`.

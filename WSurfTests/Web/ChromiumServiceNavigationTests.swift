@@ -94,7 +94,7 @@ struct ChromiumServiceNavigationTests {
         let told = try #require(rig.client.waitEvent(CefRemote.Event.externalScheme) { $0.browser == 1 })
         #expect(told.string(CefRemote.Key.url) == "mailto:first@example.com")
         #expect(told.bool(CefRemote.Key.isMain))
-        #expect(!rig.client.questionURLs.contains("mailto:first@example.com"), "the cancel is the service's own: WSurf is not asked")
+        #expect(!rig.client.questionURLs.contains("mailto:first@example.com"), "the cancel is the service's own: kl42 Surf is not asked")
         // A page can do this as often as it likes: the rest of a burst is held back.
         for number in 2...9 {
             try rig.client.load("mailto:burst\(number)@example.com", browser: 1)
@@ -146,7 +146,7 @@ struct ChromiumServiceNavigationTests {
         try rig.client.load(two, browser: 1)
         let list = try #require(
             rig.client.waitHistory(after: before, timeout: 12) { $0.count == 2 && $0[1].isCurrent && $0[1].url == two },
-            "the list reaches WSurf after the held read was given up")
+            "the list reaches kl42 Surf after the held read was given up")
         #expect(list.count == 2)
         let stats = try rig.client.stats()
         #expect(stats.int(CefRemote.Key.historyTimeouts) >= 1, "the service gave up on the read")

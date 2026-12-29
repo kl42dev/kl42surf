@@ -9,7 +9,7 @@ import Security
 
 nonisolated enum CredentialStore {
     /// The installed app's Keychain service.
-    static let productionService = "io.wsagency.wsurf"
+    static let productionService = "dev.kl42.surf"
 
     /// The service of a process. A test host gets its own in every build configuration, so a test can never read or write
     /// the installed app's items, even when it is hosted by a Release build.

@@ -335,14 +335,14 @@ struct HistoryWriteTests {
     /// the rows are taken out from under the store, and the answer does not change; a longer query reads them and finds none.
     @Test func aShortQueryIsAnsweredFromMemoryAndALongerOneFromTheDatabase() throws {
         let (store, database) = makeStore()
-        store.record(url: "https://github.com/wsagency/wsurf", title: "WSurf on GitHub")
+        store.record(url: "https://github.com/kl42dev/kl42surf", title: "kl42 Surf on GitHub")
         store.record(url: "https://golang.org/doc", title: "Go documentation")
         #expect(store.entries.count == 2)
         try database.writer.write { try $0.execute(sql: "DELETE FROM historyPage") }
 
-        #expect(Set(store.search("g").map(\.url)) == ["https://github.com/wsagency/wsurf", "https://golang.org/doc"])
+        #expect(Set(store.search("g").map(\.url)) == ["https://github.com/kl42dev/kl42surf", "https://golang.org/doc"])
         #expect(store.search("go").map(\.url) == ["https://golang.org/doc"])
-        #expect(store.search("gi").map(\.url) == ["https://github.com/wsagency/wsurf"])
+        #expect(store.search("gi").map(\.url) == ["https://github.com/kl42dev/kl42surf"])
         #expect(store.search("zz").isEmpty)
         #expect(store.search("gol").isEmpty, "three letters read the database, which is empty")
     }

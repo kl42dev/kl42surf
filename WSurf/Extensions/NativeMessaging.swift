@@ -73,7 +73,7 @@ nonisolated struct NativeMessagingManifest: Equatable, Sendable {
         let library = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support", isDirectory: true)
         return [
-            library.appendingPathComponent("WSurf/NativeMessagingHosts", isDirectory: true),
+            library.appendingPathComponent("kl42 Surf/NativeMessagingHosts", isDirectory: true),
             library.appendingPathComponent("Google/Chrome/NativeMessagingHosts", isDirectory: true),
             library.appendingPathComponent("Chromium/NativeMessagingHosts", isDirectory: true),
             URL(fileURLWithPath: "/Library/Google/Chrome/NativeMessagingHosts", isDirectory: true),
@@ -166,7 +166,7 @@ nonisolated final class NativeMessagingConnection: @unchecked Sendable {
     private let stdoutHandle: FileHandle
     private let stderrHandle: FileHandle
     private let continuation: AsyncStream<Event>.Continuation
-    private let queue = DispatchQueue(label: "io.wsagency.wsurf.native-messaging")
+    private let queue = DispatchQueue(label: "dev.kl42.surf.native-messaging")
     // Teardown can race a queued write; reject writes before draining the queue.
     private let stateLock = NSLock()
     private var decoder = NativeMessageDecoder()

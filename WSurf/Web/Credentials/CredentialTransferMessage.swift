@@ -74,12 +74,12 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
         switch origin {
         case .system:
             Self(.discarded, .exportAgain, String(localized: """
-                This transfer was discarded. WSurf dropped its copy of the imported data and can no longer use it. \
+                This transfer was discarded. kl42 Surf dropped its copy of the imported data and can no longer use it. \
                 No data was written. Export again from Passwords.
                 """))
         case .csvFile:
             Self(.discarded, .none, String(localized: """
-                This import was discarded. WSurf dropped its copy of the file’s data. No data was written and the file was not \
+                This import was discarded. kl42 Surf dropped its copy of the file’s data. No data was written and the file was not \
                 changed. To import it, choose the file again.
                 """))
         case .legacyPasswords:
@@ -114,16 +114,16 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
         guard origin == .legacyPasswords else {
             guard outcome.movedToTrash > 0 else {
                 return Self(.succeeded, .none, receipt: receipt, String(localized: """
-                    Imported into WSurf: \(outcome.added) added, \(outcome.updated) updated. Nothing was changed in the other app.
+                    Imported into kl42 Surf: \(outcome.added) added, \(outcome.updated) updated. Nothing was changed in the other app.
                     """))
             }
             return Self(.succeeded, .none, receipt: receipt, String(localized: """
-                Imported into WSurf: \(outcome.added) added, \(outcome.updated) updated, \(outcome.movedToTrash) moved to Trash. \
+                Imported into kl42 Surf: \(outcome.added) added, \(outcome.updated) updated, \(outcome.movedToTrash) moved to Trash. \
                 Nothing was changed in the other app.
                 """))
         }
         return Self(.succeeded, .none, receipt: receipt, String(localized: """
-            Imported into WSurf: \(outcome.added) added, \(outcome.updated) updated. The old Passwords list is still on this Mac \
+            Imported into kl42 Surf: \(outcome.added) added, \(outcome.updated) updated. The old Passwords list is still on this Mac \
             until you remove it.
             """))
     }
@@ -134,17 +134,17 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
         switch origin {
         case .system:
             Self(.mayHaveLanded, .checkSavedCredentials, String(localized: """
-                WSurf could not confirm the result of this import. It may have been saved. \
+                kl42 Surf could not confirm the result of this import. It may have been saved. \
                 Check Credentials before exporting again.
                 """))
         case .csvFile:
             Self(.mayHaveLanded, .checkSavedCredentials, String(localized: """
-                WSurf could not confirm the result of this import. It may have been saved. \
+                kl42 Surf could not confirm the result of this import. It may have been saved. \
                 Check Credentials before choosing the file again.
                 """))
         case .legacyPasswords:
             Self(.mayHaveLanded, .checkSavedCredentials, String(localized: """
-                WSurf could not confirm the result of this import. It may have been saved. \
+                kl42 Surf could not confirm the result of this import. It may have been saved. \
                 Check Credentials before choosing Review again. The old list was not changed.
                 """))
         }
@@ -159,17 +159,17 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
     static func malformed(_ error: CredentialExchangeError) -> Self {
         let reason = switch error.reason {
         case .invalidData:
-            String(localized: "WSurf could not validate this data")
+            String(localized: "kl42 Surf could not validate this data")
         case .duplicateIdentifier:
             String(localized: "an identifier is repeated")
         case .oversized:
-            error.limit?.text ?? String(localized: "the transfer is over WSurf’s import limits")
+            error.limit?.text ?? String(localized: "the transfer is over kl42 Surf’s import limits")
         }
         let kind = error.credentialKind.map { " (\($0.rawValue))" } ?? ""
         return Self(.malformed(error), .none, String(localized: """
             The transfer could not be read, so nothing was imported. \
             The problem is at \(error.record.description)\(kind): \(reason). \
-            This transfer was discarded, and WSurf does not retry it.
+            This transfer was discarded, and kl42 Surf does not retry it.
             """))
     }
 
@@ -178,30 +178,30 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
     /// The system accepted the hand-off. It never reports whether the other app received or imported anything.
     static func handedToSystem() -> Self {
         Self(.handedToSystem, .none, String(localized: """
-            WSurf handed the selected credentials to the system. \
-            WSurf cannot tell whether the other app received or imported them.
+            kl42 Surf handed the selected credentials to the system. \
+            kl42 Surf cannot tell whether the other app received or imported them.
             """))
     }
 
     /// The hand-off call started and then failed or was cancelled. WSurf does not retry and records no export snapshot.
     static func exportUncertain() -> Self {
         Self(.exportUncertain, .none, String(localized: """
-            WSurf cannot confirm whether the credentials left. Check the other app before exporting again. \
-            WSurf did not retry and recorded nothing about this export.
+            kl42 Surf cannot confirm whether the credentials left. Check the other app before exporting again. \
+            kl42 Surf did not retry and recorded nothing about this export.
             """))
     }
 
     /// Failed before any credential data was passed to the system.
     static func exportNotSent() -> Self {
         Self(.exportNotSent, .none, String(localized: """
-            The export did not start, so no credentials were sent. Nothing was changed in WSurf.
+            The export did not start, so no credentials were sent. Nothing was changed in kl42 Surf.
             """))
     }
 
     /// A selected account changed, or WSurf locked, before the hand-off.
     static func exportSelectionChanged() -> Self {
         Self(.exportSelectionChanged, .none, String(localized: """
-            A selected credential changed or WSurf was locked, so no credentials were sent. Review the selection and export again.
+            A selected credential changed or kl42 Surf was locked, so no credentials were sent. Review the selection and export again.
             """))
     }
 
@@ -228,8 +228,8 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
     /// The CSV file was written. WSurf cannot protect it any more: it is plain text.
     static func csvExported(rows: Int) -> Self {
         Self(.csvExported, .none, String(localized: """
-            WSurf saved \(rows) password rows to a CSV file. The file is not encrypted and anyone who can open it can read \
-            the passwords. Delete it as soon as you have imported it. WSurf does not delete it for you.
+            kl42 Surf saved \(rows) password rows to a CSV file. The file is not encrypted and anyone who can open it can read \
+            the passwords. Delete it as soon as you have imported it. kl42 Surf does not delete it for you.
             """))
     }
 
@@ -238,9 +238,9 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
     /// The chosen file is not a WSurf backup this version reads, or it fails the vault's checks. Nothing was imported.
     static func backupUnreadable(tooLarge: Bool = false) -> Self {
         Self(.csvUnreadable, .none, tooLarge
-            ? String(localized: "The backup is larger than WSurf can read at once, so nothing was imported. The file was not changed.")
+            ? String(localized: "The backup is larger than kl42 Surf can read at once, so nothing was imported. The file was not changed.")
             : String(localized: """
-                The file could not be used as a WSurf backup (it may be damaged, from a newer version of WSurf, or hold entries \
+                The file could not be used as a vault backup (it may be damaged, from a newer version of kl42 Surf, or hold entries \
                 the vault can’t keep), so nothing was imported. The file was not changed.
                 """))
     }
@@ -252,11 +252,11 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
             """)
         let text = encrypted
             ? String(localized: """
-                WSurf saved \(entries) entries and \(files) files to an encrypted backup. Only the backup password opens it: \
-                WSurf can’t recover a forgotten password.
+                kl42 Surf saved \(entries) entries and \(files) files to an encrypted backup. Only the backup password opens it: \
+                kl42 Surf can’t recover a forgotten password.
                 """)
             : String(localized: """
-                WSurf saved \(entries) entries and \(files) files to a backup that is not encrypted. Anyone who can open the \
+                kl42 Surf saved \(entries) entries and \(files) files to a backup that is not encrypted. Anyone who can open the \
                 file can read every password, passkey, code, card, note and file in it. Delete it or encrypt it yourself.
                 """)
         return Self(.csvExported, .none, text + omitted)
@@ -266,7 +266,7 @@ nonisolated struct CredentialTransferMessage: Equatable, Sendable {
     static func backupNotSaved(tooLarge: Bool = false) -> Self {
         Self(.exportNotSent, .none, tooLarge
             ? String(localized: """
-                The selected entries’ files take more than WSurf can put in one backup (256 MB), so nothing was saved. \
+                The selected entries’ files take more than kl42 Surf can put in one backup (256 MB), so nothing was saved. \
                 Select fewer entries with files and try again.
                 """)
             : String(localized: """

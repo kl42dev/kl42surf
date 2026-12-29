@@ -16,7 +16,7 @@ import WebKit
 @Suite(.serialized, .boundedWebViews)
 struct MCPDeveloperConnectionTests {
     private final class Running {
-        let directory = "/tmp/wsurf-mcp-dev-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-dev-\(UUID().uuidString)"
         var endpoint: String { directory + "/browser.sock" }
         let developerProfile = Profile(id: UUID(), name: "Developer", symbol: "hammer", color: .teal)
         let focused: BrowserModel

@@ -13,7 +13,7 @@ struct AppearanceWindowSection: View {
 
     private var fastTransitionsCaption: LocalizedStringResource {
         reduceMotion
-            ? "Reduce motion is on in System Settings, so WSurf skips these animations."
+            ? "Reduce motion is on in System Settings, so kl42 Surf skips these animations."
             : "Skips the animations when switching layouts and opening Reader."
     }
 

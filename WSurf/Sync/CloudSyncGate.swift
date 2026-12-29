@@ -11,7 +11,7 @@ enum CloudSyncGate {
     static let tabsFlagKey = "experiments.iCloudTabs"
     /// Restores vault discovery. Each vault has its own consent to share entries and files.
     static let vaultFlagKey = "experiments.iCloudVault"
-    static let container = "iCloud.io.wsagency.wsurf"
+    static let container = "iCloud.dev.kl42.surf"
 
     struct Inputs {
         var tabsFlag: Bool

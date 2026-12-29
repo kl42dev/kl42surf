@@ -12,7 +12,7 @@ struct MacSyncSettings: View {
     }
 
     var body: some View {
-        SettingsPageHeader(title: "Sync", caption: "Choose what stays in sync across WSurf on your Apple Account.")
+        SettingsPageHeader(title: "Sync", caption: "Choose what stays in sync across kl42 Surf on your Apple Account.")
             .task(id: profile.id) {
                 guard !profile.isPrivate, let settings = CloudSync.shared?.settingsSync else { return }
                 settings.registerProfile?(profile)
@@ -29,7 +29,7 @@ struct MacSyncSettings: View {
             SettingsCard {
                 SettingsEmptyState(
                     symbol: "icloud.slash",
-                    title: "Sync is paused. WSurf couldn’t verify the iCloud environment for your saved data. Keep your local profiles and complete the transfer before syncing."
+                    title: "Sync is paused. kl42 Surf couldn’t verify the iCloud environment for your saved data. Keep your local profiles and complete the transfer before syncing."
                 )
             }
         } else if let cloud = CloudSync.shared, let settings = cloud.settingsSync {
@@ -50,7 +50,7 @@ struct MacSyncSettings: View {
                 .settingsAnchor("sync.keys")
         } else {
             SettingsCard {
-                SettingsEmptyState(symbol: "icloud", title: "This copy of WSurf doesn’t have access to iCloud sync.")
+                SettingsEmptyState(symbol: "icloud", title: "This copy of kl42 Surf doesn’t have access to iCloud sync.")
             }
         }
     }

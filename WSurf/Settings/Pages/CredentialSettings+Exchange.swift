@@ -158,7 +158,7 @@ struct CredentialExportSheet: View {
             if csv {
                 Text("""
                     This saves the selected passwords to a CSV file that is NOT encrypted: anyone who can open the file \
-                    can read every password in it. You choose where it goes, and WSurf never deletes it for you. Delete \
+                    can read every password in it. You choose where it goes, and kl42 Surf never deletes it for you. Delete \
                     it as soon as you have imported it elsewhere. Don’t open it in a spreadsheet app, which may change or \
                     run cells that start with = + - or @.
                     """)
@@ -171,7 +171,7 @@ struct CredentialExportSheet: View {
                 Text("""
                     Choose what to send to another app. The system passes your selection to the app you pick next, and \
                     that app can read it: any passwords, passkeys, verification code setups, notes, cards and other items \
-                    you select aren’t encrypted by WSurf. WSurf doesn’t write a file, and your vault keeps its own copy.
+                    you select aren’t encrypted by kl42 Surf. kl42 Surf doesn’t write a file, and your vault keeps its own copy.
                     """)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -182,7 +182,7 @@ struct CredentialExportSheet: View {
                 }
                 let files = CredentialExportSelection.fileCount(selectedMap, in: model.summaries)
                 if files > 0 {
-                    Text("The \(files) attached files stay in WSurf: other apps can’t receive files. To copy one, open its entry and choose Save Copy….")
+                    Text("The \(files) attached files stay in kl42 Surf: other apps can’t receive files. To copy one, open its entry and choose Save Copy….")
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

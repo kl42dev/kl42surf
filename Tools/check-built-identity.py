@@ -14,7 +14,7 @@ WSurfTests bundle (a run with no test target, or a target missing its host or
 bundle, fails). The caller must then run tests with exactly `-xctestrun XCTESTRUN`.
 Exits non-zero before any host launch.
 
-An app with the out-of-process Chromium service (WSurf Chromium.xpc, built only with WSURF_CHROMIUM_OOP_BUILD=YES) has one
+An app with the out-of-process Chromium service (kl42 Surf Chromium.xpc, built only with WSURF_CHROMIUM_OOP_BUILD=YES) has one
 copy of the Chromium framework and the five helpers, inside the service: the service's id is checked, the helpers are
 looked for there, and any copy in the app's own Frameworks is an error. With WSURF_CHROMIUM_OOP_BUILD=YES in the environment
 (Tools/run-chromium-oop-tests.sh sets it) a build without the service is an error too, so a switch that did not reach the
@@ -30,7 +30,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PRODUCTION = "io.wsagency.wsurf"
+PRODUCTION = "dev.kl42.surf"
 HELPERS = {"": "", " (Alerts)": ".Alerts", " (GPU)": ".GPU", " (Plugin)": ".Plugin", " (Renderer)": ".Renderer"}
 
 
@@ -72,16 +72,16 @@ def main() -> int:
     problems: list[str] = []
     expected = PRODUCTION + suffix
     products = (Path(sys.argv[1]) / "Build/Products").resolve()
-    app = products / "Debug/WSurf.app"
+    app = products / "Debug/kl42 Surf.app"
     appex = app / "Contents/PlugIns/WSurfCredentialExchange.appex"
     wanted = {app: expected, appex: f"{expected}.CredentialExchange"}
-    service = app / "Contents/XPCServices/WSurf Chromium.xpc"
+    service = app / "Contents/XPCServices/kl42 Surf Chromium.xpc"
     if os.environ.get("WSURF_CHROMIUM_OOP_BUILD") == "YES" and not service.is_dir():
         problems.append(f"WSURF_CHROMIUM_OOP_BUILD=YES, but the build has no {service}")
     if service.is_dir():
         wanted[service] = f"{expected}.chromium"
         helpers = service / "Contents/Frameworks"
-        for name in ("Chromium Embedded Framework.framework", *(f"WSurf Helper{n}.app" for n in HELPERS)):
+        for name in ("Chromium Embedded Framework.framework", *(f"kl42 Surf Helper{n}.app" for n in HELPERS)):
             if (app / "Contents/Frameworks" / name).exists():
                 problems.append(f"{name} is in the app's Frameworks as well as in the service: one copy only")
         if not (helpers / "Chromium Embedded Framework.framework").is_dir():
@@ -89,7 +89,7 @@ def main() -> int:
     else:
         helpers = app / "Contents/Frameworks"
     for name, kind in HELPERS.items():
-        wanted[helpers / f"WSurf Helper{name}.app"] = f"{expected}.helper{kind}"
+        wanted[helpers / f"kl42 Surf Helper{name}.app"] = f"{expected}.helper{kind}"
     for bundle, identifier in wanted.items():
         if not bundle.is_dir():
             problems.append(f"missing {bundle}")
@@ -124,7 +124,7 @@ def main() -> int:
             if "__" in host or "__" in bundle or not host or not bundle:
                 problems.append(f"{chosen.name}: unresolved or missing host {host!r} / bundle {bundle!r}")
                 continue
-            if Path(host).resolve() not in {app, app / "Contents/MacOS/WSurf"}:
+            if Path(host).resolve() not in {app, app / "Contents/MacOS/kl42 Surf"}:
                 problems.append(f"{chosen.name}: TestHostPath is {host}, not this app")
             if Path(bundle).resolve() != test_bundle:
                 problems.append(f"{chosen.name}: TestBundlePath is {bundle}, not {test_bundle}")

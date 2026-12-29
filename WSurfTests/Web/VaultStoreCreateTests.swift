@@ -409,7 +409,7 @@ struct VaultStoreCreateTests {
             let locked = try secondVault(of: f)
             await store.setDefaultVault(locked)  // never unlocked in this store
             #expect(await store.defaultVaultID() == locked)
-            #expect(f.env.defaults.string(forKey: "io.wsagency.wsurf.credentialVault.defaultVault") == locked.uuidString)
+            #expect(f.env.defaults.string(forKey: "dev.kl42.surf.credentialVault.defaultVault") == locked.uuidString)
 
             // The value is not validated against the store.
             let unknown = UUID()
@@ -418,7 +418,7 @@ struct VaultStoreCreateTests {
 
             await store.setDefaultVault(nil)
             #expect(await store.defaultVaultID() == nil)
-            #expect(f.env.defaults.object(forKey: "io.wsagency.wsurf.credentialVault.defaultVault") == nil)
+            #expect(f.env.defaults.object(forKey: "dev.kl42.surf.credentialVault.defaultVault") == nil)
         }
     }
 

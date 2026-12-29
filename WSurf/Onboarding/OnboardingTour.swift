@@ -43,7 +43,7 @@ enum OnboardingTourScene: Int, CaseIterable, Identifiable {
         case .shared:
             "Share a Space across your Macs over opt-in iCloud sync while each Mac keeps its own active tab and local cookies."
         case .vault:
-            "Switch between WebKit and Chromium per site while WSurf’s encrypted vault autofills across both."
+            "Switch between WebKit and Chromium per site while kl42 Surf’s encrypted vault autofills across both."
         case .mcp:
             "Connect Claude Code, Codex, Cursor or any MCP agent to tabs you share while private tabs and your Vault stay protected."
         }
@@ -80,7 +80,7 @@ extension OnboardingUI {
         var body: some View {
             Screen(scrollable: true) {
                 Heading(
-                    title: "See how WSurf works",
+                    title: "See how kl42 Surf works",
                     caption: "A quick look at tabs, memory, sharing, your encrypted vault and AI agents."
                 )
 

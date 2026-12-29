@@ -346,8 +346,8 @@ struct VerifyStepTests {
             let value = try #require(result["value"] as? [String: Any])
             print("VERIFY capabilities engine=\(engine) placement=\(placement) \(Self.line(value))")
             if placement == .top || engine == .chromium {
-                #expect(value["conditional"] as? Bool == true, "WSurf's script offers conditional sign-in")
-                #expect((value["client"] as? [String: Any])?["hybridTransport"] as? Bool == false, "WSurf offers no phone")
+                #expect(value["conditional"] as? Bool == true, "kl42 Surf's script offers conditional sign-in")
+                #expect((value["client"] as? [String: Any])?["hybridTransport"] as? Bool == false, "kl42 Surf offers no phone")
             } else {
                 #expect(value["uvpaa"] as? Bool == false, "the engine has no platform authenticator here")
             }
@@ -400,7 +400,7 @@ struct VerifyStepTests {
         try await withRig(engine, .signInFrame) { rig in
             try await rig.tell("{ ask: 'conditional' }")
             let available = try #require(await rig.nextResult(after: 0), "the frame learned whether conditional sign-in is offered")
-            #expect(available["value"] as? Bool == true, "WSurf offers conditional sign-in in the frame: \(Self.line(available))")
+            #expect(available["value"] as? Bool == true, "kl42 Surf offers conditional sign-in in the frame: \(Self.line(available))")
             try await Task.sleep(for: .seconds(1))
             let quiet = try await rig.results().count == 1
             #expect(rig.window.attachedSheet == nil && quiet, "the conditional request shows nothing by itself")

@@ -54,67 +54,67 @@ struct InstallLocationTests {
     }
 
     @Test func anInstalledCopyIsLeftAlone() {
-        #expect(decide(bundle: "/Applications/WSurf.app") == .installed)
-        #expect(decide(bundle: "/Applications/Browsers/WSurf.app") == .installed)
-        #expect(decide(bundle: "/Users/tester/Applications/WSurf.app") == .installed)
+        #expect(decide(bundle: "/Applications/kl42 Surf.app") == .installed)
+        #expect(decide(bundle: "/Applications/Browsers/kl42 Surf.app") == .installed)
+        #expect(decide(bundle: "/Users/tester/Applications/kl42 Surf.app") == .installed)
     }
 
     @Test func aCopyInDownloadsIsOfferedTheMove() {
         expectMove(
-            decide(bundle: "/Users/tester/Downloads/WSurf.app"),
-            from: "/Users/tester/Downloads/WSurf.app",
-            to: "/Applications/WSurf.app",
+            decide(bundle: "/Users/tester/Downloads/kl42 Surf.app"),
+            from: "/Users/tester/Downloads/kl42 Surf.app",
+            to: "/Applications/kl42 Surf.app",
             "Expected the move to be offered from Downloads"
         )
     }
 
     @Test func aMountedImageIsCopiedRatherThanMoved() {
         expectMove(
-            decide(bundle: "/Volumes/WSurf/WSurf.app", isReadOnlySource: true),
-            from: "/Volumes/WSurf/WSurf.app",
-            to: "/Applications/WSurf.app",
+            decide(bundle: "/Volumes/WSurf/kl42 Surf.app", isReadOnlySource: true),
+            from: "/Volumes/WSurf/kl42 Surf.app",
+            to: "/Applications/kl42 Surf.app",
             isReadOnlySource: true,
             "Expected the move to be offered from a mounted image"
         )
     }
 
     @Test func translocationIsJudgedByTheOriginal() {
-        let translocated = "/private/var/folders/x1/AppTranslocation/A-B-C/d/WSurf.app"
+        let translocated = "/private/var/folders/x1/AppTranslocation/A-B-C/d/kl42 Surf.app"
 
         #expect(decide(
             bundle: translocated,
-            originalBundle: "/Applications/WSurf.app"
+            originalBundle: "/Applications/kl42 Surf.app"
         ) == .installed)
 
         expectMove(
-            decide(bundle: translocated, originalBundle: "/Users/tester/Downloads/WSurf.app"),
-            from: "/Users/tester/Downloads/WSurf.app",
-            to: "/Applications/WSurf.app",
+            decide(bundle: translocated, originalBundle: "/Users/tester/Downloads/kl42 Surf.app"),
+            from: "/Users/tester/Downloads/kl42 Surf.app",
+            to: "/Applications/kl42 Surf.app",
             "Expected the move to be judged by the original copy"
         )
     }
 
     @Test func anUnresolvedOriginalStillOffersTheMove() {
-        let translocated = "/private/var/folders/x1/AppTranslocation/A-B-C/d/WSurf.app"
+        let translocated = "/private/var/folders/x1/AppTranslocation/A-B-C/d/kl42 Surf.app"
 
         expectMove(
             decide(bundle: translocated, isReadOnlySource: true),
             from: translocated,
-            to: "/Applications/WSurf.app",
+            to: "/Applications/kl42 Surf.app",
             isReadOnlySource: true,
             "Expected the move to be offered from a translocated mount"
         )
     }
 
     @Test func askingStopsAfterTheFirstRefusal() {
-        #expect(decide(bundle: "/Users/tester/Downloads/WSurf.app", hasDeclined: true) == .skip)
+        #expect(decide(bundle: "/Users/tester/Downloads/kl42 Surf.app", hasDeclined: true) == .skip)
     }
 
     @Test func aRefusalNeverHidesAnInstalledCopy() {
-        #expect(decide(bundle: "/Applications/WSurf.app", hasDeclined: true) == .installed)
+        #expect(decide(bundle: "/Applications/kl42 Surf.app", hasDeclined: true) == .installed)
     }
 
     @Test func aDebugBuildNeverOffersToMoveItself() {
-        #expect(decide(bundle: "/Users/tester/Library/Developer/Xcode/DerivedData/WSurf.app", isDebugBuild: true) == .skip)
+        #expect(decide(bundle: "/Users/tester/Library/Developer/Xcode/DerivedData/kl42 Surf.app", isDebugBuild: true) == .skip)
     }
 }

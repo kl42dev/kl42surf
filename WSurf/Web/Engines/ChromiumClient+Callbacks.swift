@@ -323,7 +323,7 @@ extension ChromiumClient {
             guard let client = ChromiumClient.owner(handlerSelf.map(UnsafeMutableRawPointer.init)) else { return 1 }
             return MainActor.assumeIsolated {
                 client.page?.onCloseRequested?()
-                return 1 // The embedded host view closes, never the WSurf window.
+                return 1 // The embedded host view closes, never the kl42 Surf window.
             }
         }
         life.pointee.on_before_close = { handlerSelf, browser in

@@ -328,7 +328,7 @@ private struct ProfileDetailPage: View {
 
         if let deletionError {
             if profile == nil {
-                Text("The profile was removed from the list. Reopen WSurf to retry deleting its local data.")
+                Text("The profile was removed from the list. Reopen kl42 Surf to retry deleting its local data.")
             }
             Text(verbatim: deletionError).font(.callout).foregroundStyle(.red).textSelection(.enabled)
         }

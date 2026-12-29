@@ -82,14 +82,14 @@ enum MoveToApplications {
 
     private static func ask(isReadOnlySource: Bool) -> Bool {
         let alert = NSAlert()
-        alert.messageText = String(localized: "Move WSurf to the Applications folder?")
+        alert.messageText = String(localized: "Move kl42 Surf to the Applications folder?")
         if isReadOnlySource {
             alert.informativeText = String(
-                localized: "Software updates can fail when WSurf runs from another folder. WSurf will copy itself to Applications and reopen."
+                localized: "Software updates can fail when kl42 Surf runs from another folder. kl42 Surf will copy itself to Applications and reopen."
             )
         } else {
             alert.informativeText = String(
-                localized: "Software updates can fail when WSurf runs from another folder. WSurf will move itself to Applications and reopen."
+                localized: "Software updates can fail when kl42 Surf runs from another folder. kl42 Surf will move itself to Applications and reopen."
             )
         }
         alert.addButton(withTitle: String(localized: "Move to Applications"))

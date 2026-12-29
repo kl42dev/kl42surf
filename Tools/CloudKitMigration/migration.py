@@ -2,23 +2,15 @@
 # SPDX-FileCopyrightText: 2026 WSurf Agency
 # SPDX-License-Identifier: MIT
 
-"""One-time operator transfer for two quiescent, previously enrolled Macs.
+"""Offline fixtures for the WSurf 0.2.9 transfer tests. No installed-app or CloudKit access."""
 
-Only the signed helpers touch CloudKit. Values stay in local anonymous pipes.
-No secrets, record names or site data in output. Never edits the browsing or
-credential stores. Run with -I -B. See README.md for the two-machine barrier.
-"""
-
-import argparse
 import base64
-import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import plistlib
 import sqlite3
-import subprocess
 import sys
 import tempfile
 import uuid
@@ -72,26 +64,6 @@ def atomic(path, data):
         os.replace(handle.name, path)
     finally:
         Path(handle.name).unlink(missing_ok=True)
-
-
-def helper(directory, protected, action, owner, zones):
-    role = 'Development' if action == 'read' else 'Production'
-    app = directory / (role + '.app')
-    requirement = 'anchor apple generic and identifier "io.wsagency.wsurf" and certificate leaf[subject.OU] = "5X68L55TNU"'
-    subprocess.run(['/usr/bin/codesign', '--verify', '--strict', '-R=' + requirement, app], check=True)
-    data = json.dumps(dict(action=action, owner=owner, zones=zones, protectedInstances=sorted(protected))).encode()
-    child = subprocess.run([app / 'Contents/MacOS/Transfer'], input=data, stdout=subprocess.PIPE,
-                           stderr=subprocess.PIPE, timeout=1200)
-    if child.returncode:
-        # Only relay a known error, never a server diagnostic.
-        messages = child.stderr.decode(errors='replace').splitlines()
-        for message in messages:
-            if message.startswith('Transfer stopped: ') and message[18:].replace('system code ', '').lstrip('-').isalnum():
-                raise Pause(role + ' ' + message)
-        raise Pause(role + ' transfer helper failed')
-    result = json.loads(child.stdout)
-    require(result.keys() == zones.keys(), 'Incomplete zone set')
-    return result
 
 
 def read_vault(path, owner):
@@ -291,42 +263,5 @@ def transfer(local, invoke, action, nonce, approved):
                 reviewItems=len(local.catalog['conflicts']) // 2, recovered=local.recovered)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['plan', 'copy', 'verify', 'bind'])
-    parser.add_argument('--nonce', required=True, type=uuid.UUID)
-    parser.add_argument('--approved')
-    parser.add_argument('--backup-verified', action='store_true')
-    args = parser.parse_args()
-    os.umask(0o077)
-    root = Path.home() / 'Library/Application Support/WSurf'
-    require(not root.is_symlink() and root.stat().st_uid == os.getuid(), 'Untrusted root')
-    fd = os.open(root / 'WSurf.lock', os.O_NOFOLLOW | os.O_RDWR)
-    try:
-        if args.action != 'plan':
-            require(args.backup_verified and args.approved, 'Verify both local backups and identical plans first')
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if args.action == 'bind':
-            app = Path('/Applications/WSurf.app')
-            info = plistlib.loads(file_bytes(app / 'Contents/Info.plist'))
-            signed = plistlib.loads(subprocess.check_output(['codesign', '-d', '--entitlements', '-', '--xml', app],
-                                                          stderr=subprocess.DEVNULL))
-            require(info.get('CFBundleShortVersionString') == '0.2.9' and info.get('CFBundleVersion') == '41'
-                    and signed.get('com.apple.developer.icloud-container-environment') == 'Production',
-                    'Install the verified Production release without launching first')
-            subprocess.run(['codesign', '--verify', '--deep', '--strict', app], check=True)
-        local = Local(root)
-        here = Path(__file__).resolve().parent
-        result = transfer(local, lambda *request: helper(here, local.protected, *request), args.action, str(args.nonce), args.approved)
-        print(json.dumps(result, sort_keys=True))
-    finally:
-        os.close(fd)
-
-
 if __name__ == '__main__':
-    try:
-        main()
-    except Pause as error:
-        sys.exit('Paused: ' + str(error))
-    except Exception as error:
-        sys.exit('Paused without logging private diagnostics: ' + type(error).__name__)
+    sys.exit('This WSurf transfer is archived. See docs/manual-migration.md for kl42 Surf.')

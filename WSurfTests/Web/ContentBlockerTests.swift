@@ -100,7 +100,7 @@ struct ContentBlockerTests {
     @Test func theRuleListNameIsTheSameInEveryLaunchAndChangesWithTheRules() throws {
         let plain = try #require(ContentBlocker.identifier(scope: "profile-a", exemptHosts: []))
         #expect(plain == ContentBlocker.identifier(scope: "profile-a", exemptHosts: []))
-        #expect(plain.hasPrefix("WSurf.trackers.profile-a."))
+        #expect(plain.hasPrefix("kl42surf.trackers.profile-a."))
 
         let exempt = try #require(ContentBlocker.identifier(scope: "profile-a", exemptHosts: ["b.example", "a.example"]))
         #expect(exempt == ContentBlocker.identifier(scope: "profile-a", exemptHosts: ["a.example", "b.example"]))
@@ -157,8 +157,8 @@ struct ContentBlockerTests {
         let launch = try makeLaunch()
         defer { launch.cleanUp() }
         let rules = #"[{"trigger":{"url-filter":"^https://never\\.example/"},"action":{"type":"block"}}]"#
-        let legacy = ["WSurf.trackers.\(UUID().uuidString)", "WSurf.trackers.\(UUID().uuidString)"]
-        let earlier = "WSurf.trackers.profile-a.0123456789abcdef01234567"
+        let legacy = ["kl42surf.trackers.\(UUID().uuidString)", "kl42surf.trackers.\(UUID().uuidString)"]
+        let earlier = "kl42surf.trackers.profile-a.0123456789abcdef01234567"
         let otherProfile = try #require(ContentBlocker.identifier(scope: "profile-b", exemptHosts: []))
         let foreign = "Other.list"
         for name in legacy + [earlier, otherProfile, foreign] {
@@ -174,17 +174,17 @@ struct ContentBlockerTests {
     }
 
     @Test(arguments: [
-        ("WSurf.trackers.6F2D1E3A-5B7C-4D8E-9F01-23456789ABCD", true),
-        ("WSurf.trackers.profile-a.0123456789abcdef01234567", true),
-        ("WSurf.trackers.profile-a.ffffffffffffffffffffffff", false),
-        ("WSurf.trackers.profile-b.0123456789abcdef01234567", false),
-        ("WSurf.trackers.profile-ab.0123456789abcdef01234567", false),
+        ("kl42surf.trackers.6F2D1E3A-5B7C-4D8E-9F01-23456789ABCD", true),
+        ("kl42surf.trackers.profile-a.0123456789abcdef01234567", true),
+        ("kl42surf.trackers.profile-a.ffffffffffffffffffffffff", false),
+        ("kl42surf.trackers.profile-b.0123456789abcdef01234567", false),
+        ("kl42surf.trackers.profile-ab.0123456789abcdef01234567", false),
         ("Other.list", false),
-        ("WSurf.trackers.", false),
+        ("kl42surf.trackers.", false),
     ])
     func aListIsStaleWhenWSurfCompiledItForOtherRules(name: String, stale: Bool) {
         #expect(
-            ContentBlocker.isStale(name, keeping: "WSurf.trackers.profile-a.ffffffffffffffffffffffff", scope: "profile-a") == stale
+            ContentBlocker.isStale(name, keeping: "kl42surf.trackers.profile-a.ffffffffffffffffffffffff", scope: "profile-a") == stale
         )
     }
 }

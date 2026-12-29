@@ -57,7 +57,7 @@ final class AudioCaptureService {
 }
 
 private nonisolated final class CaptureHardware: @unchecked Sendable {
-    private static let queue = DispatchQueue(label: "io.wsagency.wsurf.audio-capture", qos: .default)
+    private static let queue = DispatchQueue(label: "dev.kl42.surf.audio-capture", qos: .default)
     private var engine: AVAudioEngine?
     private var deviceCapture: DeviceAudioCapture?
     private var continuation: AsyncStream<CapturedAudio>.Continuation?

@@ -36,14 +36,14 @@ extension ServiceHost {
         }
         // The root is below a folder WSurf itself uses (the application support folder, the temporary folder): see CefRemoteRoot.
         guard CefRemoteRoot.isAllowed(root, bases: CefRemoteRoot.bases()) else {
-            throw ServiceError(text: "the root cache path must be below WSurf's own application support or temporary folder")
+            throw ServiceError(text: "the root cache path must be below kl42 Surf's own application support or temporary folder")
         }
         // The service holds the same line as WSurf's client, for a hello that did not come from it. A switch is WSurf's own
         // (name and value, `CefRemoteSwitches`) or it is not there.
         let switches = message.strings(CefRemote.Key.switches)
         let refusedSwitches = CefRemoteSwitches.refused(wire: switches)
         guard refusedSwitches.isEmpty else {
-            throw ServiceError(text: "switches that are not WSurf's own are refused: \(refusedSwitches.joined(separator: ", "))")
+            throw ServiceError(text: "switches that are not kl42 Surf's own are refused: \(refusedSwitches.joined(separator: ", "))")
         }
         guard let log = Self.checkedLogFile(message.string(CefRemote.Key.logFile), root: root) else {
             throw ServiceError(text: "the log file must be /dev/null, or the staged run's chromium-service.log (in the root or beside it)")
@@ -90,7 +90,7 @@ extension ServiceHost {
         configuration.extraCommandLineSwitches = parameters.switches.mapValues { $0.isEmpty ? nil : $0 }
         configuration.windowlessRenderingEnabled = true
         configuration.frameworkDirectory = frameworks.appendingPathComponent("Chromium Embedded Framework.framework", isDirectory: true)
-        configuration.browserSubprocessPath = frameworks.appendingPathComponent("WSurf Helper.app/Contents/MacOS/WSurf Helper")
+        configuration.browserSubprocessPath = frameworks.appendingPathComponent("kl42 Surf Helper.app/Contents/MacOS/kl42 Surf Helper")
         configuration.mainBundlePath = bundle
         try CefRuntime.shared.initialize(configuration: configuration)
         CEFApplication.setTerminateHandler(nil)

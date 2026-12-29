@@ -226,8 +226,8 @@ struct CredentialSettings: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("""
-                This vault was saved by an older version of WSurf. Unlocking it upgrades it to a new format that every \
-                other WSurf build, including older ones, cannot read. A copy from before the upgrade is kept next to \
+                This vault was saved by an older version of kl42 Surf. Unlocking it upgrades it to a new format that every \
+                other kl42 Surf build, including older ones, cannot read. A copy from before the upgrade is kept next to \
                 the vault, but it won’t include anything you change afterwards.
                 """)
         }
@@ -248,7 +248,7 @@ struct CredentialSettings: View {
     @ViewBuilder
     private var pageHeader: some View {
         if showsHeader {
-            SettingsPageHeader(title: "Autofill", caption: "WSurf stores saved details on this Mac.")
+            SettingsPageHeader(title: "Autofill", caption: "kl42 Surf stores saved details on this Mac.")
         } else {
             Color.clear.frame(height: 0)
         }
@@ -384,7 +384,7 @@ struct CredentialSettings: View {
                     Spinner(size: 22)
                     if model.isVerifying {
                         Text("Verifying your credentials…").font(Theme.Font.row)
-                        Text("WSurf is checking the vault before opening it. This can take a moment.")
+                        Text("kl42 Surf is checking the vault before opening it. This can take a moment.")
                             .font(Theme.Font.label)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
@@ -403,7 +403,7 @@ struct CredentialSettings: View {
                     if let token = model.pendingImportToken {
                         Text("""
                             Unlock the profile “\(model.profile.name)” to review the credentials another app is \
-                            sending to WSurf. Dismiss declines them; to import them later, send them again from the \
+                            sending to kl42 Surf. Dismiss declines them; to import them later, send them again from the \
                             other app.
                             """)
                             .font(Theme.Font.label)
@@ -411,7 +411,7 @@ struct CredentialSettings: View {
                         SettingsButton(title: "Dismiss Incoming Credentials") { model.discardPendingImport(token: token) }
                     }
                     if model.hasUnconfirmedPasskeys {
-                        Text("A passkey was saved here, but WSurf could not confirm that the website received it. Unlock to see which one.")
+                        Text("A passkey was saved here, but kl42 Surf could not confirm that the website received it. Unlock to see which one.")
                             .font(Theme.Font.label)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -445,7 +445,7 @@ struct CredentialSettings: View {
                 Button("Choose File…") {}.buttonStyle(.bordered).disabled(true)
             }
             RowSeparator()
-            DetailRow(title: "Import a WSurf backup (.wsurfvault or .json)") {
+            DetailRow(title: "Import a vault backup (.wsurfvault or .json)") {
                 Button("Import Backup…") {}.buttonStyle(.bordered).disabled(true)
             }
             RowSeparator()
@@ -475,7 +475,7 @@ struct CredentialSettings: View {
         case .some(false):
             "Create a vault first: imports are saved into a vault, and there is nothing to export yet."
         case .none:
-            "Import and export wait until WSurf knows whether a credential vault exists."
+            "Import and export wait until kl42 Surf knows whether a credential vault exists."
         }
     }
 
@@ -483,14 +483,14 @@ struct CredentialSettings: View {
         switch model.vaultExists {
         case .some(true):
             model.needsMigrationConfirmation
-                ? "This vault was saved by an older version of WSurf. Unlocking it upgrades it to the new format."
+                ? "This vault was saved by an older version of kl42 Surf. Unlocking it upgrades it to the new format."
                 : "Unlock with a passkey to view and edit your credentials."
         case .some(false):
             "Create a vault protected by a passkey to store passwords, passkeys and verification codes."
         case .none:
             model.error == nil
-                ? "WSurf is checking for your credential vault."
-                : "WSurf can’t tell whether a credential vault exists, so it won’t offer to create one. Nothing was changed."
+                ? "kl42 Surf is checking for your credential vault."
+                : "kl42 Surf can’t tell whether a credential vault exists, so it won’t offer to create one. Nothing was changed."
         }
     }
 
@@ -532,7 +532,7 @@ struct CredentialSettings: View {
     private func saveCSV(_ selection: [CredentialExportSelection], epoch: UInt64) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
-        panel.nameFieldStringValue = String(localized: "WSurf Passwords.csv")
+        panel.nameFieldStringValue = String(localized: "kl42 Surf Passwords.csv")
         panel.message = String(localized: "The file will not be encrypted. Anyone who can open it can read the passwords in it.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         work?.cancel()
@@ -629,7 +629,7 @@ struct CredentialSettings: View {
             symbol: "arrow.up.arrow.down",
             footnote: """
                 A CSV file holds passwords with their websites only, and isn’t encrypted: delete it once you have used it. \
-                A WSurf backup holds every part of the chosen entries, their files included, and imports back into WSurf. \
+                A kl42 Surf backup holds every part of the chosen entries, their files included, and imports back into kl42 Surf. \
                 Keep an unencrypted backup as safe as the vault itself.
                 """
         ) {
@@ -643,7 +643,7 @@ struct CredentialSettings: View {
                     .disabled(model.isBusy)
             }
             RowSeparator()
-            DetailRow(title: "Import a WSurf backup (.wsurfvault or .json)") {
+            DetailRow(title: "Import a vault backup (.wsurfvault or .json)") {
                 Button("Import Backup…") { importBackup() }
                     .buttonStyle(.bordered)
                     .disabled(model.isBusy)

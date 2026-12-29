@@ -27,7 +27,7 @@ nonisolated final class ChromiumServiceClient: @unchecked Sendable {
             case let .connection(text):
                 "the connection failed: \(text)"
             case let .serviceEnded(text):
-                "the service ended during the test (a crash? see ~/Library/Logs/DiagnosticReports/WSurf Chromium-*.ips): \(text)"
+                "the service ended during the test (a crash? see ~/Library/Logs/DiagnosticReports/kl42 Surf Chromium-*.ips): \(text)"
             case let .setup(text):
                 text
             }

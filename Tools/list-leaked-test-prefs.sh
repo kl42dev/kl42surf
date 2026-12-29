@@ -4,8 +4,8 @@
 #
 # Dry run: lists the preference files WSurf test runs left in ~/Library/Preferences. It never moves, edits or deletes
 # anything. Three kinds, each with a count, total size and the newest few:
-#   profile  io.wsagency.wsurf.profile.<UUID>.plist, minus every UUID in the app's non-secret profile registry
-#            (Application Support/WSurf/profiles.json); nothing else of the app's (vault, Keychain) is read
+#   profile  dev.kl42.surf.profile.<UUID>.plist, minus every UUID in the app's non-secret profile registry
+#            (Application Support/kl42 Surf/profiles.json); nothing else of the app's (vault, Keychain) is read
 #   suite    <prefix>...<UUID>....plist, for each AppDatabase.defaultsSuite("<prefix>... name in the test sources
 #   bare     <UUID>.plist (VaultTestEnvironment and a few tests); other apps can name files this way too, so check first
 # Tests now keep all of these under their per-process temporary folder (AppDatabase.defaultsSuite), so the counts must not
@@ -16,7 +16,7 @@
 set -eu
 
 prefs="${1:-$HOME/Library/Preferences}"
-registry="${2:-$HOME/Library/Application Support/WSurf/profiles.json}"
+registry="${2:-$HOME/Library/Application Support/kl42 Surf/profiles.json}"
 tests="$(cd "$(dirname "$0")/.." && pwd)/WSurfTests"
 sample=5
 uuid='[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}'
@@ -57,7 +57,7 @@ listing="$(
       BEGIN {
         n = split(ENVIRON["KEEP"], ids, " "); for (i = 1; i <= n; i++) real[ids[i]] = 1
         id = ENVIRON["UUID"]
-        profile = "^io\\.wsagency\\.wsurf\\.profile\\." id "\\.plist$"
+        profile = "^dev\\.kl42\\.surf\\.profile\\." id "\\.plist$"
         bare = "^" id "\\.plist$"
         suite = ENVIRON["PREFIXES"] == "" ? "" : "^(" ENVIRON["PREFIXES"] ")[^/]*" id "[^/]*\\.plist$"
         any = id

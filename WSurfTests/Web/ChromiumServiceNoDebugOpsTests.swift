@@ -22,7 +22,7 @@ struct ChromiumServiceNoDebugOpsTests {
     ]
 
     nonisolated private static var executable: URL {
-        ChromiumServiceBundle.url.appending(path: "Contents/MacOS/WSurf Chromium")
+        ChromiumServiceBundle.url.appending(path: "Contents/MacOS/kl42 Surf Chromium")
     }
 
     /// Whether the service's file has the debug ops: one of their texts is in it (every text is 16 bytes or more, so it is stored

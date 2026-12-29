@@ -1,5 +1,5 @@
 <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
-# Contributing to WSurf
+# Contributing to kl42 Surf
 
 Keep changes focused, explain the user benefit, and keep the code testable.
 See [Code of Conduct](CODE_OF_CONDUCT.md) for community expectations,
@@ -54,8 +54,8 @@ You need macOS 26 or later, Apple silicon, and Xcode 27.0 or later. CI uses the
 Xcode version pinned in `.github/workflows/ci.yml`.
 
 ```bash
-git clone https://github.com/wsagency/wsurf.git
-cd wsurf
+git clone https://github.com/kl42dev/kl42surf.git
+cd kl42surf
 git fetch origin main
 git worktree add -b feature/my-change .wt/my-change origin/main
 cd .wt/my-change
@@ -94,8 +94,8 @@ regenerate `WSurf/Support/Acknowledgements.json`.
 The test command disables code signing and clears all entitlements; it is not a
 Developer ID release configuration. A normally signed app profile must
 authorize its `keychain-access-groups` and associated-domains
-(`webcredentials:wsurf.app` for WSurf's own passkey RP). The credential-provider
-entitlement needs a profile for both the app and the exchange extension. WSurf
+(`webcredentials:kl42.dev` for kl42 Surf's own passkey RP). The credential-provider
+entitlement needs a profile for both the app and the exchange extension. kl42 Surf
 deliberately does not request the managed browser public-key-credential
 entitlement. CI runs the same unsigned test command. To build the app in Xcode,
 set **Team** in **Signing & Capabilities** to your own Apple developer team
@@ -212,8 +212,8 @@ runners. These checks detect large regressions rather than small percentage
 changes. Change a budget only with measurements that justify it.
 
 Debug builds take their bundle identifier from `WSURF_BUNDLE_ID_SUFFIX`, empty by
-default, so a Debug app is `io.wsagency.wsurf` and its extension
-`io.wsagency.wsurf.CredentialExchange`; Release identifiers never change. CI
+default, so a Debug app is `dev.kl42.surf` and its extension
+`dev.kl42.surf.CredentialExchange`; Release identifiers never change. CI
 builds with `WSURF_BUNDLE_ID_SUFFIX=.ci-<run_id>-<run_attempt>` on the
 `xcodebuild` command line (an environment variable loses to the project setting),
 runs `Tools/check-built-identity.py` on the built artifact, and launches the test
@@ -327,7 +327,7 @@ other: add `.serialized` when they share state.
 
 ## Keep copy and design consistent
 
-- The [design system](wsurf.app/design-system/README.md) lives alongside the website and is served at `/design-system/`. Update its affected tokens, artwork, examples and usage notes in the same change as the design. The [maintainer workflow](wsurf.app/design-system/Adoption.md) includes regeneration and local preview. The [AI guide](wsurf.app/design-system/AI.md) applies to assisted changes too.
+- Follow the [kl42 Surf artwork guide](branding/kl42-surf/README.md) and [native design instructions](wsurf.app/design-system/AI.md). The WSurf website and Tandem artwork are retained for historical reference.
 - Use the shortest familiar label that is unambiguous.
 - Never use forced metaphors, poetic phrasing, or marketing filler in product
   copy. State the action or result directly: “Import your bookmarks,” “Choose
@@ -356,7 +356,7 @@ Set the session in `WSurf/Stage/StageSet.swift`: pinned tabs, folders, loose
 tabs, history and downloads.
 
 Build an owned Debug app with `PRODUCT_BUNDLE_IDENTIFIER` set to
-`io.wsagency.wsurf.stage.<12-hex-home-suffix>`, copy the complete bundle away
+`dev.kl42.surf.stage.<12-hex-home-suffix>`, copy the complete bundle away
 from the installed app, and launch only the required environment:
 
 ```bash
@@ -364,7 +364,7 @@ stage_home="$PWD/build/stage-home"
 mkdir -p "$stage_home"
 env -i PATH="/usr/bin:/bin:/usr/sbin:/sbin" HOME="$stage_home" \
   WSURF_STAGE=1 WSURF_STAGE_HOME="$stage_home" \
-  /path/to/owned/WSurf.app/Contents/MacOS/WSurf
+  "/path/to/owned/kl42 Surf.app/Contents/MacOS/kl42 Surf"
 ```
 
 The 12-hex bundle suffix is the start of `StageMode.identity(for:)`, which
@@ -392,7 +392,7 @@ upgraded database with the old version.
 
 ## Write commit messages
 
-WSurf uses [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+kl42 Surf uses [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 Start the subject with a type, add a scope in parentheses when the change
 belongs to one area, then a colon and a summary. Write the summary as an
 instruction: one imperative sentence, capitalized, with no final period. Keep
@@ -452,7 +452,7 @@ the [MIT License](LICENSE). Only submit work you can license on those terms.
 Code from Linen retains its [Apache 2.0 license](LICENSES/Apache-2.0.txt)
 and attribution as described in [NOTICE](NOTICE).
 
-Preserve existing copyright notices and SPDX headers. For new WSurf files
+Preserve existing copyright notices and SPDX headers. For new kl42 Surf files
 that support comments, use `SPDX-FileCopyrightText: 2026 WSurf Agency` and
 `SPDX-License-Identifier: MIT`. For files containing both Linen code and
-WSurf changes, use `SPDX-License-Identifier: Apache-2.0 AND MIT`.
+kl42 Surf changes, use `SPDX-License-Identifier: Apache-2.0 AND MIT`.

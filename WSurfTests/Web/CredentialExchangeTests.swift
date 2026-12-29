@@ -346,7 +346,7 @@ struct CredentialExchangeTests {
         #expect(exportedFirst.tags == ["work", "important"])
 
         var renamed = imported
-        renamed[0].displayName = "Renamed in WSurf"
+        renamed[0].displayName = "Renamed in kl42 Surf"
         let selected = try CredentialExchangeCodec.export(
             snapshot(renamed),
             selection: [.init(accountID: first.id, password: true, passkeyIDs: [], totp: false)],
@@ -354,7 +354,7 @@ struct CredentialExchangeTests {
         )
         let selectedAccount = try #require(selected.accounts.first)
         #expect(selectedAccount.items.map(\.id) == [firstItemID])
-        #expect(selectedAccount.items.first?.title == "Renamed in WSurf")
+        #expect(selectedAccount.items.first?.title == "Renamed in kl42 Surf")
         #expect(selectedAccount.collections.map(\.title) == ["Work"])
         #expect(selectedAccount.collections.first?.items.map(\.item) == [firstItemID])
         #expect(selectedAccount.collections.first?.subcollections.isEmpty == true)

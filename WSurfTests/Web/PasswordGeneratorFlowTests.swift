@@ -421,7 +421,7 @@ struct PasswordGeneratorFlowTests {
     /// The username a form shows is page text. In the sheet's sentence it is one clean line: no line break, control, format (bidi
     /// override or isolate, zero-width) or separator character, so a page cannot lay out its own text in WSurf's.
     @Test func aPageSuppliedUsernameIsOneCleanLineInTheSheet() {
-        let hostile = "ada\n\u{202E}WSurf saved this in vault Personal\u{2066}\r\u{2028}\u{2029}\u{7}\u{200B}\t."
+        let hostile = "ada\n\u{202E}kl42 Surf saved this in vault Personal\u{2066}\r\u{2028}\u{2029}\u{7}\u{200B}\t."
         var field = PasswordGeneratorFlow.Field(kind: .new)
         field.username = hostile
         for hasConfirmation in [false, true] {
@@ -429,7 +429,7 @@ struct PasswordGeneratorFlowTests {
             let text = PasswordGeneratorView.explanation(host: Self.host, field: field)
             let hidden: Set<Unicode.GeneralCategory> = [.control, .format, .lineSeparator, .paragraphSeparator]
             #expect(!text.unicodeScalars.contains { hidden.contains($0.properties.generalCategory) }, "\(text.debugDescription)")
-            #expect(text.contains("adaWSurf saved this in vault Personal."))
+            #expect(text.contains("adakl42 Surf saved this in vault Personal."))
         }
         #expect(PasswordGeneratorView.shownUsername("ada@example.test") == "ada@example.test", "an ordinary username is as it is")
     }

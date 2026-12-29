@@ -60,7 +60,7 @@ struct AudioIndicatorButton: View {
 
     private func speaker(tabs: [AudibleTab], isMuted: Bool) -> some View {
         let hint: LocalizedStringResource = isMuted
-            ? "Unmutes WSurf and gives each tab its own setting back."
+            ? "Unmutes kl42 Surf and gives each tab its own setting back."
             : "Mutes every tab in every window."
         return button(isMuted: isMuted)
             .accessibilityLabel(Text(verbatim: AudioIndicator.label(audibleCount: tabs.count, isMuted: isMuted)))

@@ -47,7 +47,7 @@ struct PageTranslationScriptTests {
         <p id="lead">Klicken Sie <a href="/x">hier</a>, um <b>fortzufahren</b>.</p>
         <p>Erste Zeile<br>Zweite Zeile</p>
         <p>Bitte <a href="/a">hier</a> <b>jetzt</b> klicken</p>
-        <pre>let wert = 1</pre><code>wert()</code><p translate="no">WSurf</p><p class="notranslate">WSurf</p>
+        <pre>let wert = 1</pre><code>wert()</code><p translate="no">kl42 Surf</p><p class="notranslate">kl42 Surf</p>
         <div contenteditable="true">Entwurf</div>
         <script>var text = "nicht übersetzen";</script><p>1234</p>
         """#)

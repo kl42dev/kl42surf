@@ -90,7 +90,7 @@ struct PasswordsMenuView: View {
                     .help(Text("Locks every vault and Input History of every profile."))
                 Divider()
                 Button("Settings…") { actions.openSettings() }
-                Button("Quit WSurf") { actions.quit() }
+                Button("Quit kl42 Surf") { actions.quit() }
             } label: {
                 Image(systemName: "ellipsis.circle")
             }

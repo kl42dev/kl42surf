@@ -7,7 +7,7 @@ Not part of any automated gate: it needs a running WSurf (a Stage Debug app) and
 It speaks MCP over the same `WSurf --mcp` relay a real client launches, so it checks the whole path: relay, socket, consent,
 page tools, development tools and shutdown. It adds no consent bypass.
 
-  python3 -I Tools/mcp-smoke/mcp_smoke.py --app /path/to/WSurf.app --stage-home "$stage_home"
+  python3 -I Tools/mcp-smoke/mcp_smoke.py --app "/path/to/kl42 Surf.app" --stage-home "$stage_home"
 
 Steps (see MCP.md, "Verify with a real client"): initialize, tools/list, requestAccess(development), listTabs, readPage,
 screenshotPage, getDevelopmentInfo, setViewport, emulateDevice(phone), startDiagnostics, readConsole, resetDevelopment, then EOF
@@ -88,7 +88,7 @@ def status(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--app", required=True, help="path to the Stage Debug WSurf.app")
+    parser.add_argument("--app", required=True, help="path to the Stage Debug kl42 Surf.app")
     parser.add_argument("--stage-home", required=True, help="the WSURF_STAGE_HOME the app was launched with")
     parser.add_argument("--engine", choices=["webkit", "chromium"], default="webkit", help="engine of the fixture tab")
     parser.add_argument("--timeout", type=int, default=180, help="seconds to wait for the access sheet to be answered")
@@ -101,7 +101,7 @@ def main():
     url = "http://127.0.0.1:%d/" % server.server_address[1]
 
     env = dict(os.environ, WSURF_STAGE="1", WSURF_STAGE_HOME=args.stage_home)
-    client = Client([os.path.join(args.app, "Contents/MacOS/WSurf"), "--mcp"], env)
+    client = Client([os.path.join(args.app, "Contents/MacOS/kl42 Surf"), "--mcp"], env)
     failures = []
 
     def step(name, ok, detail=""):

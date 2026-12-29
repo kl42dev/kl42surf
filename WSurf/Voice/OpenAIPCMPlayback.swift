@@ -121,7 +121,7 @@ nonisolated protocol PCMPlaybackDriving: Sendable {
 }
 
 nonisolated final class PCMPlaybackHardware: PCMPlaybackDriving, @unchecked Sendable {
-    private static let queue = DispatchQueue(label: "io.wsagency.wsurf.audio-playback", qos: .default)
+    private static let queue = DispatchQueue(label: "dev.kl42.surf.audio-playback", qos: .default)
     private var engine: AVAudioEngine?
     private var player: AVAudioPlayerNode?
     private var timeline = OpenAIPlaybackTimeline()

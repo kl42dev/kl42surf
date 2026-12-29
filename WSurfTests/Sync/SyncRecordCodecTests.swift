@@ -99,7 +99,7 @@ struct SyncRecordCodecTests {
         ("data:text/html,hello", false),
         ("about:blank", false),
         ("javascript:alert(1)", false),
-        ("wsurf://settings", false),
+        ("kl42surf://settings", false),
         ("https://", false),
         ("", false),
     ])

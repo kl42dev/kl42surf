@@ -73,7 +73,7 @@ struct PasswordsStatusItemTests {
     private final class Rig {
         let bar = FakeStatusBar()
         let prompt = Prompt()
-        let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("profiles-\(UUID()).json")
         let catalog: ProfileStore
         let selection: ProfileStore

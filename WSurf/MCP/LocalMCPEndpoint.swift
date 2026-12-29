@@ -15,7 +15,7 @@ nonisolated enum LocalMCPEndpoint {
             return stageDirectory(for: home)
         }
         #endif
-        return "/tmp/wsurf-mcp-\(geteuid())"
+        return "/tmp/kl42surf-mcp-\(geteuid())"
     }
 
     #if DEBUG
@@ -28,7 +28,7 @@ nonisolated enum LocalMCPEndpoint {
     }
 
     private static func stageDirectory(for home: URL) -> String {
-        "/tmp/wsurf-mcp-\(geteuid())-\(StageMode.identity(for: home).prefix(32))"
+        "/tmp/kl42surf-mcp-\(geteuid())-\(StageMode.identity(for: home).prefix(32))"
     }
     #endif
 
@@ -60,7 +60,7 @@ nonisolated enum LocalMCPEndpoint {
     }
 
     static func failure() -> MCPError {
-        .internalError("The local MCP endpoint is unavailable. Another copy of WSurf may be using it.")
+        .internalError("The local MCP endpoint is unavailable. Another copy of kl42 Surf may be using it.")
     }
 
     static func runStdioRelay(socketPath: String = path, profile: MCPToolCatalog.Profile = .all) -> Never {
@@ -70,7 +70,7 @@ nonisolated enum LocalMCPEndpoint {
                 try await relay.run(transport: MCPStdioTransport())
                 exit(EXIT_SUCCESS)
             } catch {
-                let message = "WSurf MCP client connection closed.\n"
+                let message = "kl42 Surf MCP client connection closed.\n"
                 try? FileHandle.standardError.write(contentsOf: Data(message.utf8))
                 exit(EXIT_FAILURE)
             }

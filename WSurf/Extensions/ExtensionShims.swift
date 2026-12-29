@@ -260,7 +260,7 @@ nonisolated enum ExtensionShims {
                     if (!(key in target)) {
                         target[key] = /^on[A-Z]/.test(key)
                             ? silent()
-                            : (...args) => answer(args, undefined, new Error(`${name}.${key}() isn't supported in WSurf.`));
+                            : (...args) => answer(args, undefined, new Error(`${name}.${key}() isn't supported in kl42 Surf.`));
                     }
                     return target[key];
                 }

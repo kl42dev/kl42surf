@@ -77,7 +77,7 @@ extension AppCoordinator {
         isVoiceConversationPresented = true
         voiceConversationMessage = nil
         guard !isWSurfMuted else {
-            voiceConversationMessage = String(localized: "Unmute WSurf to talk with the assistant by voice.")
+            voiceConversationMessage = String(localized: "Unmute kl42 Surf to talk with the assistant by voice.")
             return
         }
         guard conversationVoice?.isActive != true else { return }

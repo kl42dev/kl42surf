@@ -1,25 +1,23 @@
 <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
-# Releasing WSurf
+# Releasing kl42 Surf
 
-WSurf uses [Sparkle 2.10.1](https://sparkle-project.org) for updates. The app
+kl42 Surf uses [Sparkle 2.10.1](https://sparkle-project.org) for updates. The app
 does not show the Sparkle windows. The update interface is only the banner in
 `WSurf/Updates/UpdateBanner.swift`.
 
-No public signed WSurf release is available until WSurf's own Developer ID
+No public signed kl42 Surf release is available until kl42 Surf's own Developer ID
 certificate, profile, notarization credentials, and Sparkle key pair are
 configured. Never turn a local unsigned build into a release.
 
-Two files contain the hosting configuration. The values in these two files must
-agree:
+## Nosco distribution prerequisites
 
-- `WSurf/Updates/UpdateFeed.swift` — the `owner` and `repository` values
-- `WSurf/Info.plist` — the `SUFeedURL` value
+The kl42 Surf release and preview workflows start disabled. Only enable them after checking the new team, profiles, signing and notarization credentials, CloudKit schema, update keys and distribution path. Do not copy WSurf secrets or use its historical transfer tools. The public website runs separately.
 
-The feed URL is
-`https://github.com/<owner>/<repo>/releases/latest/download/appcast.xml`.
-GitHub redirects that URL to the asset of the same name in the most recent
-release, so you need no web server and no `gh-pages` branch. Attach
-`appcast.xml` to each release to keep that URL working.
+Verify that the HTTPS response from `https://kl42.dev/.well-known/apple-app-site-association` is JSON with status 200 and no redirect. Its `webcredentials.apps` array must include the signed host's application identifier, with the exact prefix in the profile. Check a fresh vault unlock on a signed candidate. A matching entitlement alone cannot establish domain association.
+
+The feed owner and repository in `WSurf/Updates/UpdateFeed.swift` point to `kl42dev/kl42surf`. Both release and preview channels require a new key. The regular feed is
+`https://github.com/kl42dev/kl42surf/releases/latest/download/appcast.xml`.
+Attach `appcast.xml` to each release.
 
 ## Source and deployment policy
 
@@ -48,19 +46,9 @@ The tools are stored in DerivedData. Cleaning the build folder removes them;
 the next build restores them. You can also download the release tarball from
 https://github.com/sparkle-project/Sparkle/releases.
 
-## The WSurf update signing key
+## The kl42 Surf update signing key
 
-The WSurf release owner must create and control a new Sparkle EdDSA key pair.
-Do not reuse, copy, or publish the upstream Kavoye key. `WSurf/Info.plist`
-holds the matching public key as `SUPublicEDKey`; the private key belongs only
-in the protected release environment as `WSURF_SPARKLE_PRIVATE_KEY`.
-
-The release and preview workflows fail when that own private key is absent.
-They must not publish unsigned artifacts or artifacts signed by an upstream
-publisher key. Verify the embedded public key and the configured private key
-match before enabling releases. Never commit the private key or print it in CI
-logs; the public key belongs in `WSurf/Info.plist`.
-
+Create a dedicated Sparkle EdDSA signing pair under Nosco's control. Keep the private key in the protected release environment as `KL42_SPARKLE_PRIVATE_KEY`. Both workflows pass the matching `KL42_SPARKLE_PUBLIC_KEY` build setting to Xcode for `SUPublicEDKey` and compare the exported value with the configured key. Builds without a valid public key skip Sparkle startup. Verify the pair before publishing. Never reuse WSurf's or Linen's keys.
 
 ## One-time: the Developer ID certificate
 
@@ -100,10 +88,10 @@ MCP authorization tokens, and OAuth credentials use the encrypted classic
 Keychain, with migration for legacy Data Protection Keychain entries. The
 `keychain-access-groups` entitlement remains required for the separate Data
 Protection Keychain used by the password/autofill/payment vaults and for legacy
-migration. The app's `webcredentials:wsurf.app` associated domain supports
-WSurf's own RP and PRF unlock. The credential-provider entitlement is declared
+migration. The app's `webcredentials:kl42.dev` associated domain supports
+kl42 Surf's own RP and PRF unlock. The credential-provider entitlement is declared
 on both the app and exchange extension; each needs its own authorized profile.
-WSurf deliberately does not declare Apple's managed
+kl42 Surf deliberately does not declare Apple's managed
 `com.apple.developer.web-browser.public-key-credential` entitlement. This does
 not change routing: native system passkeys for arbitrary relying parties via
 WebKit are not guaranteed: a normal tab reaches them only through its "Use
@@ -113,11 +101,11 @@ Developer ID signature needs a profile authorizing the restricted entitlements
 it declares. Gatekeeper refuses to launch an app that declares a restricted
 entitlement without the profile.
 
-The managed browser capability is not needed for WSurf's vault-managed WebAuthn,
-`wsurf.app` PRF unlock, or Apple Passwords exchange. Signing still requires
+The managed browser capability is not needed for kl42 Surf's vault-managed WebAuthn,
+`kl42.dev` PRF unlock, or Apple Passwords exchange. Signing still requires
 profiles authorizing the remaining restricted entitlements: the release and tip
 checks verify the credential-provider grant on the app and extension, the
-`webcredentials:wsurf.app` associated domain, and the keychain access group.
+`webcredentials:kl42.dev` associated domain, and the keychain access group.
 Those checks also require the managed browser entitlement to be absent from
 both signed bundles. Whether the host app, and not only the extension, needs
 `autofill-credential-provider` for the system's credential import and export
@@ -127,22 +115,22 @@ signed native run decides.
 Once, in the Apple Developer portal:
 
 1. Open Certificates, Identifiers & Profiles › Identifiers.
-2. Select the `io.wsagency.wsurf` App ID, or register it. Enable Associated
+2. Select the `dev.kl42.surf` App ID, or register it. Enable Associated
    Domains, the credential provider, iCloud with the
-   `iCloud.io.wsagency.wsurf` CloudKit container, and Push Notifications.
+   `iCloud.dev.kl42.surf` CloudKit container, and Push Notifications.
    Leave the managed Web Browser Public Key Credential Requests capability
    disabled.
 3. Open Profiles and add a Developer ID profile.
-4. Select the `io.wsagency.wsurf` App ID and your Developer ID Application
+4. Select the `dev.kl42.surf` App ID and your Developer ID Application
    certificate.
 5. Give the profile a name, for example `WSurf Developer ID`. Do not use the
    characters `&`, `<` or `>`. The export step puts the name in a plist.
-6. Download the profile as `WSurf.provisionprofile`.
+6. Download the profile as `kl42surf.provisionprofile`.
 7. Check that the host profile grants the Keychain group, associated domain,
    credential provider, and Production CloudKit and push entitlements.
 
    ```bash
-   python3 Tools/check-icloud-production-signing.py prepare WSurf.provisionprofile > /dev/null
+   python3 Tools/check-icloud-production-signing.py prepare kl42surf.provisionprofile > /dev/null
    ```
 
    Release and tip validation separately require the exported app and exchange
@@ -152,7 +140,7 @@ Once, in the Apple Developer portal:
 8. Put the profile in the `DEVELOPER_ID_PROVISIONING_PROFILE` secret below.
 
 The App ID prefix gives the access group. The portal has no Keychain Sharing
-capability; that switch is in Xcode and writes the entitlements file. WSurf
+capability; that switch is in Xcode and writes the entitlements file. kl42 Surf
 deliberately omits the managed browser capability. The profile still must grant
 the remaining restricted entitlements; release and tip checks fail if a grant
 is missing or if either signed bundle includes the browser entitlement.
@@ -164,7 +152,7 @@ Both exported bundles must pass signing verification before notarization.
 ### One-time: deploy the Production CloudKit schema
 
 Before publishing a Developer ID release or tip build, open the
-`iCloud.io.wsagency.wsurf` container in CloudKit Console. In the Development
+`iCloud.dev.kl42.surf` container in CloudKit Console. In the Development
 environment, confirm the schema includes all seven `SyncRecordType` types:
 `Device`, `DeviceSession`, `Vault`, `Item`, `SharedSpaceItem`, `SharedPin`, and
 `MacSetting`. Use **Deploy Schema Changes to Production**, then confirm the
@@ -175,7 +163,7 @@ changes.
 
 `WSurfCredentialExchange` is embedded at
 `Contents/PlugIns/WSurfCredentialExchange.appex` with its own bundle ID,
-`io.wsagency.wsurf.CredentialExchange`, and needs its own profile with the
+`dev.kl42.surf.CredentialExchange`, and needs its own profile with the
 provider grant. It is exchange-only: `ProvidesPasswords`, `ProvidesPasskeys`,
 and `ProvidesOneTimeCodes` are false, `SupportsCredentialExchange` is true, and
 it publishes no identities and shares no store with the app.
@@ -183,16 +171,16 @@ it publishes no identities and shares no store with the app.
 No portal, App ID, or profile change has been made for this source feature. Once,
 in the portal:
 
-1. Register the `io.wsagency.wsurf.CredentialExchange` App ID with the credential
+1. Register the `dev.kl42.surf.CredentialExchange` App ID with the credential
    provider capability.
 2. Make a Developer ID profile for it with your Developer ID Application
    certificate. Do not use `&`, `<` or `>` in the name. Download it as
-   `WSurf-CredentialExchange.provisionprofile`.
+   `kl42surf-CredentialExchange.provisionprofile`.
 3. Confirm that the profile grants
    `com.apple.developer.authentication-services.autofill-credential-provider`.
 
    ```bash
-   security cms -D -i WSurf-CredentialExchange.provisionprofile | plutil -extract Entitlements xml1 -o - -
+   security cms -D -i kl42surf-CredentialExchange.provisionprofile | plutil -extract Entitlements xml1 -o - -
    ```
 4. Put the profile in the `DEVELOPER_ID_CREDENTIAL_EXCHANGE_PROVISIONING_PROFILE`
    secret below. Regenerate the app profile after the App ID changes.
@@ -206,7 +194,7 @@ credential exchange, are separate blockers; neither has been verified.
 
 ## One-time: who can release
 
-Pushing a tag starts the release workflow, which uses WSurf's Developer ID
+Pushing a tag starts the release workflow, which uses kl42 Surf's Developer ID
 certificate, notarization key, and own Sparkle private key. Only accounts with
 write access can push tags. The Sparkle key authorizes updates for installed
 copies. Set up all three controls below before enabling releases.
@@ -261,13 +249,13 @@ available to every workflow run, with no approval:
 | --- | --- |
 | `DEVELOPER_ID_CERTIFICATE_P12` | The `.p12` file from the certificate section above. Run `base64 -i cert.p12 \| pbcopy` |
 | `DEVELOPER_ID_CERTIFICATE_PASSWORD` | The password that you set on the `.p12` file |
-| `DEVELOPER_ID_PROVISIONING_PROFILE` | The WSurf Developer ID profile from the section above. Run `base64 -i WSurf.provisionprofile \| pbcopy` |
-| `DEVELOPER_ID_CREDENTIAL_EXCHANGE_PROVISIONING_PROFILE` | The credential exchange profile from the section above. Run `base64 -i WSurf-CredentialExchange.provisionprofile \| pbcopy` |
+| `DEVELOPER_ID_PROVISIONING_PROFILE` | The kl42 Surf Developer ID profile from the section above. Run `base64 -i kl42surf.provisionprofile \| pbcopy` |
+| `DEVELOPER_ID_CREDENTIAL_EXCHANGE_PROVISIONING_PROFILE` | The credential exchange profile from the section above. Run `base64 -i kl42surf-CredentialExchange.provisionprofile \| pbcopy` |
 | `AC_API_KEY_P8` | The full contents of the App Store Connect API key `.p8` file. Include the `BEGIN` and `END` lines |
 | `AC_API_KEY_ID` | The ID of the key. This is the `ABCD1234EF` part of `AuthKey_ABCD1234EF.p8` |
 | `AC_API_ISSUER_ID` | The issuer UUID. App Store Connect shows it above the list of keys |
-| `WSURF_SPARKLE_PRIVATE_KEY` | WSurf's own EdDSA private key, matching the public key embedded in `WSurf/Info.plist`; never use an upstream key |
-| `WSURF_SPARKLE_PUBLIC_KEY` | The non-secret public key embedded in `WSurf/Info.plist`; the workflows compare it before publishing |
+| `KL42_SPARKLE_PRIVATE_KEY` | kl42 Surf's own EdDSA private key, matching the public key embedded in `WSurf/Info.plist`; never use an upstream key |
+| `KL42_SPARKLE_PUBLIC_KEY` | The non-secret public key embedded in `WSurf/Info.plist`; the workflows compare it before publishing |
 
 Make the App Store Connect API key in Users and Access › Integrations › App
 Store Connect API. Give the key the Developer role. App Store Connect downloads
@@ -275,8 +263,8 @@ the `.p8` file one time only. `notarytool` uses this key to authenticate. An app
 password also works, but you can revoke the API key on its own,
 and the API key does not give access to all of your Apple ID.
 
-The team ID is not a secret. The workflow contains WSurf's own team ID
-`5X68L55TNU`. Do not configure the workflows until all nine own secrets exist
+The team ID is not a secret. The workflow contains kl42 Surf's own team ID
+`Z6TMX9BK5Y`. Do not configure the workflows until all nine own secrets exist
 in the protected release environment.
 
 ## Each release
@@ -290,7 +278,7 @@ git fetch origin main
 git tag v1.1 origin/main && git push origin v1.1
 ```
 
-The release uses the latest published stable WSurf version as its baseline.
+The release uses the latest published stable kl42 Surf version as its baseline.
 A patch such as `0.1.28` → `0.1.29` runs quick validation for every change since
 the previous release. A first release or a new major or minor version such as
 `0.1.31` → `0.2.0` runs minor validation. From there the workflow:
@@ -326,9 +314,9 @@ Release requirements:
   disk image out of the `dist` folder. `generate_appcast` reads a disk image
   also, and then the feed contains two items for one version.
 - **Install in Applications.** A copy that runs from another folder cannot
-  always update itself, so WSurf offers to move itself to the Applications
+  always update itself, so kl42 Surf offers to move itself to the Applications
   folder at the first launch. `WSurf/App/InstallLocation.swift` makes that
-  decision. WSurf asks one time only. Keep the Applications folder link in the
+  decision. kl42 Surf asks one time only. Keep the Applications folder link in the
   disk image to show where to install the app.
 - **The tag sets the version.** `MARKETING_VERSION` comes from the tag without
   the `v` character. `CURRENT_PROJECT_VERSION` comes from `git rev-list --count
@@ -345,7 +333,7 @@ Release requirements:
   minor release starts at patch zero and the build number continues across
   versions. For example, 0.1.31 (31) is followed by 0.2.0 (32). Each candidate
   adds its own `## <version> (build <n>) — <date>` section at the top of
-  `CHANGELOG.md`. `Tools/check-changelog.sh` checks the first WSurf section
+  `CHANGELOG.md`. `Tools/check-changelog.sh` checks the first kl42 Surf section
   against the project and the preceding build number. The release workflow finds the section
   by its `## <version>` prefix.
 - **Every candidate build says which candidate it is.** The gate and the sign
@@ -446,8 +434,8 @@ When you update the vendored copy, change the version there and in
 
 ### The disk image
 
-The disk image contains `WSurf.app` and an `Applications` symlink. Finder
-provides the native layout; WSurf does not copy upstream volume aliases or
+The disk image contains `kl42 Surf.app` and an `Applications` symlink. Finder
+provides the native layout; kl42 Surf does not copy upstream volume aliases or
 window metadata into a release.
 
 Optional brand artwork can be regenerated without mounting a volume or
@@ -467,30 +455,30 @@ Mac:
 2. Notarize the app with `notarytool`.
 3. Staple the ticket to the app with `staple`.
 4. Make a zip file:
-   `ditto -c -k --sequesterRsrc --keepParent WSurf.app WSurf-1.1.zip`
+   `ditto -c -k --sequesterRsrc --keepParent "kl42 Surf.app" kl42surf-1.1.zip`
 5. Make the appcast:
 
    ```bash
    "$SPARKLE_BIN/generate_appcast" \
-     --download-url-prefix "https://github.com/wsagency/wsurf/releases/download/v1.1/" \
+     --download-url-prefix "https://github.com/kl42dev/kl42surf/releases/download/v1.1/" \
      /path/to/folder-with-the-zip
    ```
 
 6. Make a folder that contains the app and a link to the Applications folder:
 
    ```bash
-   mkdir -p dmg && ditto WSurf.app dmg/WSurf.app && ln -s /Applications dmg/Applications
+   mkdir -p dmg && ditto "kl42 Surf.app" "dmg/kl42 Surf.app" && ln -s /Applications dmg/Applications
    ```
 
 
 7. Make the disk image:
 
    ```bash
-   hdiutil create -volname WSurf -srcfolder dmg -fs HFS+ -format UDZO -ov WSurf-1.1.dmg
+   hdiutil create -volname "kl42 Surf" -srcfolder dmg -fs HFS+ -format UDZO -ov kl42surf-1.1.dmg
    ```
 
 8. Sign the disk image:
-   `codesign --force --sign "Developer ID Application" --timestamp WSurf-1.1.dmg`
+   `codesign --force --sign "Developer ID Application" --timestamp kl42surf-1.1.dmg`
 9. Notarize the disk image with `notarytool`.
 10. Staple the ticket to the disk image with `staple`.
 11. Attach the disk image, the zip file **and** `appcast.xml` to the release.
@@ -532,11 +520,11 @@ that ships. A Debug app is 477 MB on disk (a 145 MB debug dylib, coverage counte
 
 ### Test iCloud with an Apple Development signature
 
-The WSurf host can request its private CloudKit Development container for a specific
-candidate. The host profile must grant `iCloud.io.wsagency.wsurf` in both container
+The kl42 Surf host can request its private CloudKit Development container for a specific
+candidate. The host profile must grant `iCloud.dev.kl42.surf` in both container
 lists, plus CloudKit, Development and development push. Apple's development list
 identifies the containers available in that environment. Xcode places the standard
-container-identifiers key in a CloudKit-only app's signature, and WSurf checks that
+container-identifiers key in a CloudKit-only app's signature, and kl42 Surf checks that
 key before creating its container. The host also needs its existing associated
 domain, Keychain group and credential-provider grants. [Development container
 identifiers](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.icloud-container-development-container-identifiers)
@@ -550,7 +538,7 @@ extension before the device trial.
 
 ```sh
 set -eu
-: "${WSURF_PROFILE:?Set the installed WSurf host development profile UUID}"
+: "${WSURF_PROFILE:?Set the installed kl42 Surf host development profile UUID}"
 : "${WSURF_EXCHANGE_PROFILE:?Set the installed credential exchange development profile UUID}"
 : "${WSURF_CANDIDATE:?Set the approved candidate label}"
 mkdir -p build
@@ -569,14 +557,14 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild archive \
   WSURF_PROFILE="$WSURF_PROFILE" WSURF_EXCHANGE_PROFILE="$WSURF_EXCHANGE_PROFILE" \
   WSURF_HOST_ENTITLEMENTS="$trial/WSurf.entitlements"
 python3 Tools/check-icloud-development-signing.py verify \
-  "$trial/WSurf.xcarchive/Products/Applications/WSurf.app" "$WSURF_PROFILE"
+  "$trial/WSurf.xcarchive/Products/Applications/kl42 Surf.app" "$WSURF_PROFILE"
 ```
 
 `WSURF_HOST_ENTITLEMENTS` selects the host plist in Debug and Release. The extension
 uses its own plist and profile. Ordinary builds use `WSurf/WSurf.entitlements`.
 Developer ID release and tip use `Tools/check-icloud-production-signing.py`
 to prepare host entitlements before archiving and verify both bundles after
-export. The host uses `iCloud.io.wsagency.wsurf`, the `Production` CloudKit
+export. The host uses `iCloud.dev.kl42.surf`, the `Production` CloudKit
 environment, and `production` push. The credential exchange extension carries
 its own provider entitlement. Production sync requires the
 [deployed CloudKit schema](#one-time-deploy-the-production-cloudkit-schema).
@@ -626,7 +614,7 @@ and unsigned tests use isolated fixtures for these checks.
 
 ## Preview builds
 
-WSurf has two update channels. A release is the default. A preview build comes
+kl42 Surf has two update channels. A release is the default. A preview build comes
 from the newest commit on `main`, before a release.
 
 To follow preview builds, open Settings › About and set Update channel to
@@ -694,7 +682,7 @@ the tag name never changes.
 
 ### Going back to releases
 
-Set Update channel to Release, and WSurf reads the release feed again. Sparkle
+Set Update channel to Release, and kl42 Surf reads the release feed again. Sparkle
 never installs an older version, so the app stays on the preview build until a
 release carries a higher build number. To go back at once, download the disk
 image from the releases page and replace the app.
@@ -708,9 +696,9 @@ image from the releases page and replace the app.
 - When Sparkle finds an update, the banner appears in two places: above the
   settings page, and in the sidebar below the media player.
 - Install downloads the update, installs it, and opens
-  WSurf again, without asking a second time. Nothing downloads before someone
+  kl42 Surf again, without asking a second time. Nothing downloads before someone
   chooses Install.
 - Dismissing the banner defers the update rather than skipping it, and a
   downloaded update carries on at the next launch.
-- WSurf › Check for Updates… checks straight away, and the same banner shows
+- kl42 Surf › Check for Updates… checks straight away, and the same banner shows
   the result.

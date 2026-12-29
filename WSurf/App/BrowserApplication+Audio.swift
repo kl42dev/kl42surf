@@ -44,7 +44,7 @@ enum AudioIndicator {
     /// What VoiceOver says: that WSurf is muted, else how many tabs play.
     static func label(audibleCount: Int, isMuted: Bool) -> String {
         if isMuted {
-            return String(localized: "WSurf muted")
+            return String(localized: "kl42 Surf muted")
         }
         return audibleCount == 1
             ? String(localized: "1 tab playing audio")
@@ -52,7 +52,7 @@ enum AudioIndicator {
     }
 
     static func help(isMuted: Bool) -> String {
-        isMuted ? String(localized: "Unmute WSurf") : String(localized: "Mute WSurf")
+        isMuted ? String(localized: "Unmute kl42 Surf") : String(localized: "Mute kl42 Surf")
     }
 }
 

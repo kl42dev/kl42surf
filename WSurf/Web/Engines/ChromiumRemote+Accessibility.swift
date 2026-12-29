@@ -100,7 +100,7 @@ nonisolated final class ChromiumAccessibilityDecoder: Sendable {
         limit = maxUpdateBytes
     }
 
-    let queue = DispatchQueue(label: "io.wsagency.wsurf.chromium-accessibility", qos: .userInitiated)
+    let queue = DispatchQueue(label: "dev.kl42.surf.chromium-accessibility", qos: .userInitiated)
     private let state = OSAllocatedUnfairLock(initialState: Statistics())
     private let mirrors = OSAllocatedUnfairLock(initialState: [Int64: ChromiumAccessibilityMirror]())
 

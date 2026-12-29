@@ -360,7 +360,7 @@ struct MCPDOMEditTests {
             // WSurf's own elements are not inspected.
             let ring = try await rig.find("#ring")
             let own = try await rig.call("inspectElement", ["observationID": .string(ring.observation), "ref": .int(ring.ref), "full": true])
-            #expect(own.allText.contains("belongs to WSurf"), "\(own.allText)")
+            #expect(own.allText.contains("belongs to kl42 Surf"), "\(own.allText)")
         }
     }
 

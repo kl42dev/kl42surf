@@ -1,3 +1,9 @@
+# kl42 Surf
+
+Use the [kl42 Surf native artwork and usage guide](kl42-surf/README.md). The WSurf material below is historical.
+
+---
+
 <!-- SPDX-FileCopyrightText: 2026 WSurf Agency -->
 <!-- SPDX-License-Identifier: MIT -->
 # branding/

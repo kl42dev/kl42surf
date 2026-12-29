@@ -48,7 +48,7 @@ enum ExternalApp {
         case stale
     }
 
-    private nonisolated static let log = Logger(subsystem: "io.wsagency.wsurf", category: "app-handoff")
+    private nonisolated static let log = Logger(subsystem: "dev.kl42.surf", category: "app-handoff")
 
     static var openerForTesting: ((URL) -> Void)?
     static var requestObserverForTesting: ((URL, String) -> Void)?

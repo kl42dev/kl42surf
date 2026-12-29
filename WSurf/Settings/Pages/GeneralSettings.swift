@@ -16,7 +16,7 @@ struct GeneralSettings: View {
     @State private var handedOver = false
 
     private var defaultBrowserCaption: LocalizedStringResource {
-        isDefault ? "WSurf is your default browser." : "WSurf isn’t your default browser."
+        isDefault ? "kl42 Surf is your default browser." : "kl42 Surf isn’t your default browser."
     }
 
     private var defaultBrowserButton: LocalizedStringResource {
@@ -99,7 +99,7 @@ struct GeneralSettings: View {
                 title: "Free memory",
                 caption: """
                 Unloads background tabs now, in WebKit and Chromium. They reload when you open them; Chromium tabs \
-                restore their address but not Back/Forward history. Chromium’s helper processes stay until you quit WSurf.
+                restore their address but not Back/Forward history. Chromium’s helper processes stay until you quit kl42 Surf.
                 """
             ) {
                 SettingsButton(title: "Free Memory") {
@@ -130,7 +130,7 @@ struct GeneralSettings: View {
         }
 
         if handedOver {
-            Footnote("System Settings is open. Choose WSurf under \"Default web browser.\"")
+            Footnote("System Settings is open. Choose kl42 Surf under \"Default web browser.\"")
         } else if askedToBeDefault, !isDefault {
             Footnote("If no panel appeared, set it in System Settings under Desktop & Dock.")
         }

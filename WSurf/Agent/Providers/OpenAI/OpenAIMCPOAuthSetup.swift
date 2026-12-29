@@ -81,7 +81,7 @@ struct OpenAIMCPOAuthSetup {
         let configuration = OpenAIMCPOAuthConfiguration(issuer: issuer, clientID: "registration-pending", scope: try Self.scope(scope), resource: resource)
         let metadata = try await OpenAIMCPOAuthManager(transport: transport).discover(configuration)
         guard let endpoint = metadata.registration else { throw OpenAIMCPOAuthFailure.registrationUnavailable }
-        var body: OpenAIJSON = ["client_name": "WSurf", "application_type": "native",
+        var body: OpenAIJSON = ["client_name": "kl42 Surf", "application_type": "native",
                                "redirect_uris": [.string(OpenAIMCPOAuthConfiguration.redirect)],
                                "grant_types": metadata.supportsRefresh ? ["authorization_code", "refresh_token"] : ["authorization_code"],
                                "response_types": ["code"], "token_endpoint_auth_method": "none",

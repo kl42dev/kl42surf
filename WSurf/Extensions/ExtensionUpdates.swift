@@ -97,7 +97,7 @@ extension ExtensionManager {
         do {
             let package = try await Self.downloadPackage(record)
             let scratch = FileManager.default.temporaryDirectory
-                .appendingPathComponent("wsurf-ext-update-\(id).zip")
+                .appendingPathComponent("kl42surf-ext-update-\(id).zip")
             try package.write(to: scratch, options: .atomic)
             defer { try? FileManager.default.removeItem(at: scratch) }
 

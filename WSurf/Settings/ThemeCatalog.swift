@@ -29,7 +29,7 @@ enum ThemeCatalog {
 
     static let builtIn: [ThemeDefinition] = [
         ThemeDefinition(
-            id: wsurfID, name: "WSurf", ground: .solid,
+            id: wsurfID, name: "kl42 Surf", ground: .solid,
             light: ThemeVariant(
                 window: 0xF7F7FA, sidebar: 0xEFEEF6, surface: 0xFFFFFF, accent: 0x3B1FD1,
                 assistant: 0x087258, text: 0x1D1D1F,

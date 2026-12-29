@@ -17,8 +17,8 @@ concurrency:
 env:
   PROJECT: WSurf.xcodeproj
   SCHEME: WSurf
-  APP: WSurf
-  TEAM_ID: 5X68L55TNU
+  APP: kl42 Surf
+  TEAM_ID: Z6TMX9BK5Y
   DD: ${{ github.workspace }}/build/DD
 
 jobs:
@@ -49,7 +49,7 @@ jobs:
             exit 1
           fi
 
-      - name: Select the tier from published WSurf releases
+      - name: Select the tier from published kl42 Surf releases
         id: selection
         env:
           GH_TOKEN: ${{ github.token }}
@@ -122,12 +122,12 @@ jobs:
           AC_API_KEY_P8: ${{ secrets.AC_API_KEY_P8 }}
           AC_API_KEY_ID: ${{ secrets.AC_API_KEY_ID }}
           AC_API_ISSUER_ID: ${{ secrets.AC_API_ISSUER_ID }}
-          WSURF_SPARKLE_PRIVATE_KEY: ${{ secrets.WSURF_SPARKLE_PRIVATE_KEY }}
-          WSURF_SPARKLE_PUBLIC_KEY: ${{ secrets.WSURF_SPARKLE_PUBLIC_KEY }}
+          KL42_SPARKLE_PRIVATE_KEY: ${{ secrets.KL42_SPARKLE_PRIVATE_KEY }}
+          KL42_SPARKLE_PUBLIC_KEY: ${{ secrets.KL42_SPARKLE_PUBLIC_KEY }}
         run: |
           for name in CERTIFICATE_P12 CERTIFICATE_PASSWORD PROVISIONING_PROFILE \
             EXCHANGE_PROVISIONING_PROFILE AC_API_KEY_P8 AC_API_KEY_ID AC_API_ISSUER_ID \
-            WSURF_SPARKLE_PRIVATE_KEY WSURF_SPARKLE_PUBLIC_KEY; do
+            KL42_SPARKLE_PRIVATE_KEY KL42_SPARKLE_PUBLIC_KEY; do
             if [ -z "${!name:-}" ]; then
               echo "::error::Missing own release credential $name. Configure the release environment; never publish unsigned or upstream-signed artifacts."
               exit 1
@@ -215,11 +215,14 @@ jobs:
           echo "Installed $NAME and $EXCHANGE_NAME"
 
       - name: Archive
+        env:
+          KL42_SPARKLE_PUBLIC_KEY: ${{ secrets.KL42_SPARKLE_PUBLIC_KEY }}
         run: |
           PROFILE="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$APP.provisionprofile"
           EXCHANGE_PROFILE="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$APP-CredentialExchange.provisionprofile"
-          python3 Tools/check-icloud-production-signing.py prepare "$PROFILE" --credential-exchange-profile "$EXCHANGE_PROFILE" > "$RUNNER_TEMP/WSurf-Production.entitlements"
+          python3 Tools/check-icloud-production-signing.py prepare "$PROFILE" --credential-exchange-profile "$EXCHANGE_PROFILE" > "$RUNNER_TEMP/kl42surf-Production.entitlements"
           xcodebuild archive \
+            KL42_SPARKLE_PUBLIC_KEY="$KL42_SPARKLE_PUBLIC_KEY" \
             -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
             -destination 'generic/platform=macOS' \
             -archivePath build/"$APP".xcarchive \
@@ -231,14 +234,14 @@ jobs:
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Developer ID Application" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
-            WSURF_HOST_ENTITLEMENTS="$RUNNER_TEMP/WSurf-Production.entitlements" \
+            WSURF_HOST_ENTITLEMENTS="$RUNNER_TEMP/kl42surf-Production.entitlements" \
             WSURF_PROFILE="$PROFILE_NAME" \
             WSURF_EXCHANGE_PROFILE="$EXCHANGE_PROFILE_NAME" \
             OTHER_CODE_SIGN_FLAGS="--timestamp"
 
       - name: Export
         env:
-          WSURF_SPARKLE_PUBLIC_KEY: ${{ secrets.WSURF_SPARKLE_PUBLIC_KEY }}
+          KL42_SPARKLE_PUBLIC_KEY: ${{ secrets.KL42_SPARKLE_PUBLIC_KEY }}
         run: |
           cat > build/ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -253,8 +256,8 @@ jobs:
             <key>iCloudContainerEnvironment</key><string>Production</string>
             <key>provisioningProfiles</key>
             <dict>
-              <key>io.wsagency.wsurf</key><string>$PROFILE_NAME</string>
-              <key>io.wsagency.wsurf.CredentialExchange</key><string>$EXCHANGE_PROFILE_NAME</string>
+              <key>dev.kl42.surf</key><string>$PROFILE_NAME</string>
+              <key>dev.kl42.surf.CredentialExchange</key><string>$EXCHANGE_PROFILE_NAME</string>
             </dict>
           </dict>
           </plist>
@@ -269,8 +272,8 @@ jobs:
           python3 Tools/check-icloud-production-signing.py verify "build/export/$APP.app"
 
           PUBLIC_KEY="$(/usr/libexec/PlistBuddy -c 'Print :SUPublicEDKey' "build/export/$APP.app/Contents/Info.plist" 2>/dev/null || true)"
-          if [ -z "$PUBLIC_KEY" ] || [ "$PUBLIC_KEY" != "$WSURF_SPARKLE_PUBLIC_KEY" ]; then
-            echo "::error::WSURF_SPARKLE_PUBLIC_KEY does not match the WSurf app's embedded public key."
+          if [ -z "$PUBLIC_KEY" ] || [ "$PUBLIC_KEY" != "$KL42_SPARKLE_PUBLIC_KEY" ]; then
+            echo "::error::KL42_SPARKLE_PUBLIC_KEY does not match the kl42 Surf app's embedded public key."
             exit 1
           fi
 
@@ -304,7 +307,7 @@ jobs:
           mkdir -p dist
           ditto -c -k --sequesterRsrc --keepParent \
             "build/export/$APP.app" \
-            "dist/$APP-${{ steps.version.outputs.version }}.zip"
+            "dist/kl42surf-${{ steps.version.outputs.version }}.zip"
 
       # The zip is what Sparkle updates from; the disk image is what a person
       # downloads. The Applications symlink is the whole point of it - a copy
@@ -321,7 +324,7 @@ jobs:
           ditto "build/export/$APP.app" "$STAGE/$APP.app"
           ln -s /Applications "$STAGE/Applications"
 
-          DMG="build/dmg/$APP-${{ steps.version.outputs.version }}.dmg"
+          DMG="build/dmg/kl42surf-${{ steps.version.outputs.version }}.dmg"
           hdiutil create -volname "$APP" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG"
           echo "path=$DMG" >> "$GITHUB_OUTPUT"
 
@@ -353,14 +356,14 @@ jobs:
 
       - name: Sign for Sparkle and build the appcast
         env:
-          WSURF_SPARKLE_PRIVATE_KEY: ${{ secrets.WSURF_SPARKLE_PRIVATE_KEY }}
+          KL42_SPARKLE_PRIVATE_KEY: ${{ secrets.KL42_SPARKLE_PRIVATE_KEY }}
         run: |
-          if [ -z "$WSURF_SPARKLE_PRIVATE_KEY" ]; then
-            echo "::error::WSURF_SPARKLE_PRIVATE_KEY is not configured for this own release."
+          if [ -z "$KL42_SPARKLE_PRIVATE_KEY" ]; then
+            echo "::error::KL42_SPARKLE_PRIVATE_KEY is not configured for this own release."
             exit 1
           fi
           BIN="$(dirname "$(find "$DD/SourcePackages/artifacts" -type f -name generate_appcast -print -quit)")"
-          echo "$WSURF_SPARKLE_PRIVATE_KEY" | "$BIN/generate_appcast" \
+          echo "$KL42_SPARKLE_PRIVATE_KEY" | "$BIN/generate_appcast" \
             --ed-key-file - \
             --download-url-prefix "https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/" \
             --full-release-notes-url "https://github.com/${{ github.repository }}/releases" \
@@ -382,7 +385,7 @@ jobs:
         run: |
           mkdir -p build
           cat > build/notes.md <<'NOTES'
-          **[Download WSurf for macOS](https://wsurf.app/download)** · [Public download stats](https://wsurf.app/downloads/)
+          **[kl42 Surf for macOS](https://kl42.dev/product/kl42surf/)**
 
           NOTES
 
@@ -418,7 +421,7 @@ jobs:
             --title "$VERSION" \
             --notes-file build/notes.md \
             "$DMG" \
-            "dist/$APP-$VERSION.zip" \
+            "dist/kl42surf-$VERSION.zip" \
             dist/appcast.xml
 
       - name: Clean up the keychain

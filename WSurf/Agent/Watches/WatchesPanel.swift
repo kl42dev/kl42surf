@@ -301,7 +301,7 @@ struct PageWatchesSettingsSection: View {
         SettingsSection(title: "Page Watches", symbol: "eye") {
             DrillInRow(
                 title: "Watched pages",
-                caption: "Pages WSurf reads in the background to tell you when they change. Checked on this Mac only.",
+                caption: "Pages kl42 Surf reads in the background to tell you when they change. Checked on this Mac only.",
                 detail: Self.summary(for: center),
                 action: open
             )

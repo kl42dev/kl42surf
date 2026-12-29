@@ -6,8 +6,8 @@
 import Foundation
 
 nonisolated enum UpdateFeed {
-    static let owner = "wsagency"
-    static let repository = "wsurf"
+    static let owner = "kl42dev"
+    static let repository = "kl42surf"
 
     static let appcastURL = URL(
         string: "https://github.com/\(owner)/\(repository)/releases/latest/download/appcast.xml"

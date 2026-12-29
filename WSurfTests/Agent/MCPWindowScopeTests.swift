@@ -56,7 +56,7 @@ struct MCPWindowScopeTests {
 
     @Test(arguments: [false, true])
     func retiringAWindowRevokesOnlyItsAcceptedConnection(switchProfile: Bool) async throws {
-        let directory = "/tmp/wsurf-mcp-window-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-window-\(UUID().uuidString)"
         let endpoint = directory + "/browser.sock"
         let catalogFile = URL(fileURLWithPath: directory).appendingPathExtension("json")
         let catalog = ProfileStore(file: catalogFile)

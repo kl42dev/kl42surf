@@ -64,7 +64,7 @@ struct OpenAIVoiceModelEditor: View {
     @State private var message: String?
 
     var body: some View {
-        Text("WSurf chooses these models unless you enter different IDs for your API setup.")
+        Text("kl42 Surf chooses these models unless you enter different IDs for your API setup.")
             .font(.callout).foregroundStyle(.secondary)
         SettingsCard {
             DetailRow(title: "Dictation model", layout: .stacked) { TextField("Model ID", text: $transcription) }

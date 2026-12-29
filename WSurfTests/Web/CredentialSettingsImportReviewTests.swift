@@ -19,7 +19,7 @@ struct CredentialSettingsImportReviewTests {
     ) async throws {
         try await base.withFixture { f in
             try await f.seed(base.neighbours(1))
-            let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+            let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
             defer { pasteboard.releaseGlobally() }
             let model = CredentialSettingsModel(profile: f.profile, pasteboard: pasteboard, exchange: f.coordinator, manager: f.manager)
             await model.load()

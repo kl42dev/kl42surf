@@ -362,8 +362,10 @@ struct DevModePageTests {
         let browsers = DevModeOpenIn.installedBrowsers(isPrivate: false)
         #expect((openIn != nil) == !browsers.isEmpty)
         let names = openIn?.submenu?.items.map(\.title) ?? []
-        #expect(names.count == browsers.count)
-        #expect(!names.contains { $0.lowercased().contains("wsurf") }, "no WSurf build is offered: \(names)")
+        #expect(names == browsers.map { FileManager.default.displayName(atPath: $0.path(percentEncoded: false)) })
+        for browser in browsers {
+            #expect(!DevModeOpenIn.isOwn(Bundle(url: browser)?.bundleIdentifier))
+        }
     }
 
     // MARK: Overlays and appearance
@@ -496,7 +498,7 @@ struct DevModePageTests {
         let server = try await server()
         let (tab, window) = try await open(rig, server, engine: engine)
         defer { hide(window) }
-        let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
         defer { pasteboard.releaseGlobally() }
         pasteboard.clearContents()
         pasteboard.setString("before", forType: .string)

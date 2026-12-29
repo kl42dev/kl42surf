@@ -25,7 +25,7 @@ struct CredentialSettingsTests {
 
     private final class Fixture {
         let profile: Profile
-        let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
         private let vault: FixtureVault
         let manager: CredentialManager
         let model: CredentialSettingsModel
@@ -652,7 +652,7 @@ struct CredentialSettingsTests {
         let clock = TestClock()
         let standalone = try await VaultManagerFixture.standalone(clock: clock)
         let manager = standalone.manager
-        let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
         let model = CredentialSettingsModel(profile: standalone.profile, pasteboard: pasteboard, manager: manager, verifyUser: { _ in })
         func cleanup() async {
             manager.lock(reason: .manual)
@@ -844,7 +844,7 @@ struct CredentialSettingsTests {
             #expect(f.model.isAvailable)
         }
 
-        let privateModel = CredentialSettingsModel(profile: .privateBrowsing(), pasteboard: NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)")))
+        let privateModel = CredentialSettingsModel(profile: .privateBrowsing(), pasteboard: NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)")))
         await privateModel.load()
         #expect(!privateModel.isAvailable && !privateModel.isLoaded)
         for anchor in ["Credentials.vault", "Credentials.store"] {

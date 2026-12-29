@@ -133,7 +133,7 @@ extension MCPBrowserSession {
             handBackForLogin(tab)
             return loginResult(
                 status: "waitingForUser", tabID: tab.id,
-                message: "Control was handed to the user. Ask the user to sign in in WSurf and share control again.")
+                message: "Control was handed to the user. Ask the user to sign in in kl42 Surf and share control again.")
         }
         guard mode != "vaultFill" || allowsVaultFill else { return vaultFillRefusal() }
 
@@ -169,7 +169,7 @@ extension MCPBrowserSession {
             }
             return loginResult(
                 status: "noSavedLogin", tabID: tab.id,
-                message: "No saved WSurf Vault login is available for this website. Call requestUserLogin with mode \"manualLogin\" or \"vaultOrManual\" to let the user sign in.",
+                message: "No saved kl42 Surf Vault login is available for this website. Call requestUserLogin with mode \"manualLogin\" or \"vaultOrManual\" to let the user sign in.",
                 extra: ["code": (locked ? MCPFailureCode.vaultLocked : .noSavedLogin).value])
         }
 
@@ -192,13 +192,13 @@ extension MCPBrowserSession {
             handBackForLogin(tab)
             return loginResult(
                 status: "waitingForUser", tabID: tab.id,
-                message: "The user chose to sign in themselves. Ask the user to sign in in WSurf and share control again.")
+                message: "The user chose to sign in themselves. Ask the user to sign in in kl42 Surf and share control again.")
         case .fill(let chosenID), .fillAndSignIn(let chosenID):
             guard canFill, allowsVaultFill else { return vaultFillRefusal() }
             guard let chosenID, let account = accounts.first(where: { $0.id == chosenID }) else {
                 return loginResult(
                     status: "noSavedLogin", tabID: tab.id,
-                    message: "The selected WSurf Vault login is no longer available for this website.")
+                    message: "The selected kl42 Surf Vault login is no longer available for this website.")
             }
             return await fillApprovedLogin(
                 account, submit: choice == .fillAndSignIn(accountID: chosenID), tab: tab, view: view,
@@ -252,11 +252,11 @@ extension MCPBrowserSession {
                 return failure("Page access changed before credentials could be filled.", code: .accessDenied)
             }
             if locked {
-                return failure("Could not read the saved login from WSurf Vault. Ask the user to unlock WSurf Vault or sign in manually.", code: .vaultLocked)
+                return failure("Could not read the saved login from kl42 Surf Vault. Ask the user to unlock kl42 Surf Vault or sign in manually.", code: .vaultLocked)
             }
             return loginResult(
                 status: "noSavedLogin", tabID: tab.id,
-                message: "The selected WSurf Vault login is no longer available for this website.")
+                message: "The selected kl42 Surf Vault login is no longer available for this website.")
         }
         guard fill.ok else {
             return failure(fill.error ?? "Could not fill the login form.")
@@ -265,8 +265,8 @@ extension MCPBrowserSession {
             markCredentialTainted(tab: tab, mainDocumentID: preSubmitMainDocumentID)
         }
         let message = fill.submitted
-            ? "WSurf Vault filled the login form and requested sign-in. Values remain hidden and this document is credential-protected."
-            : "WSurf Vault filled the login form without submitting. Values remain hidden and this document is credential-protected."
+            ? "kl42 Surf Vault filled the login form and requested sign-in. Values remain hidden and this document is credential-protected."
+            : "kl42 Surf Vault filled the login form without submitting. Values remain hidden and this document is credential-protected."
         return loginResult(
             status: "filledByVault",
             tabID: tab.id,
@@ -280,7 +280,7 @@ extension MCPBrowserSession {
     }
 
     private func vaultFillRefusal() -> CallTool.Result {
-        failure("WSurf Vault login fill is turned off for this app. Ask the user to sign in manually.", code: .accessDenied)
+        failure("kl42 Surf Vault login fill is turned off for this app. Ask the user to sign in manually.", code: .accessDenied)
     }
 
     private func loginResult(

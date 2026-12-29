@@ -183,7 +183,7 @@ private struct VaultMergePicker: View {
         if let vaults, vaults.count >= 2 {
             picker("Source vault", selection: $sourceID, from: vaults.filter { $0.id != destinationID })
             picker("Destination vault", selection: $destinationID, from: vaults.filter { $0.id != sourceID && $0.destination.canBeDestination })
-            Text("Add a shared vault to this Mac before copying its entries. WSurf asks you to unlock each locked vault before the review.")
+            Text("Add a shared vault to this Mac before copying its entries. kl42 Surf asks you to unlock each locked vault before the review.")
                 .font(Theme.Font.label).foregroundStyle(.secondary)
         } else if let error {
             SettingsNotice(symbol: "exclamationmark.triangle", text: error)

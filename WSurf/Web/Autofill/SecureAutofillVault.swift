@@ -228,7 +228,7 @@ enum AutofillVaults {
     /// The prefix of every autofill Keychain service. Tests and stage runs get their own, so they never share items with the
     /// installed app.
     nonisolated static func serviceNamespace() -> String {
-        var namespace = "io.wsagency.wsurf.autofill"
+        var namespace = "dev.kl42.surf.autofill"
         if AppDatabase.isRunningTests { namespace += ".tests.\(ProcessInfo.processInfo.processIdentifier)" }
         #if DEBUG
         if StageMode.isActive { namespace += ".stage" }
@@ -257,7 +257,7 @@ enum AutofillVaults {
             return vault
         }
         let vault = SecureAutofillVault<AutofillContact>(
-            profileID: id, kind: "contacts", reason: String(localized: "Access your saved contacts in WSurf."),
+            profileID: id, kind: "contacts", reason: String(localized: "Access your saved contacts in kl42 Surf."),
             storage: AutofillKeychainStorage(access: .whenUnlocked)
         )
         contacts[id] = vault
@@ -271,7 +271,7 @@ enum AutofillVaults {
             return vault
         }
         let vault = SecureAutofillVault<SavedPassword>(
-            profileID: id, kind: "passwords", reason: String(localized: "Access your saved passwords in WSurf."),
+            profileID: id, kind: "passwords", reason: String(localized: "Access your saved passwords in kl42 Surf."),
             saveKind: .password, saveCandidates: { $0.map(AutofillSaveCandidate.password) }
         )
         legacyPasswords[id] = vault

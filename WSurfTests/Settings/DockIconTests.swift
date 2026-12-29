@@ -40,7 +40,7 @@ struct DockIconTests {
         try withDefaults { defaults in
             #expect(make(defaults).dockIcon == .standard, "a fresh install keeps the bundle icon")
 
-            for name in ["anodized", "steel", "copper", "light", "dark", "mono"] {
+            for name in ["dark", "colour", "stack"] {
                 let choice = try #require(DockIconChoice(rawValue: name))
                 make(defaults).dockIcon = choice
                 #expect(defaults.string(forKey: "appearance.dockIcon") == name)
@@ -57,7 +57,7 @@ struct DockIconTests {
     @Test func resettingToDefaultsReturnsToTheBundleIcon() throws {
         try withDefaults { defaults in
             let settings = make(defaults)
-            settings.dockIcon = .mono
+            settings.dockIcon = .colour
 
             settings.resetToDefaults()
 
@@ -73,11 +73,11 @@ struct DockIconTests {
             app.showsDockIcon = { shown.append($0) }
 
             app.dockIcon = .dark
-            app.dockIcon = .mono
+            app.dockIcon = .colour
             app.dockIcon = .standard
 
             #expect(shown.count == 3)
-            #expect(same(shown[0], DockIconChoice.dark.image) && same(shown[1], DockIconChoice.mono.image))
+            #expect(same(shown[0], DockIconChoice.dark.image) && same(shown[1], DockIconChoice.colour.image))
             #expect(shown[2] == nil, "Default clears the override")
             #expect(!same(shown[0], shown[1]))
         }
@@ -91,7 +91,7 @@ struct DockIconTests {
             let other = make(defaults)
             other.showsDockIcon = { shown.append($0) }
 
-            other.dockIcon = .light
+            other.dockIcon = .stack
             #expect(shown.isEmpty, "settings that do not apply globally leave the Dock alone")
 
             // A window bound to the app's settings (a private window) sets the app's choice.
@@ -112,11 +112,11 @@ struct DockIconTests {
             #expect(image.representations.contains { $0.pixelsWide >= 1024 && $0.pixelsHigh >= 1024 })
             images.append(try #require(image.tiffRepresentation))
         }
-        #expect(images.count == 6 && Set(images).count == 6, "each metallic and flat finish has its own picture")
+        #expect(images.count == 3 && Set(images).count == 3, "each alternate icon has its own picture")
         #expect(DockIconChoice.standard.image == nil, "Default is the bundle icon, not an image of ours")
     }
 
-    @Test func theBundleIconMatchesTheAnodizedArtwork() throws {
+    @Test func theBundleIconMatchesTheLightArtwork() throws {
         let name = try #require(Bundle.main.object(forInfoDictionaryKey: "CFBundleIconName") as? String)
         let icon = try #require(Bundle.main.image(forResource: name))
         let retina = try #require(icon.representations.first { $0.pixelsWide == 1024 && $0.pixelsHigh == 1024 })
@@ -125,7 +125,7 @@ struct DockIconTests {
         let artworkURL = Self.root.appending(path: "WSurf/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png")
         let artwork = try #require(NSBitmapImageRep(data: Data(contentsOf: artworkURL)))
 
-        // Sample the transparent corner, dark tile and both brushed metals at their original positions.
+        // Sample the transparent corner, tile and Solar Exchange mark at their original positions.
         for (x, y) in [(0, 0), (160, 160), (500, 300), (320, 670), (900, 730)] {
             let actual = try #require(compiled.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.cgColor.components)
             let expected = try #require(artwork.colorAt(x: x, y: y)?.usingColorSpace(.sRGB)?.cgColor.components)
@@ -135,7 +135,7 @@ struct DockIconTests {
 
     @Test func theDockIconIsReappliedAtLaunch() throws {
         try withDefaults { defaults in
-            make(defaults).dockIcon = .light
+            make(defaults).dockIcon = .stack
             var shown: [NSImage?] = []
 
             let launched = make(defaults, appliesGlobally: true)
@@ -143,7 +143,7 @@ struct DockIconTests {
             #expect(shown.isEmpty, "opening the settings changes nothing")
             launched.applyDockIcon()
 
-            #expect(shown.count == 1 && same(shown[0], DockIconChoice.light.image))
+            #expect(shown.count == 1 && same(shown[0], DockIconChoice.stack.image))
         }
     }
 
@@ -188,7 +188,7 @@ struct DockIconTests {
             let theme = settings.selectedTheme
             let adjustments = settings.themeAdjustments
 
-            settings.dockIcon = .mono
+            settings.dockIcon = .colour
 
             #expect(settings.selectedTheme == theme && settings.themeAdjustments == adjustments)
             let saved = try #require(settings.saveTheme(named: "Mine"))

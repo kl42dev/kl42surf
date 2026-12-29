@@ -205,7 +205,7 @@ nonisolated enum PendingStore {
 }
 
 extension ProfileVaultStore {
-    nonisolated static let defaultVaultKey = "io.wsagency.wsurf.credentialVault.defaultVault"
+    nonisolated static let defaultVaultKey = "dev.kl42.surf.credentialVault.defaultVault"
 
     nonisolated func file(_ name: String) -> URL {
         directory.appendingPathComponent(name, isDirectory: false)

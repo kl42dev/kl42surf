@@ -11,7 +11,7 @@ import Testing
 
 @MainActor
 struct MCPClientInstallerTests {
-    private let command = "/Applications/WSurf Browser.app/Contents/MacOS/WSurf"
+    private let command = "/Applications/kl42 Surf Browser.app/Contents/MacOS/kl42 Surf"
 
     @Test func savedInstallationStatusIsReadWithoutChangingTheConfiguration() async throws {
         let directory = try temporaryDirectory()
@@ -63,14 +63,14 @@ struct MCPClientInstallerTests {
     func JSONMergePreservesOtherServersAndPrivateClientState(kind: MCPClientKind) throws {
         let source = Data(#"""
             {"theme":"dark","oauth":{"token":"fixture-secret"},
-             "projects":{"/repo":{"mcpServers":{"wsurf":{"command":"project-specific"}}}},
-             "mcpServers":{"other":{"command":"/bin/test","env":{"TOKEN":"fixture"}}}}
+             "projects":{"/repo":{"mcpServers":{"kl42surf":{"command":"project-specific"}}}},
+             "mcpServers":{"wsurf":{"command":"/Applications/WSurf.app/Contents/MacOS/WSurf","args":["--mcp"]},"other":{"command":"/bin/test","env":{"TOKEN":"fixture"}}}}
             """#.utf8)
         let merged = try MCPClientConfiguration.addingJSON(to: source, kind: kind, command: command)
         let result = try #require(merged)
         var root = try object(result)
         var servers = try #require(root["mcpServers"] as? [String: Any])
-        let wsurf = try #require(servers.removeValue(forKey: "wsurf") as? [String: Any])
+        let wsurf = try #require(servers.removeValue(forKey: "kl42surf") as? [String: Any])
         #expect(wsurf["command"] as? String == command)
         #expect(wsurf["args"] as? [String] == ["--mcp"])
         #expect(wsurf["type"] as? String == (kind == .claudeCode ? "stdio" : nil))
@@ -81,8 +81,8 @@ struct MCPClientInstallerTests {
     @Test(arguments: [MCPClientKind.cursor, .omp])
     func duplicateEntryPreservesDisabledStateAndCustomPermissionsByteForByte(kind: MCPClientKind) throws {
         let root: [String: Any] = [
-            "disabledServers": ["wsurf"],
-            "mcpServers": ["wsurf": [
+            "disabledServers": ["kl42surf"],
+            "mcpServers": ["kl42surf": [
                 "command": command, "args": ["--mcp"], "disabled": true, "enabled": false, "autoApprove": [], "env": ["A": "B"],
             ], ],
         ]
@@ -91,8 +91,8 @@ struct MCPClientInstallerTests {
     }
 
     @Test func stageInstallationUsesItsSocketAndRejectsAnEntryPointingAtAnotherStage() throws {
-        let stageSocket = "/tmp/wsurf-mcp-501-0123456789abcdef0123456789abcdef/browser.sock"
-        let otherStageSocket = "/tmp/wsurf-mcp-501-fedcba9876543210fedcba9876543210/browser.sock"
+        let stageSocket = "/tmp/kl42surf-mcp-501-0123456789abcdef0123456789abcdef/browser.sock"
+        let otherStageSocket = "/tmp/kl42surf-mcp-501-fedcba9876543210fedcba9876543210/browser.sock"
         let stageArguments = ["--mcp", "--mcp-socket", stageSocket]
         let installedData = try MCPClientConfiguration.addingJSON(
             to: nil,
@@ -102,7 +102,7 @@ struct MCPClientInstallerTests {
         )
         let installed = try #require(installedData)
         let installedRoot = try object(installed)
-        let installedEntry = try #require((installedRoot["mcpServers"] as? [String: Any])?["wsurf"] as? [String: Any])
+        let installedEntry = try #require((installedRoot["mcpServers"] as? [String: Any])?["kl42surf"] as? [String: Any])
         #expect(installedEntry["args"] as? [String] == stageArguments)
         #expect(MCPClientConfiguration.matches(installedEntry, command: command, arguments: stageArguments))
 
@@ -113,7 +113,7 @@ struct MCPClientInstallerTests {
         )
         #expect(!MCPClientConfiguration.matches(otherStageEntry, command: command, arguments: stageArguments))
 
-        let source = try JSONSerialization.data(withJSONObject: ["mcpServers": ["wsurf": otherStageEntry]])
+        let source = try JSONSerialization.data(withJSONObject: ["mcpServers": ["kl42surf": otherStageEntry]])
         #expect(throws: MCPClientSetupError.conflictingServer) {
             try MCPClientConfiguration.addingJSON(
                 to: source,
@@ -124,9 +124,9 @@ struct MCPClientInstallerTests {
         }
     }
 
-    @Test(arguments: [#"{"mcpServers":{"wsurf":{"command":"/other","args":["--mcp"]}}}"#,
-                      #"{"mcpServers":{"wsurf":{"url":"https://example.test"}}}"#,
-                      #"{"mcpServers":{"wsurf":null}}"#, ])
+    @Test(arguments: [#"{"mcpServers":{"kl42surf":{"command":"/other","args":["--mcp"]}}}"#,
+                      #"{"mcpServers":{"kl42surf":{"url":"https://example.test"}}}"#,
+                      #"{"mcpServers":{"kl42surf":null}}"#, ])
     func conflictingEntryIsNeverReplaced(source: String) {
         #expect(throws: MCPClientSetupError.conflictingServer) {
             try MCPClientConfiguration.addingJSON(to: Data(source.utf8), kind: .claudeDesktop, command: command)
@@ -266,7 +266,7 @@ struct MCPClientInstallerTests {
         #expect(installed.contains("# Keep this comment"))
         #expect(installed.contains("[mcp_servers.\"other.server\"]"))
         #expect(installed.contains("enabled = false"))
-        #expect(installed.contains("[mcp_servers.wsurf]"))
+        #expect(installed.contains("[mcp_servers.kl42surf]"))
         #expect(installed.contains(command))
         #expect(try await MCPClientInstaller().isInstalled(destination, command: command))
         let backup = try #require(result.backupURL)
@@ -283,7 +283,7 @@ struct MCPClientInstallerTests {
             to: Data(#"{"mcpServers":{"other":{"command":"/bin/test"}}}"#.utf8), kind: kind, command: command, token: SyntheticToken.first
         ))
         let servers = try #require(try object(merged)["mcpServers"] as? [String: Any])
-        let entry = try #require(servers["wsurf"] as? [String: Any])
+        let entry = try #require(servers["kl42surf"] as? [String: Any])
         #expect(entry["env"] as? [String: String] == [MCPPairing.environmentName: SyntheticToken.first])
         #expect(entry["args"] as? [String] == ["--mcp"])
         #expect(entry["type"] as? String == (kind == .claudeCode ? "stdio" : nil))
@@ -302,7 +302,7 @@ struct MCPClientInstallerTests {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(atPath: directory.path) }
         let url = directory.appending(path: "config.json")
-        let source = Data(#"{"mcpServers":{"wsurf":{"command":"\#(command)","args":["--mcp"],"disabled":true}}}"#.utf8)
+        let source = Data(#"{"mcpServers":{"kl42surf":{"command":"\#(command)","args":["--mcp"],"disabled":true}}}"#.utf8)
         try source.write(to: url)
         let installer = MCPClientInstaller()
         #expect(try await installer.installation(target(url), command: command) == .installed(token: nil))
@@ -317,7 +317,7 @@ struct MCPClientInstallerTests {
         let url = directory.appending(path: "config.json")
         let source = Data(#"""
             {"theme":"dark","mcpServers":{"other":{"command":"/bin/test"},
-             "wsurf":{"command":"\#(command)","args":["--mcp"],"disabled":true,"autoApprove":[],"env":{"A":"B"}}}}
+             "kl42surf":{"command":"\#(command)","args":["--mcp"],"disabled":true,"autoApprove":[],"env":{"A":"B"}}}}
             """#.utf8)
         try source.write(to: url)
         let trust = MCPTrustStore(storage: MemoryTrustStorage())
@@ -333,9 +333,9 @@ struct MCPClientInstallerTests {
         #expect(trust.client(forToken: token)?.id == paired.client.id)
         var expected = try object(source)
         var servers = try #require(expected["mcpServers"] as? [String: Any])
-        var entry = try #require(servers["wsurf"] as? [String: Any])
+        var entry = try #require(servers["kl42surf"] as? [String: Any])
         entry["env"] = ["A": "B", MCPPairing.environmentName: token]
-        servers["wsurf"] = entry
+        servers["kl42surf"] = entry
         expected["mcpServers"] = servers
         #expect(NSDictionary(dictionary: try object(Data(contentsOf: url))).isEqual(to: expected))
         #expect(paired.client.name == "Claude Desktop")
@@ -421,9 +421,9 @@ struct MCPClientInstallerTests {
         #expect(trust.client(forToken: token) == nil)
     }
 
-    @Test(arguments: [#"{"mcpServers":{"wsurf":{"command":"/other","args":["--mcp"]}}}"#,
-                      #"{"mcpServers":{"wsurf":{"url":"https://example.test"}}}"#,
-                      #"{"mcpServers":{"wsurf":null}}"#, ])
+    @Test(arguments: [#"{"mcpServers":{"kl42surf":{"command":"/other","args":["--mcp"]}}}"#,
+                      #"{"mcpServers":{"kl42surf":{"url":"https://example.test"}}}"#,
+                      #"{"mcpServers":{"kl42surf":null}}"#, ])
     func pairingNeverReplacesAConflictingEntry(source: String) {
         #expect(throws: MCPClientSetupError.conflictingServer) {
             try MCPClientConfiguration.addingJSON(to: Data(source.utf8), kind: .claudeDesktop, command: command, token: SyntheticToken.first)
@@ -431,7 +431,7 @@ struct MCPClientInstallerTests {
     }
 
     @Test func pairingNeverReplacesAnEnvironmentThatIsNotAnObject() throws {
-        let source = Data(#"{"mcpServers":{"wsurf":{"command":"\#(command)","args":["--mcp"],"env":["A"]}}}"#.utf8)
+        let source = Data(#"{"mcpServers":{"kl42surf":{"command":"\#(command)","args":["--mcp"],"env":["A"]}}}"#.utf8)
         #expect(throws: MCPClientSetupError.conflictingServer) {
             try MCPClientConfiguration.addingJSON(to: source, kind: .cursor, command: command, token: SyntheticToken.first)
         }
@@ -440,20 +440,20 @@ struct MCPClientInstallerTests {
     @Test func settingTheCodexTokenChangesOnlyThatLine() {
         let token = MCPPairing.environmentName
         let assignment = "\(token) = \"\(SyntheticToken.first)\""
-        let bare = "# keep\nmodel = \"x\"\n[mcp_servers.wsurf]\ncommand = \"c\"\n"
+        let bare = "# keep\nmodel = \"x\"\n[mcp_servers.kl42surf]\ncommand = \"c\"\n"
         #expect(MCPCodexConfiguration.settingToken(SyntheticToken.first, in: bare)
-            == bare + "\n[mcp_servers.wsurf.env]\n\(assignment)\n")
+            == bare + "\n[mcp_servers.kl42surf.env]\n\(assignment)\n")
         #expect(MCPCodexConfiguration.settingToken(SyntheticToken.first, in: "model = \"x\"")
-            == "model = \"x\"\n\n[mcp_servers.wsurf.env]\n\(assignment)\n")
-        let existing = "[mcp_servers.wsurf.env]\nOTHER = \"1\"\n\(token) = \"old\"\n[mcp_servers.next]\ncommand = \"n\"\n"
+            == "model = \"x\"\n\n[mcp_servers.kl42surf.env]\n\(assignment)\n")
+        let existing = "[mcp_servers.kl42surf.env]\nOTHER = \"1\"\n\(token) = \"old\"\n[mcp_servers.next]\ncommand = \"n\"\n"
         #expect(MCPCodexConfiguration.settingToken(SyntheticToken.first, in: existing)
-            == "[mcp_servers.wsurf.env]\nOTHER = \"1\"\n\(assignment)\n[mcp_servers.next]\ncommand = \"n\"\n")
-        let withoutKey = "[mcp_servers.wsurf.env]\nOTHER = \"1\"\n"
+            == "[mcp_servers.kl42surf.env]\nOTHER = \"1\"\n\(assignment)\n[mcp_servers.next]\ncommand = \"n\"\n")
+        let withoutKey = "[mcp_servers.kl42surf.env]\nOTHER = \"1\"\n"
         #expect(MCPCodexConfiguration.settingToken(SyntheticToken.first, in: withoutKey)
-            == "[mcp_servers.wsurf.env]\n\(assignment)\nOTHER = \"1\"\n")
-        let lookalike = "[mcp_servers.wsurf.env]\n\(token)_OTHER = \"1\"\n"
+            == "[mcp_servers.kl42surf.env]\n\(assignment)\nOTHER = \"1\"\n")
+        let lookalike = "[mcp_servers.kl42surf.env]\n\(token)_OTHER = \"1\"\n"
         #expect(MCPCodexConfiguration.settingToken(SyntheticToken.first, in: lookalike)
-            == "[mcp_servers.wsurf.env]\n\(assignment)\n\(token)_OTHER = \"1\"\n")
+            == "[mcp_servers.kl42surf.env]\n\(assignment)\n\(token)_OTHER = \"1\"\n")
     }
 
     @Test(.enabled(if: installedCodex != nil))
@@ -470,8 +470,8 @@ struct MCPClientInstallerTests {
 
         let installed = try String(contentsOf: url, encoding: .utf8)
         #expect(installed.contains("# Keep this comment"))
-        #expect(installed.contains("[mcp_servers.wsurf.env]"))
-        #expect(installed.contains(#"WSURF_MCP_TOKEN = "\#(SyntheticToken.first)""#))
+        #expect(installed.contains("[mcp_servers.kl42surf.env]"))
+        #expect(installed.contains(#"KL42SURF_MCP_TOKEN = "\#(SyntheticToken.first)""#))
         #expect(try await installer.installation(destination, command: command) == .installed(token: SyntheticToken.first))
         #expect(try Data(contentsOf: #require(result.backupURL)) == original)
     }
@@ -485,13 +485,13 @@ struct MCPClientInstallerTests {
             # Keep this comment
             model = "test"
 
-            [mcp_servers.wsurf]
+            [mcp_servers.kl42surf]
             command = "\(command)"
             args = ["--mcp"]
             enabled = false
             tool_timeout_sec = 77
 
-            [mcp_servers.wsurf.env]
+            [mcp_servers.kl42surf.env]
             OTHER = "1"
             """.utf8)
         try original.write(to: url)

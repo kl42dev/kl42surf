@@ -114,7 +114,7 @@ final class ServiceHost {
             switchAccessibilityOff()
         }
         guard peer === control else { return }
-        note("WSurf's connection ended: closing \(openCount) browsers and exiting")
+        note("kl42 Surf's connection ended: closing \(openCount) browsers and exiting")
         control = nil
         hostReady = false
         for side in [inputConnection, framesConnection, accessibilityConnection] {
@@ -658,7 +658,7 @@ final class ServiceHost {
         question.set(CefRemote.Key.transition, details.transition)
         question.set(CefRemote.Key.sourceURL, details.source)
         guard let answer = Self.askHost(question, on: control, timeout: 1) else {
-            note("browser \(browser): WSurf did not answer in time: navigation cancelled")
+            note("browser \(browser): kl42 Surf did not answer in time: navigation cancelled")
             return false
         }
         return answer.bool(CefRemote.Key.value)

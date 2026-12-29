@@ -94,12 +94,12 @@ extension ProfileSwitchTests {
                 try #require(await waitUntil { window.attachedSheet?.contentView != nil })
                 let sheet = try #require(window.attachedSheet?.contentView)
                 if names.isEmpty {
-                    let unreadable = String(localized: "Its credential files can’t be read right now, so they may contain recoverable items. They are erased with it and WSurf can’t undo this.")
+                    let unreadable = String(localized: "Its credential files can’t be read right now, so they may contain recoverable items. They are erased with it and kl42 Surf can’t undo this.")
                     #expect(element(sheet, role: .staticText, containing: unreadable) != nil)
                 } else {
                     let expected = names.formatted(.list(type: .and))
                     let message = String(
-                        localized: "WSurf will also remove \(expected) from iCloud. Your other devices keep their copies. To keep a vault in iCloud, turn off Sync with iCloud for it first."
+                        localized: "kl42 Surf will also remove \(expected) from iCloud. Your other devices keep their copies. To keep a vault in iCloud, turn off Sync with iCloud for it first."
                     )
                     #expect(element(sheet, role: .staticText, containing: message) != nil)
                 }
@@ -110,7 +110,7 @@ extension ProfileSwitchTests {
             try await press(work.name, in: host)
             try await confirm(names: names, beforePress: beforePress)
             if let recoverAfterError {
-                let error = String(localized: "WSurf couldn’t read this profile’s vault list. Try deleting the profile again.")
+                let error = String(localized: "kl42 Surf couldn’t read this profile’s vault list. Try deleting the profile again.")
                 try #require(await waitUntil {
                     host.layoutSubtreeIfNeeded()
                     return !catalog.profiles.contains(work) || element(host, role: .staticText, containing: error) != nil
@@ -455,7 +455,7 @@ extension ProfileSwitchTests {
                     """)
             }
             #expect(throws: DatabaseError.self) { try model.disableSync(vaultID: vault.vaultID).get() }
-            #expect(model.error == String(localized: "WSurf couldn’t save this change. Try again."))
+            #expect(model.error == String(localized: "kl42 Surf couldn’t save this change. Try again."))
             #expect(CloudVaultRow.isOn(sync.status(profileID: f.work.id, vaultID: vault.vaultID)))
             #expect(try db.read { try $0.vault(vault.vaultID)?.enabled } == true)
             try db.write { try $0.db.execute(sql: "DROP TRIGGER refuse_opt_out") }

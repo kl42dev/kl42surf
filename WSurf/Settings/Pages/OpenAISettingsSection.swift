@@ -136,7 +136,7 @@ private struct OpenAIPrivacySettings: View {
     @Binding var options: OpenAIResponseSettings
 
     var body: some View {
-        Text("WSurf saves chat history on this Mac. Your messages are still sent to OpenAI to generate replies.")
+        Text("kl42 Surf saves chat history on this Mac. Your messages are still sent to OpenAI to generate replies.")
             .font(.callout).foregroundStyle(.secondary)
         SettingsCard {
             DetailRow(title: "Keep replies in my OpenAI account", caption: "Keep a copy for retrieval through the OpenAI API.") {

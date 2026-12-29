@@ -348,10 +348,17 @@ private struct AboutSettings: View {
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 SettingsPageHeader(
-                    title: "WSurf",
+                    title: "kl42 Surf",
                     detail: String(localized: "Version \(UpdateFeed.currentVersion)"),
                     icon: AppIcon.bundle
                 )
+
+                Text(verbatim: "by Noscode")
+                    .font(Theme.Font.row)
+                    .foregroundStyle(.secondary)
+                Text(verbatim: "Published by Nosco d.o.o.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 if let candidate = BuildIdentity.candidateLine() {
                     Text(verbatim: candidate)
@@ -362,24 +369,33 @@ private struct AboutSettings: View {
             }
 
             SettingsCard {
-                UpdateRow(updates: coordinator.updates)
-                RowSeparator()
-                DetailRow(title: "Update channel", caption: settings.updateChannel.caption) {
-                    SettingsMenu(
-                        options: UpdateChannel.allCases.map {
-                            .init(value: $0, label: String(localized: $0.label))
-                        },
-                        selection: $settings.updateChannel
-                    )
+                if coordinator.updates.isConfigured {
+                    UpdateRow(updates: coordinator.updates)
+                    RowSeparator()
+                    DetailRow(title: "Update channel", caption: settings.updateChannel.caption) {
+                        SettingsMenu(
+                            options: UpdateChannel.allCases.map {
+                                .init(value: $0, label: String(localized: $0.label))
+                            },
+                            selection: $settings.updateChannel
+                        )
+                    }
+                    .settingsAnchor("about.updates.channel")
+                } else {
+                    Text("Software updates are unavailable in this build.")
+                        .font(Theme.Font.row)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, SettingsMetrics.rowPaddingH)
+                        .padding(.vertical, SettingsMetrics.rowPaddingV)
+                        .settingsAnchor("about.updates.channel")
                 }
-                .settingsAnchor("about.updates.channel")
             }
             .settingsAnchor("about.updates")
 
             SettingsCard {
                 DetailRow(
                     title: "Send feedback",
-                    caption: "Opens a new issue on WSurf’s repository."
+                    caption: "Opens a new issue on kl42 Surf’s repository."
                 ) {
                     SettingsButton(title: "Send…") {
                         coordinator.openNewTab(url: UpdateFeed.newIssueURL)

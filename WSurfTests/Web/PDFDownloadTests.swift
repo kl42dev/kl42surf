@@ -50,7 +50,7 @@ struct PDFDownloadTests {
         #expect(item.fraction == 1)
         #expect(completedFilename == "Report.pdf")
         let quarantine = try #require(destination.resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties)
-        #expect(quarantine[kLSQuarantineAgentNameKey as String] as? String == "WSurf")
+        #expect(quarantine[kLSQuarantineAgentNameKey as String] as? String == "kl42 Surf")
         #expect(quarantine[kLSQuarantineTypeKey as String] as? String == kLSQuarantineTypeWebDownload as String)
     }
 

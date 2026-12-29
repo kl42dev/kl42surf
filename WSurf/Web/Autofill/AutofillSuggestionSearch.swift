@@ -229,13 +229,22 @@ nonisolated extension AutofillSuggestionSearch.KeyInput {
 
 /// Tracks a physical key from its consumed down through release, even if the dropdown closes in between.
 nonisolated struct AutofillSearchKeyHolds {
-    private var owners: [UInt16: UUID] = [:]
+    private enum Owner {
+        case list(UUID)
+        case disclosure
+    }
+
+    private var owners: [UInt16: Owner] = [:]
     var isEmpty: Bool {
         owners.isEmpty
     }
 
     mutating func hold(_ key: UInt16, presentation: UUID) {
-        owners[key] = presentation
+        owners[key] = .list(presentation)
+    }
+
+    mutating func holdDisclosure(_ key: UInt16) {
+        owners[key] = .disclosure
     }
 
     mutating func release(_ key: UInt16) -> Bool {
@@ -247,7 +256,14 @@ nonisolated struct AutofillSearchKeyHolds {
             _ = release(key)
             return false
         }
-        return owners[key].map { $0 != presentation } ?? false
+        switch owners[key] {
+        case .list(let owner):
+            return owner != presentation
+        case .disclosure:
+            return true
+        case nil:
+            return false
+        }
     }
 
     mutating func reset() {
@@ -260,7 +276,9 @@ final class AutofillSuggestionPanel: NSPanel {
     private(set) var shownAt = ContinuousClock.now
     private var expandedContent: (view: NSView, frame: NSRect)?
 
-    var offersPasswords: Bool { expandedContent != nil }
+    var offersPasswords: Bool {
+        expandedContent != nil
+    }
 
     /// WebKit can already have an email chooser under the Google identifier. Keep account
     /// names out of that space until the person explicitly asks for the vault.

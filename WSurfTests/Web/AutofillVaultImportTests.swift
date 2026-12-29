@@ -18,7 +18,7 @@ struct AutofillVaultImportTests {
         let vault: FixtureVault
         let model: CredentialSettingsModel
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
 
         init() async throws {
             let profile = Profile(id: UUID(), name: "Import", symbol: "key", color: .blue)

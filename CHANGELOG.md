@@ -1,12 +1,11 @@
 <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
 # Changelog
-This file preserves release notes inherited from the upstream
-[kavoye/linen-browser](https://github.com/kavoye/linen-browser) project. They
-describe upstream Linen releases, not releases published by WSurf. New WSurf
-release notes will be added above this provenance record.
+kl42 Surf starts from WSurf 0.3.0 (42). The sections below Unreleased preserve the original WSurf and Linen history.
 
 ## Unreleased
 
+- kl42 Surf by Noscode runs alongside WSurf with its own local profiles, credentials, sync container, update feeds and MCP pairing.
+- Choose Light (Default), Dark, Colour or Stack artwork in Settings → Appearance.
 - On Google’s email step in WebKit, use **Passwords** or **Option–Down Arrow** to show saved logins. The browser no longer opens its account list on top of another email chooser when the field receives focus.
 
 ## 0.3.0 (build 42) — 2026-12-27

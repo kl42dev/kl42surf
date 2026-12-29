@@ -28,7 +28,7 @@ actor MCPStdioRelay {
 
     func run(transport: any Transport) async throws {
         let server = MCP.Server(
-            name: "WSurf", version: "1.0.0", instructions: MCPToolCatalog.instructions,
+            name: "kl42 Surf", version: "1.0.0", instructions: MCPToolCatalog.instructions,
             capabilities: .init(tools: .init()), configuration: .strict
         )
         let profile = profile
@@ -71,7 +71,7 @@ actor MCPStdioRelay {
         try entry.validate(params.arguments ?? [:])
         // Calls run side by side; WSurf orders those for one tab and refuses a flood.
         guard await connectedBackend() else {
-            return failure("WSurf is unavailable. Open WSurf with MCP enabled, then retry. You do not need to restart the client.")
+            return failure("kl42 Surf is unavailable. Open kl42 Surf with MCP enabled, then retry. You do not need to restart the client.")
         }
         return try await send(params)
     }
@@ -168,8 +168,8 @@ actor MCPStdioRelay {
         }
         await backend.client.disconnect()
         return failure("""
-            The WSurf connection was interrupted. The operation may have completed; it was not retried. \
-            On your next call WSurf will reconnect with no shared tabs. Request access again, then check the page before repeating an action.
+            The kl42 Surf connection was interrupted. The operation may have completed; it was not retried. \
+            On your next call kl42 Surf will reconnect with no shared tabs. Request access again, then check the page before repeating an action.
             """)
     }
 

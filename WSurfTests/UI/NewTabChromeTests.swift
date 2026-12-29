@@ -160,7 +160,7 @@ struct NewTabChromeTests {
     // MARK: - Getting back to it
 
     /// The bug, stated as the user saw it: open a new tab, go somewhere, and
-    /// Back is dead. The start page is a real `wsurf://start` navigation now,
+    /// Back is dead. The start page is a real `kl42surf://start` navigation now,
     /// so it is the first entry in WebKit's own back list.
     @Test func backReturnsToTheStartPageATabBeganOn() async throws {
         let tab = makeTab()

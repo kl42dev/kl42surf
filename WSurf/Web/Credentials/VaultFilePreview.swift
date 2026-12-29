@@ -13,7 +13,7 @@ nonisolated struct VaultFilePreviewFolder: Sendable {
 
     static let shared = VaultFilePreviewFolder(
         root: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appending(path: "WSurf", directoryHint: .isDirectory)
+            .appending(path: "kl42 Surf", directoryHint: .isDirectory)
             .appending(path: "Vault File Previews", directoryHint: .isDirectory),
         run: UUID()
     )

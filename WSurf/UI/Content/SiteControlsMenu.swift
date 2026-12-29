@@ -596,7 +596,7 @@ private struct TrackerDomainList: View {
 private struct TrackerInfoCaption: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("WSurf blocks third-party requests to known advertising, analytics, session-recording, social-pixel, and fingerprinting domains.")
+            Text("kl42 Surf blocks third-party requests to known advertising, analytics, session-recording, social-pixel, and fingerprinting domains.")
             Text("The list shows the known tracker domains this page refers to. A request that is stopped before it loads can be missing.")
         }
         .font(Theme.Font.caption)

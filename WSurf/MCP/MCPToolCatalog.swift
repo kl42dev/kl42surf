@@ -19,14 +19,14 @@ nonisolated enum MCPToolCatalog {
         cookies or private pages. Calling navigate on a user-owned tab shared via requestAccess opens the destination in a new background tab \
         by default so the user's tab is protected; pass inPlace: true only when you must replace that tab. \
         JavaScript and DOM edits exist only as evaluateScript and editDOM, for the Developer tier. The in-browser assistant \
-        runs independently; retry after it finishes if the browser is busy. After WSurf restarts \
+        runs independently; retry after it finishes if the browser is busy. After kl42 Surf restarts \
         or disconnects, the next call reconnects automatically with no tab access. Request fresh \
         access then. Interrupted actions are never automatically retried. Use fillFields (with submitRef) for a form, runSteps for a short \
         sequence of actions on one tab, waitForPage for expected changes, and readPage queries or offsets for missing content. An action \
         returns what it changed (added, removed and changed controls, new text, focus, console errors and \
         failed requests when diagnostics run) in about 1 KB, not the whole page; a ref stays valid while its \
         document and control are unchanged, so the observationID is optional. Pass result full to get the \
-        whole page. Prefer text over screenshots. Shared tabs work in the background: WSurf keeps them in their window out of sight, so you never need \
+        whole page. Prefer text over screenshots. Shared tabs work in the background: kl42 Surf keeps them in their window out of sight, so you never need \
         switchTab to control one, and newTab opens behind the user's tab. The user sees an AI mark on every tab you hold and can take it \
         over or stop you. After approval, newTab and navigate return the first observation when ready unless waitAndRead is false. \
         In a background Chromium tab, pressKey, hoverOnPage, dragOnPage with pointer, and clickOnPage with x and y (or pointer true) \
@@ -35,9 +35,9 @@ nonisolated enum MCPToolCatalog {
         If setViewport or emulateDevice answers unsupported for a tab in the background, call switchTab to show it and try again. \
         Inspection, viewport and diagnostics tools need requestAccess with development set; one connection owns a tab's development state, so call resetDevelopment when done. \
         To check a page in both engines, call openComparison and then compareTabs. \
-        Username, email, and password/OTP typing work directly under Control access when the user or test supplied the credentials: WSurf automatically \
-        suppresses autofill, scrubs typed secrets from results, and masks filled sensitive fields in screenshots. When a login page needs a saved WSurf Vault \
-        password or the user to sign in themselves, check vaultHint in readPage/inspectControl and call requestUserLogin, then ask the user to approve or sign in in WSurf. \
+        Username, email, and password/OTP typing work directly under Control access when the user or test supplied the credentials: kl42 Surf automatically \
+        suppresses autofill, scrubs typed secrets from results, and masks filled sensitive fields in screenshots. When a login page needs a saved kl42 Surf Vault \
+        password or the user to sign in themselves, check vaultHint in readPage/inspectControl and call requestUserLogin, then ask the user to approve or sign in in kl42 Surf. \
         Passwords are never readable via MCP or Developer Tools (evaluateScript, readNetwork bodies, readConsole previews) without explicit user approval. \
         Playwright MCP names (browser_snapshot, browser_click, browser_navigate and others) are aliases of these tools under the \
         same rules: browser_navigate opens a background tab automatically when no agent tab exists yet, and their refs are the [ref] numbers browser_snapshot shows.
@@ -236,7 +236,7 @@ nonisolated enum MCPToolCatalog {
 
     private static let secretNote = passwordEntryPermission + " " +
         """
-        Typing into a password, code or other sensitive field works directly without secret: true; WSurf automatically suppresses \
+        Typing into a password, code or other sensitive field works directly without secret: true; kl42 Surf automatically suppresses \
         autofill, scrubs the typed value from results, and masks the field in screenshots. Values typed into sensitive fields \
         must be at least 4 characters. Pass secret: true to apply the same scrubbing to a non-password field.
         """
@@ -264,7 +264,7 @@ nonisolated enum MCPToolCatalog {
             description: "Attach a small image when the action fails: the element first, or the viewport.", required: false,
             choices: ["element", "viewport"]),
     ]
-    static let url = Parameter(name: "url", type: "string", description: "Full HTTP(S) URL. The user approves new websites in WSurf.")
+    static let url = Parameter(name: "url", type: "string", description: "Full HTTP(S) URL. The user approves new websites in kl42 Surf.")
 
     /// WSurf's own tools, in the order `tools/list` reports them before the Playwright aliases (`listed`). A tool group adds one
     /// line here and defines its entries in its own file.
@@ -339,7 +339,7 @@ nonisolated enum MCPToolCatalog {
             description:
                 """
                 Move the pointer over an element so CSS :hover and pointer/mouse handlers run. On WebKit it moves the real pointer and \
-                needs WSurf to be the active app with the tab on screen; elements inside frames are not supported. \
+                needs kl42 Surf to be the active app with the tab on screen; elements inside frames are not supported. \
                 Verify the returned page.
                 """,
             parameters: [tab, currentSnapshot, ref] + feedback, scope: .control, usesRef: true),
@@ -421,7 +421,7 @@ nonisolated enum MCPToolCatalog {
             description: """
                 Navigate a shared tab. Tabs this connection opened navigate in place. User-owned tabs shared via requestAccess \
                 open the destination in a new background tab by default so the user's tab is untouched; pass inPlace: true to \
-                navigate that tab in place. After reading page content, use a URL observed in a link; new websites need approval in WSurf.
+                navigate that tab in place. After reading page content, use a URL observed in a link; new websites need approval in kl42 Surf.
                 """,
             parameters: [
                 tab, url,
@@ -453,7 +453,7 @@ nonisolated enum MCPToolCatalog {
             parameters: [tab], scope: .control),
         Entry(
             name: "closeTab",
-            description: "Close a shared, unpinned tab. Requires control access. WSurf can ask the user first; tabs this connection opened close without asking.",
+            description: "Close a shared, unpinned tab. Requires control access. kl42 Surf can ask the user first; tabs this connection opened close without asking.",
             parameters: [tab], scope: .control),
     ]
 
@@ -476,7 +476,7 @@ nonisolated enum MCPToolCatalog {
         Entry(
             name: "requestUserLogin",
             description: """
-                Ask the user in WSurf to sign in on a shared tab, either by blind-filling a saved WSurf Vault login \
+                Ask the user in kl42 Surf to sign in on a shared tab, either by blind-filling a saved kl42 Surf Vault login \
                 (Fill or Fill & Sign In — passwords are never returned to the app and the document is marked credential-protected) \
                 or by taking over the tab to sign in manually.
                 """,
@@ -494,7 +494,7 @@ nonisolated enum MCPToolCatalog {
                     required: false, maxLength: 200),
                 Parameter(
                     name: "accountHint", type: "string",
-                    description: "Optional account label or username hint to prioritize in WSurf's native sheet (at most 100 UTF-8 bytes).",
+                    description: "Optional account label or username hint to prioritize in kl42 Surf's native sheet (at most 100 UTF-8 bytes).",
                     required: false, maxLength: 100),
             ], scope: .control, title: "Request User Login"),
     ]

@@ -25,9 +25,9 @@ enum UpdateChannel: String, CaseIterable, Identifiable {
     var caption: LocalizedStringResource {
         switch self {
         case .release:
-            "WSurf updates when a version is ready for everyone."
+            "kl42 Surf updates when a version is ready for everyone."
         case .preview:
-            "WSurf updates to preview builds, ahead of the release."
+            "kl42 Surf updates to preview builds, ahead of the release."
         }
     }
 }
@@ -76,7 +76,7 @@ enum HistoryRetention: String, CaseIterable, Identifiable {
 
 enum UserAgentMode: String, CaseIterable, Identifiable {
     case safari
-    case wsurf = "WSurf"
+    case wsurf = "kl42 Surf"
     case custom
 
     var id: String {
@@ -88,7 +88,7 @@ enum UserAgentMode: String, CaseIterable, Identifiable {
         case .safari:
             "Safari"
         case .wsurf:
-            "WSurf"
+            "kl42 Surf"
         case .custom:
             "Custom"
         }

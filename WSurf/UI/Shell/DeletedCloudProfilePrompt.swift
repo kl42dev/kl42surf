@@ -81,7 +81,7 @@ struct DeletedCloudProfilePrompt: View {
         } catch {
             guard !coordinator.isClosed else { return }
             let failure = NSAlert()
-            failure.messageText = String(localized: "WSurf couldn’t save this change. Try again.")
+            failure.messageText = String(localized: "kl42 Surf couldn’t save this change. Try again.")
             failure.informativeText = error.localizedDescription
             _ = await response(to: failure, on: window)
         }

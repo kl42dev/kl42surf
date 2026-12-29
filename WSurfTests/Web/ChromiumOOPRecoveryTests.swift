@@ -17,7 +17,7 @@ import WebKit
 /// service that keeps dying leaves the tab in its crash state until the person reloads. The last tab closed lets the service
 /// leave after its linger, and the next one launches it again.
 ///
-/// The tests that make a page load again need `WSurf Chromium.xpc` (the OOP lane: `Tools/run-chromium-oop-tests.sh
+/// The tests that make a page load again need `kl42 Surf Chromium.xpc` (the OOP lane: `Tools/run-chromium-oop-tests.sh
 /// ChromiumOOPRecoveryTests`) and are skipped without it: a page that lost its browser asks the process's latch where its next one is
 /// made, which must never be "in process" in the default lane. The first group (this file) drives a page with a recorded browser
 /// and a connection that has no service; the second (`+Service`) kills and idles the real one.

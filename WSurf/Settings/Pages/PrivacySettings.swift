@@ -72,7 +72,7 @@ struct PrivacySettings: View {
 
             DetailRow(
                 title: "Clear on quit",
-                caption: "Clear cookies, site data and cache when you quit WSurf."
+                caption: "Clear cookies, site data and cache when you quit kl42 Surf."
             ) {
                 SettingsToggle($settings.clearsDataOnQuit)
             }

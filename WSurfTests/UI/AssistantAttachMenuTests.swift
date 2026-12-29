@@ -90,7 +90,7 @@ struct AssistantAttachMenuTests {
         let real = page("Real")
         let blank = BrowserTab(opensBlank: false)
         let settings = BrowserTab(opensBlank: false)
-        settings.urlString = "wsurf://settings"
+        settings.urlString = "kl42surf://settings"
         let attached = page("Attached")
         browser.tabs = [real, blank, settings, attached]
 

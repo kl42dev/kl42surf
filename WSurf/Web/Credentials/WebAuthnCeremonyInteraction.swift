@@ -231,7 +231,7 @@ struct NativeWebAuthnInteraction: WebAuthnCeremonyInteraction {
         let alert = NSAlert()
         alert.messageText = String(localized: "Passkey saved, but not confirmed")
         alert.informativeText = String(localized: """
-            A passkey for “\(userName)” on \(rpID) was saved to Credential Manager, but WSurf could not confirm \
+            A passkey for “\(userName)” on \(rpID) was saved to Credential Manager, but kl42 Surf could not confirm \
             that the website received it. Test signing in on the website, and remove the passkey in Settings if it does not work.
             """)
         alert.addButton(withTitle: String(localized: "OK"))
@@ -302,8 +302,8 @@ struct NativeWebAuthnInteraction: WebAuthnCeremonyInteraction {
         if hasNothingToApprove(prompt) {
             lines.append("")
             lines.append(prompt.operation == .get
-                ? String(localized: "No passkey for this website in WSurf.")
-                : String(localized: "WSurf can’t save a passkey here: Credential Manager has no vault yet."))
+                ? String(localized: "No passkey for this website in kl42 Surf.")
+                : String(localized: "kl42 Surf can’t save a passkey here: Credential Manager has no vault yet."))
             lines.append(prompt.operation == .get
                 ? String(localized: "Choose another way to sign in on the website.")
                 : String(localized: "Choose another way to continue on the website."))
