@@ -32,8 +32,8 @@ private nonisolated enum SealFixtures {
 
     /// The frozen spec §5 constants, spelled out so a change to `StoreFormat` cannot silently change the expected AAD/MAC bytes.
     static let schema: UInt64 = 2
-    static let rowLabel = "kl42 Surf credential store"
-    static let registryLabel = "kl42 Surf registry v1"
+    static let rowLabel = "WSurf credential store"
+    static let registryLabel = "WSurf registry v1"
 
     static func bytes(of key: SymmetricKey) -> Data {
         key.withUnsafeBytes { Data($0) }

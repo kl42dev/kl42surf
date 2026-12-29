@@ -15,7 +15,7 @@ struct ChangelogTests {
     /// The shape of the real file: a comment and the provenance paragraph first, WSurf's sections newest first, then the
     /// Linen history, whose own `## 0.1.1` and `## 0.1.0` share their numbers with WSurf's.
     private let file = """
-        <!-- Modified for kl42 Surf by wsagency in 2026; based on Linen by Kavoye. -->
+        <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
         # Changelog
         This file preserves release notes inherited from the upstream project.
         New kl42 Surf release notes will be added above this provenance record.
@@ -113,7 +113,7 @@ struct ChangelogTests {
     @Test func theCommentAndTheProvenanceParagraphAreNotShown() {
         let everything = Changelog.sections(in: file).map(\.body).joined(separator: "\n")
 
-        #expect(!everything.contains("Modified for kl42 Surf"))
+        #expect(!everything.contains("Modified for WSurf"))
         #expect(!everything.contains("preserves release notes inherited"))
         #expect(!everything.contains("provenance record"))
         #expect(!everything.contains("# Changelog"))
@@ -172,6 +172,25 @@ struct ChangelogTests {
             """
 
         #expect(Changelog.sections(in: shuffled).map(\.version) == ["0.1.3", "0.1.2", "0.1.1"])
+    }
+
+    @Test func skipOnlyTheLeadingDraftAndKeepTheHistoryBoundary() {
+        let notes = """
+            ## Unreleased
+
+            - Draft changes.
+
+            ## 0.3.0 (build 42)
+            - Published changes.
+
+            ## Upstream Linen history
+
+            ## 0.2.0 (build 10)
+            - Upstream changes.
+            """
+        let sections = Changelog.sections(in: notes, installed: "0.3.0")
+        #expect(sections.map(\.body) == ["- Published changes."])
+        #expect(Changelog.sections(in: "## Unreleased\n- Draft only.").isEmpty)
     }
 
     @Test func aLooseLookingHeadingIsNotASection() {
