@@ -102,7 +102,7 @@ extension MCPBrowserSession {
         guard isConnected, available(), !Task.isCancelled else { return interruptedAccess() }
         guard !candidates.isEmpty, let answer else {
             return accessFailure("no_tabs_shared", code: .pageUnavailable, canRetry: true,
-                "No shareable webpage is on screen. Ask the user to show the page in this connection's WSurf window, then call requestAccess again.")
+                "No shareable webpage is on screen. Ask the user to show the page in this connection's kl42 Surf window, then call requestAccess again.")
         }
 
         refreshPendingTabs()
@@ -160,7 +160,7 @@ extension MCPBrowserSession {
     private func interruptedAccess() -> CallTool.Result {
         guard isConnected, available() else {
             return accessFailure("connection_unavailable", code: .connectionUnavailable, canRetry: false,
-                "The original WSurf window or connection is unavailable. Check the connection before requesting access.")
+                "The original kl42 Surf window or connection is unavailable. Check the connection before requesting access.")
         }
         return accessFailure("cancelled", code: .cancelled, canRetry: true,
             "The access prompt was interrupted. Call requestAccess again when the user is ready.")

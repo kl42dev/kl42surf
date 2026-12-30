@@ -47,13 +47,13 @@ private struct MCPClientSetupRow: View {
                         add()
                     }
                     .disabled(isChecking || isAdding)
-                    .accessibilityLabel(Text("Pair \(target.kind.name) with WSurf"))
+                    .accessibilityLabel(Text("Pair \(target.kind.name) with kl42 Surf"))
                 } else {
                     SettingsButton(title: isAdded ? "Added" : "Add", symbol: isAdded ? "checkmark" : "plus") {
                         add()
                     }
                     .disabled(isChecking || isAdding || isAdded || (!target.isDetected && selectedURL == nil))
-                    .accessibilityLabel(Text("Add WSurf to \(target.kind.name)"))
+                    .accessibilityLabel(Text("Add kl42 Surf to \(target.kind.name)"))
                 }
 
                 SettingsMoreMenu {
@@ -98,7 +98,7 @@ private struct MCPClientSetupRow: View {
 
     private var caption: String? {
         if isAdding {
-            return String(localized: "Adding WSurf…")
+            return String(localized: "Adding kl42 Surf…")
         } else if let message {
             return message
         } else if !isAdded && !target.isDetected && selectedURL == nil {
@@ -215,7 +215,7 @@ final class MCPConfigurationCopier {
         } catch {
             clearTask?.cancel()
             notice = nil
-            failure = String(localized: "WSurf couldn’t pair this app. Try again.")
+            failure = String(localized: "kl42 Surf couldn’t pair this app. Try again.")
         }
     }
 
@@ -265,7 +265,7 @@ extension View {
             Button("Copy") { copier.copyPairedConfiguration(server: server) }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("WSurf copies a configuration that pairs the app you paste it into. Keep it private.")
+            Text("kl42 Surf copies a configuration that pairs the app you paste it into. Keep it private.")
         }
     }
 }

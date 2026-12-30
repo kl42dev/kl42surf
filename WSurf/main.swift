@@ -15,7 +15,7 @@ if CommandLine.arguments.contains("--mcp") {
     case .success(let profile):
         LocalMCPEndpoint.runStdioRelay(socketPath: socketPath ?? LocalMCPEndpoint.path, profile: profile ?? .all)
     case .failure:
-        FileHandle.standardError.write(Data("WSurf: --tools must be core, playwright, or all.\n".utf8))
+        FileHandle.standardError.write(Data("kl42 Surf: --tools must be core, playwright, or all.\n".utf8))
         exit(EXIT_FAILURE)
     }
 }

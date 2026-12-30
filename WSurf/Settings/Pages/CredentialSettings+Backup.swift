@@ -42,7 +42,7 @@ extension CredentialSettings {
     func saveBackup(_ accountIDs: [UUID], password: String?, epoch: UInt64) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [password == nil ? .json : .wsurfBackup]
-        panel.nameFieldStringValue = password == nil ? String(localized: "WSurf Backup.json") : String(localized: "WSurf Backup.wsurfvault")
+        panel.nameFieldStringValue = password == nil ? String(localized: "kl42 Surf Backup.json") : String(localized: "kl42 Surf Backup.wsurfvault")
         panel.message = password == nil
             ? String(localized: "The file will not be encrypted. Anyone who can open it can read everything in it.")
             : String(localized: "The file is encrypted with your backup password.")
@@ -62,7 +62,7 @@ extension CredentialSettings {
         panel.allowedContentTypes = [.wsurfBackup, .json]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
-        panel.message = String(localized: "Choose a WSurf backup: an encrypted .wsurfvault file or an unencrypted .json file.")
+        panel.message = String(localized: "Choose a vault backup: an encrypted .wsurfvault file or an unencrypted .json file.")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         run {
             switch await model.readBackup(from: url, epoch: epoch) {
@@ -150,7 +150,7 @@ struct VaultBackupExportSheet: View {
                 Text("""
                     This saves every part of the selected entries to one file encrypted with a backup password: passwords, \
                     passkeys, verification code setups, notes, cards and other items, and attached files. You can import it into \
-                    WSurf on any Mac. WSurf can’t recover a forgotten backup password, and without it the file can’t be opened.
+                    kl42 Surf on any Mac. kl42 Surf can’t recover a forgotten backup password, and without it the file can’t be opened.
                     """)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -161,7 +161,7 @@ struct VaultBackupExportSheet: View {
                         This file is NOT encrypted. It holds every password, passkey, verification code setup, card, note and \
                         attached file of the selected entries in plain text: anyone who can open it can read and use all of \
                         them. You are responsible for protecting it. Encrypt it or delete it as soon as you no longer need it; \
-                        WSurf never deletes it for you. To keep a copy safely, choose Export Encrypted Backup instead.
+                        kl42 Surf never deletes it for you. To keep a copy safely, choose Export Encrypted Backup instead.
                         """)
                         .fontWeight(.medium)
                         .fixedSize(horizontal: false, vertical: true)

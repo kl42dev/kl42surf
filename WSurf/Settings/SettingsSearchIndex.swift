@@ -125,7 +125,7 @@ enum SettingsIndex {
         SettingsEntry("general.freeMemory", .general, "Free memory",
                       """
                       Unloads background tabs now, in WebKit and Chromium. They reload when you open them; Chromium tabs \
-                      restore their address but not Back/Forward history. Chromium’s helper processes stay until you quit WSurf.
+                      restore their address but not Back/Forward history. Chromium’s helper processes stay until you quit kl42 Surf.
                       """,
                       ["free memory", "unload", "unload all", "background tabs", "release", "ram", "memory", "chromium",
                        "helper processes", "reclaim",
@@ -184,14 +184,14 @@ enum SettingsIndex {
                       ["custom", "own", "template", "url", "%s"]),
         SettingsEntry("search.suggestions", .search, "Search suggestions", "Suggestions from your search engine as you type.",
                       ["autocomplete", "suggest", "predictions", "typing", "omnibox", "address bar"]),
-        SettingsEntry("general.defaultBrowser", .general, "Open links from other apps", "Whether WSurf is your default browser.",
+        SettingsEntry("general.defaultBrowser", .general, "Open links from other apps", "Whether kl42 Surf is your default browser.",
                       ["default browser", "default", "links", "handler", "http", "https", "system"]),
 
         SettingsEntry("appearance.mode", .appearance, "Appearance", "Use light or dark, or match your Mac.",
                       ["dark mode", "light mode", "system", "automatic", "auto", "night", "appearance", "theme"]),
         SettingsEntry("appearance.theme", .appearance, "Theme",
-                      "Choose WSurf, Standard, Calm, Catppuccin, Nord, Dracula, Gruvbox, or Rosé Pine.",
-                      ["wsurf", "calm", "pastel", "theme", "colour", "color", "preset", "catppuccin", "latte", "mocha", "nord",
+                      "Choose kl42 Surf, Standard, Calm, Catppuccin, Nord, Dracula, Gruvbox, or Rosé Pine.",
+                      ["kl42", "surf", "calm", "pastel", "theme", "colour", "color", "preset", "catppuccin", "latte", "mocha", "nord",
                        "dracula", "gruvbox", "rose pine", "rosé pine", "dawn", "palette", "terminal", "copy",
                       ]),
         SettingsEntry("appearance.colors", .appearance, "Colors",
@@ -250,8 +250,8 @@ enum SettingsIndex {
                        "indent", "layout", "colors", "colour",
                       ]),
         SettingsEntry("appearance.dockIcon", .appearance, "Dock icon",
-                      "Choose the icon the Dock shows while WSurf is running.",
-                      ["dock", "icon", "app icon", "anodized", "steel", "copper", "metal", "light", "dark", "mono", "default", "logo", "tandem"]),
+                      "Choose the icon the Dock shows while kl42 Surf is running.",
+                      ["dock", "icon", "app icon", "light", "dark", "colour", "color", "stack", "default", "logo", "solar exchange"]),
         SettingsEntry("appearance.material", .appearance, "Material",
                       "Choose Plain or Glass. Glass shows your desktop through the window and uses more GPU.",
                       ["loom", "window", "plain", "glass", "liquid glass", "clear", "opacity", "transparency", "transparent",
@@ -301,7 +301,7 @@ enum SettingsIndex {
                        ]),
         SettingsEntry("profiles.add", .profiles, "Add profile…", "A new profile starts with no history, tabs, or sign-ins.",
                       ["profile", "new profile", "add", "create", "second", "another", "work", "school"]),
-        SettingsEntry("profiles.launch", .profiles, "Open profile", "Choose which profile opens when WSurf starts.",
+        SettingsEntry("profiles.launch", .profiles, "Open profile", "Choose which profile opens when kl42 Surf starts.",
                       ["launch", "startup", "start up", "open", "default profile", "boot"]),
 
         SettingsEntry("privacy.clear", .privacy, "Clear browsing data", "Clear history, cookies and cache for a time range.",
@@ -316,7 +316,7 @@ enum SettingsIndex {
                       ["cookies", "storage", "sites", "local storage", "data"]),
         SettingsEntry("privacy.history", .privacy, "Keep history for", "How long visited pages are kept.",
                       ["history", "retention", "forget", "expire", "keep"]),
-        SettingsEntry("privacy.quit", .privacy, "Clear on quit", "Clear cookies, site data and cache when you quit WSurf.",
+        SettingsEntry("privacy.quit", .privacy, "Clear on quit", "Clear cookies, site data and cache when you quit kl42 Surf.",
                       ["quit", "exit", "private", "automatic", "cookies", "cache"]),
         SettingsEntry("privacy.assistant", .provider, "Approved actions",
                       "Actions the assistant may take on these websites without asking again, such as purchases or posting.",
@@ -340,12 +340,12 @@ enum SettingsIndex {
                        "personalize", "recall",
                       ]),
         SettingsEntry("assistant.watches", .provider, "Page Watches",
-                      "Pages WSurf reads in the background to tell you when they change. Checked on this Mac only.",
+                      "Pages kl42 Surf reads in the background to tell you when they change. Checked on this Mac only.",
                       ["watch", "watches", "page watch", "watch a page", "watched pages", "monitor", "track", "alert",
                        "notify", "notify when page changes", "notify when a page changes", "page changes", "changes",
                        "waiting for", "pause all", "price drop", "back in stock", "restock", "notifications",
                       ]),
-        SettingsEntry("assistant.connectedApps", .provider, "Connected apps", "Apps you paired with WSurf.",
+        SettingsEntry("assistant.connectedApps", .provider, "Connected apps", "Apps you paired with kl42 Surf.",
                       ["mcp", "pair", "paired", "token", "claude", "codex", "cursor", "omp", "client", "external",
                        "revoke", "connection", "developer", "profile", "localhost", "sites", "without asking", "standing",
                        "qa", "test", "default", "website access", "follow", "new websites", "allow control",
@@ -438,7 +438,7 @@ enum SettingsIndex {
         SettingsEntry("openai.developer.apiJSON", .provider, "API JSON",
                       "Edit additional parameters and hosted tool definitions.",
                       ["openai", "json", "parameters", "hosted tools"]),
-        SettingsEntry("extensions.installed", .extensions, "Web extensions", "Chrome extensions and Firefox add-ons running in WSurf.",
+        SettingsEntry("extensions.installed", .extensions, "Web extensions", "Chrome extensions and Firefox add-ons running in kl42 Surf.",
                       ["installed extensions", "chrome", "web store", "firefox", "mozilla", "add-ons", "plugins", "adblock",
                        "safari extensions", "app store", "extension options", "remove extension", "check for updates", ]),
 
@@ -465,16 +465,16 @@ enum SettingsIndex {
                       ["channel", "preview", "beta", "tip", "nightly", "early", "release",
                        "prerelease", "pre-release", "test build",
                        ]),
-        SettingsEntry("about.report", .about, "Send feedback", "Opens a new issue on WSurf’s repository.",
+        SettingsEntry("about.report", .about, "Send feedback", "Opens a new issue on kl42 Surf’s repository.",
                       ["report", "bug", "issue", "feedback", "github", "ladybug"]),
-        SettingsEntry("about.acknowledgements", .about, "Acknowledgements", "Open source packages used by WSurf.",
+        SettingsEntry("about.acknowledgements", .about, "Acknowledgements", "Open source packages used by kl42 Surf.",
                       ["acknowledgements", "acknowledgments", "credits", "licence", "license", "open source",
                        "third party", "attribution", "notice", "sparkle", "mit", "apache",
-                       "business source license", "bsl", "busl", "linen",
+                       "nosco", "noscode", "linen",
                        ]),
     ]
 
-    static let linkScheme = "wsurf-settings"
+    static let linkScheme = "kl42surf-settings"
 
     static func link(to anchor: String) -> URL? {
         URL(string: "\(linkScheme)://\(anchor)")

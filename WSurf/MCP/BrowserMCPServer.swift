@@ -169,7 +169,7 @@ final class BrowserMCPServer {
     private func render(token: String?) -> String {
         var entry: [String: Any] = ["command": MCPClientConfiguration.command, "args": MCPClientConfiguration.arguments]
         if let token { entry["env"] = [MCPPairing.environmentName: token] }
-        let value: [String: Any] = ["mcpServers": ["wsurf": entry]]
+        let value: [String: Any] = ["mcpServers": ["kl42surf": entry]]
         guard let data = try? JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else { return "" }
         return String(decoding: data, as: UTF8.self)
     }
@@ -203,7 +203,7 @@ final class BrowserMCPServer {
             } catch {
                 guard started == generation else { return }
                 stop()
-                status = String(localized: "Couldn’t start the MCP server. Another copy of WSurf may be using the connection.")
+                status = String(localized: "Couldn’t start the MCP server. Another copy of kl42 Surf may be using the connection.")
             }
         }
     }
@@ -432,7 +432,7 @@ final class BrowserMCPServer {
             requiresWindowScope: requiresWindowScope
         )
         let server = MCP.Server(
-            name: "WSurf", version: "1.0.0",
+            name: "kl42 Surf", version: "1.0.0",
             instructions: MCPToolCatalog.instructions,
             capabilities: .init(tools: .init()), configuration: .strict
         )

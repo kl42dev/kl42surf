@@ -15,6 +15,41 @@ enum AutofillSuggestionLayout {
     static let minimumHeight = chromeHeight + rowHeight + listPadding * 2
     static let visibleRowLimit = 5
 
+    static func visibleArea(in page: BrowserPage, window: NSWindow, field: NSRect) -> NSRect {
+        let area = window.convertToScreen(page.convert(page.visibleRect, to: nil)).intersection(window.frame)
+        let center = NSPoint(x: field.midX, y: field.midY)
+        guard let screen = NSScreen.screens.first(where: { $0.visibleFrame.contains(center) }) ?? window.screen else { return area }
+        return area.intersection(screen.visibleFrame)
+    }
+
+    static func panelFrame(field: NSRect, area: NSRect, desired: CGFloat, footerOnly: Bool, preferAbove: Bool) -> NSRect? {
+        let width = min(360.0, area.width - 16)
+        let availableBelow = max(0, field.minY - area.minY - 12)
+        let availableAbove = max(0, area.maxY - field.maxY - 12)
+        let minimum = footerOnly ? chromeHeight : minimumHeight
+        // The email chooser may stay visible after disclosure. If a row and search controls fit above,
+        // allow a shorter scrolling list there even when the entire list would fit below.
+        let aboveFits = availableAbove >= min(desired, minimum + searchRowHeight + 1)
+        let below = !(preferAbove && aboveFits) && (availableBelow >= desired || (availableAbove < desired && availableBelow >= availableAbove))
+        let height = min(desired, below ? availableBelow : availableAbove)
+        guard width >= 200, height >= minimum else { return nil }
+        let x = max(area.minX + 8, min(field.minX, area.maxX - width - 8))
+        return NSRect(x: x, y: below ? field.minY - height - 4 : field.maxY + 4, width: width, height: height)
+    }
+
+    static func fieldRect(_ value: Any?, in page: BrowserPage) -> NSRect? {
+        guard let values = value as? [String: Double],
+              let x = values["x"], let y = values["y"], let width = values["width"], let height = values["height"],
+              let viewportWidth = values["viewportWidth"], let viewportHeight = values["viewportHeight"],
+              [x, y, width, height, viewportWidth, viewportHeight].allSatisfy(\.isFinite), width > 2, height > 2,
+              viewportWidth > 0, viewportHeight > 0, width <= viewportWidth * 2, height <= viewportHeight,
+              x >= 0, y >= 0, x < viewportWidth, y + height <= viewportHeight else { return nil }
+        let sx = page.bounds.width / viewportWidth, sy = page.bounds.height / viewportHeight
+        let rect = NSRect(x: x * sx, y: page.isFlipped ? y * sy : page.bounds.height - (y + height) * sy,
+                          width: min(width, viewportWidth - x) * sx, height: height * sy)
+        return page.visibleRect.contains(rect) ? rect : nil
+    }
+
     /// The panel's height for `count` rows. It never changes while the list is filtered.
     static func height(for count: Int, searchable: Bool = false) -> CGFloat {
         let rows = CGFloat(max(1, min(count, visibleRowLimit)))

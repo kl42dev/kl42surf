@@ -63,7 +63,7 @@ struct CredentialImportReportSections: View {
 
     var body: some View {
         if !review.keptChanges.isEmpty {
-            disclosure("Changed in WSurf (kept)", count: review.keptChanges.count, isOpen: $showsKept)
+            disclosure("Changed in kl42 Surf (kept)", count: review.keptChanges.count, isOpen: $showsKept)
             if showsKept {
                 Text("These changes stay as they are. Only the names of the fields and the dates are shown, never their values.")
                     .font(Theme.Font.label)
@@ -125,7 +125,7 @@ struct CredentialImportReportSections: View {
 
     private var missingHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("An earlier import brought these, and this transfer doesn’t have them. They stay in WSurf unless you move them to Trash.")
+            Text("An earlier import brought these, and this transfer doesn’t have them. They stay in kl42 Surf unless you move them to Trash.")
                 .font(Theme.Font.label)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -141,7 +141,7 @@ struct CredentialImportReportSections: View {
                 }
                 .controlSize(.small)
             } else {
-                Text("If it is only part of Passwords, leave this off. WSurf can’t tell, so it keeps all of them.")
+                Text("If it is only part of Passwords, leave this off. kl42 Surf can’t tell, so it keeps all of them.")
                     .font(Theme.Font.label)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -9,13 +9,13 @@ import AuthenticationServices
 /// one thing it shows is where the credentials are managed.
 final class CredentialExchangeProvider: ASCredentialProviderViewController {
     override func loadView() {
-        let title = NSTextField(labelWithString: String(localized: "Credentials are managed in WSurf"))
+        let title = NSTextField(labelWithString: String(localized: "Credentials are managed in kl42 Surf"))
         title.font = .boldSystemFont(ofSize: NSFont.systemFontSize + 2)
 
         let explanation = NSTextField(wrappingLabelWithString: String(
             localized: """
-                WSurf doesn’t fill passwords, passkeys or verification codes through this extension. \
-                To move credentials between WSurf and another app, open Settings in WSurf, then Autofill, then Credential Manager.
+                kl42 Surf doesn’t fill passwords, passkeys or verification codes through this extension. \
+                To move credentials between kl42 Surf and another app, open Settings in kl42 Surf, then Autofill, then Credential Manager.
                 """
         ))
         explanation.preferredMaxLayoutWidth = 360

@@ -7,8 +7,8 @@ import Darwin
 import Foundation
 import Security
 
-private let appID = "io.wsagency.wsurf"
-private let containerID = "iCloud.io.wsagency.wsurf"
+private let appID = "dev.kl42.surf"
+private let containerID = "iCloud.dev.kl42.surf"
 
 enum ProbeError: String, Error {
     case usage, developmentSignatureRequired, invalidNonce, modelUnavailable, receiptRequired

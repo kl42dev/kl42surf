@@ -9,7 +9,7 @@ import WebKit
 /// The browser's own pages are addressable. Each one is a real navigation to a
 /// `wsurf:` URL, so WebKit's back-forward list is the only history a tab keeps.
 nonisolated enum SystemPages {
-    static let scheme = "wsurf"
+    static let scheme = "kl42surf"
 
     static let startHost = "start"
 

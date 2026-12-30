@@ -149,7 +149,7 @@ struct ExtensionSiteControlsTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let (manager, browser, _) = try await startedManager(in: directory)
         defer { finish(manager, browser) }
-        for address in ["wsurf://settings", "file:///tmp/a.html", "about:blank", "ftp://example.com/"] {
+        for address in ["kl42surf://settings", "file:///tmp/a.html", "about:blank", "ftp://example.com/"] {
             #expect(manager.siteControls(on: URL(string: address)).isEmpty, "\(address)")
         }
         let none: URL? = nil

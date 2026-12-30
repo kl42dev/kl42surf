@@ -25,7 +25,7 @@ struct ConnectedAppsPage: View {
 
         SettingsPageHeader(
             title: "Connected apps",
-            caption: "Apps you paired with WSurf. Unpaired apps ask each time they connect."
+            caption: "Apps you paired with kl42 Surf. Unpaired apps ask each time they connect."
         )
 
         SettingsCard {
@@ -35,7 +35,7 @@ struct ConnectedAppsPage: View {
                     title: "No paired apps",
                     caption: store.isAvailable
                         ? "Pair an app under Advanced › External connections."
-                        : "Pairing isn’t available because WSurf can’t reach its secure storage."
+                        : "Pairing isn’t available because kl42 Surf can’t reach its secure storage."
                 )
             } else {
                 ForEach(store.clients) { client in
@@ -72,7 +72,7 @@ struct ConnectedAppsPage: View {
                     try server.revoke(client)
                     failure = nil
                 } catch {
-                    failure = String(localized: "WSurf couldn’t revoke this app. Try again.")
+                    failure = String(localized: "kl42 Surf couldn’t revoke this app. Try again.")
                 }
             }
             Button("Cancel", role: .cancel) {}
@@ -95,7 +95,7 @@ struct ConnectedAppsPage: View {
             try body()
             failure = nil
         } catch {
-            failure = String(localized: "WSurf couldn’t save this change. Try again.")
+            failure = String(localized: "kl42 Surf couldn’t save this change. Try again.")
         }
     }
 
@@ -161,7 +161,7 @@ private struct ConnectedAppRow: View {
                 .disabled(!passwordEntryAvailable)
         }
         RowSeparator()
-        DetailRow(title: "Allow Vault login requests", caption: "WSurf asks you before filling a saved login.") {
+        DetailRow(title: "Allow Vault login requests", caption: "kl42 Surf asks you before filling a saved login.") {
             SettingsToggle(Binding(get: { client.policy.allowsVaultFill }, set: setVaultFill))
         }
         RowSeparator()
@@ -206,7 +206,7 @@ private struct WebsiteDefaultSection: View {
                 title: "Allow password entry",
                 caption: """
                     Connected apps with Control access can type passwords and one-time codes you give them. \
-                    Paired apps also need permission in their own settings. WSurf hides typed values from results and covers them in screenshots.
+                    Paired apps also need permission in their own settings. kl42 Surf hides typed values from results and covers them in screenshots.
                     """
             ) {
                 SettingsToggle(Binding(
@@ -234,7 +234,7 @@ private struct WebsiteDefaultSection: View {
             try body()
             failure = nil
         } catch {
-            failure = String(localized: "WSurf couldn’t save this change. Try again.")
+            failure = String(localized: "kl42 Surf couldn’t save this change. Try again.")
         }
     }
 }
@@ -376,9 +376,9 @@ private struct DeveloperWorkSection: View {
         } catch SiteFailure.invalid {
             failure = String(localized: "Enter a site like staging.example.com or staging.example.com:8443. Wildcards and address ranges aren’t supported.")
         } catch SiteFailure.tooMany {
-            failure = String(localized: "WSurf keeps up to \(MCPDeveloperAccess.maximumSites) developer sites. Remove one to add another.")
+            failure = String(localized: "kl42 Surf keeps up to \(MCPDeveloperAccess.maximumSites) developer sites. Remove one to add another.")
         } catch {
-            failure = String(localized: "WSurf couldn’t save this change. Try again.")
+            failure = String(localized: "kl42 Surf couldn’t save this change. Try again.")
         }
     }
 }

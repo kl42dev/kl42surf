@@ -41,7 +41,7 @@ struct ProfileFactsTests {
     @Test func aProfileThatWasNeverOpenedReadsAsEmptyAndStaysThatWay() {
         let root = sandbox()
         defer { try? FileManager.default.removeItem(at: root) }
-        let database = root.appending(path: "Profiles/\(UUID().uuidString)/WSurf.sqlite")
+        let database = root.appending(path: "Profiles/\(UUID().uuidString)/kl42surf.sqlite")
 
         let facts = ProfileFacts.read(sources(in: root, database: database))
 
@@ -52,7 +52,7 @@ struct ProfileFactsTests {
     @Test func tabsAndPagesAreCountedInTheProfilesOwnDatabase() throws {
         let root = sandbox()
         defer { try? FileManager.default.removeItem(at: root) }
-        let url = root.appending(path: "WSurf.sqlite")
+        let url = root.appending(path: "kl42surf.sqlite")
         let database = AppDatabase(at: url)
         let history = HistoryStore(database: database)
         _ = history.record(url: "https://example.com/one", title: "One")
@@ -78,7 +78,7 @@ struct ProfileFactsTests {
     @Test func pinnedFoldersOfTheProfileAreCountedAsFolders() throws {
         let root = sandbox()
         defer { try? FileManager.default.removeItem(at: root) }
-        let url = root.appending(path: "WSurf.sqlite")
+        let url = root.appending(path: "kl42surf.sqlite")
         let database = AppDatabase(at: url)
         try database.writer.write { db in
             let folder = ProfilePin(id: UUID(), parentID: nil, orderKey: "V", kind: .folder, title: "Work")

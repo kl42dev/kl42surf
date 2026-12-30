@@ -11,13 +11,13 @@ extension OpenAIVoiceSettings {
               !conversationVoice.isEmpty, instructions.count <= 2_000 else { throw OpenAIVoiceFailure.configuration }
         let tool: OpenAIJSON = [
             "type": "function", "name": "browser_task",
-            "description": "Ask WSurf's browser agent to inspect pages or perform a browser task. It applies the user's existing permissions and reports results.",
+            "description": "Ask kl42 Surf's browser agent to inspect pages or perform a browser task. It applies the user's existing permissions and reports results.",
             "parameters": ["type": "object", "properties": ["request": ["type": "string"]],
                            "required": ["request"], "additionalProperties": false, ],
         ]
         return ["type": "session.update", "session": [
             "type": "realtime", "model": .string(conversationModel), "output_modalities": ["audio"],
-            "instructions": .string("You are WSurf's voice assistant. " + instructions + " " + Self.browserInstructions),
+            "instructions": .string("You are kl42 Surf's voice assistant. " + instructions + " " + Self.browserInstructions),
             "max_output_tokens": 2_048, "tools": [tool], "tool_choice": "auto",
             "audio": [
                 "input": ["format": ["type": "audio/pcm", "rate": 24_000],

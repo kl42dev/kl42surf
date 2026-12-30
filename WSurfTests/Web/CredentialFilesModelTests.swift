@@ -19,7 +19,7 @@ struct CredentialFilesModelTests {
         let model: CredentialSettingsModel
         let sources: URL
         let previews: VaultFilePreviewFolder
-        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
 
         @MainActor init() async throws {
             let profile = Profile(id: UUID(), name: "Files", symbol: "doc", color: .blue)

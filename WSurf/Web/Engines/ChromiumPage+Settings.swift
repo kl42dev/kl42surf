@@ -37,7 +37,7 @@ extension ChromiumPage {
         case .safari:
             userAgent = genuineUserAgent
         case .wsurf:
-            userAgent = "\(genuineUserAgent) WSurf/\(UpdateFeed.currentVersion)"
+            userAgent = "\(genuineUserAgent) kl42Surf/\(UpdateFeed.currentVersion)"
         case .custom:
             let custom = settings.customUserAgent.trimmingCharacters(in: .whitespacesAndNewlines)
             userAgent = custom.isEmpty ? genuineUserAgent : custom

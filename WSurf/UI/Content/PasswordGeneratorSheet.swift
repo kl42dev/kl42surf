@@ -199,7 +199,7 @@ struct PasswordGeneratorView: View {
                 .accessibilityValue(Text(verbatim: password.revealed))
                 .speechSpellsOutCharacters()
         } else {
-            Text("WSurf can’t make a password that meets this website’s rules.")
+            Text("kl42 Surf can’t make a password that meets this website’s rules.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -297,13 +297,13 @@ struct PasswordGeneratorView: View {
         let username = shownUsername(field.username)
         switch (field.hasConfirmation, username.isEmpty) {
         case (true, false):
-            return String(localized: "WSurf fills this field and its confirmation, and saves the password for \(host) as \(username).")
+            return String(localized: "kl42 Surf fills this field and its confirmation, and saves the password for \(host) as \(username).")
         case (true, true):
-            return String(localized: "WSurf fills this field and its confirmation, and saves the password for \(host).")
+            return String(localized: "kl42 Surf fills this field and its confirmation, and saves the password for \(host).")
         case (false, false):
-            return String(localized: "WSurf fills this field and saves the password for \(host) as \(username).")
+            return String(localized: "kl42 Surf fills this field and saves the password for \(host) as \(username).")
         case (false, true):
-            return String(localized: "WSurf fills this field and saves the password for \(host).")
+            return String(localized: "kl42 Surf fills this field and saves the password for \(host).")
         }
     }
 }

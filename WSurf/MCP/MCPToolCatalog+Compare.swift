@@ -13,7 +13,7 @@ nonisolated extension MCPToolCatalog {
                 """
                 Open a page in WebKit and in Chromium, split side by side, and share both tabs with this connection. Needs development \
                 access: a paired app on a developer site, or a page of the same website that the user shared with development. \
-                The pair opens in the background at one size: WSurf is not brought to the front and the user's tab stays. Calling it again for \
+                The pair opens in the background at one size: kl42 Surf is not brought to the front and the user's tab stays. Calling it again for \
                 the same website loads the same two tabs; a different website replaces them. Close them with closeTab when done. \
                 Each engine keeps its own sign-ins and cookies, so sign in on both. Returns both tab IDs; then call compareTabs.
                 """,

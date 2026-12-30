@@ -6,7 +6,7 @@ import Foundation
 
 public nonisolated enum RelyingPartyPolicy {
     /// The relying party of the vault's own unlock passkey (`PasskeyVaultUnlocker.relyingParty`). A Credential Exchange export names it as the exporter.
-    public static let vaultUnlockRelyingParty = "wsurf.app"
+    public static let vaultUnlockRelyingParty = "kl42.dev"
 
     enum PolicyError: Error {
         case invalidOrigin

@@ -1,8 +1,8 @@
 <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
 # Connect an external assistant
 
-WSurf provides a native MCP server for controlling shared browser tabs from an
-external MCP client. WSurf must be running. Its built-in assistant does not need
+kl42 Surf provides a native MCP server for controlling shared browser tabs from an
+external MCP client. kl42 Surf must be running. Its built-in assistant does not need
 an API key, a model, or an open conversation.
 
 1. In Settings, open **Advanced → External Connections** and enable **MCP server**.
@@ -14,7 +14,7 @@ an API key, a model, or an open conversation.
    with the returned tab ID, without a second approval for Control.
    To share an existing page instead, show it in the window where the client
    connected. A split view can share several pages together.
-4. For existing pages, have the client call `requestAccess`. WSurf comes to the foreground and opens
+4. For existing pages, have the client call `requestAccess`. kl42 Surf comes to the foreground and opens
    an approval prompt for the displayed pages. Choose **Read Only** or
    **Allow Control**. A client that asked for development access also sees
    **Allow Development** (see Development access below), and a paired client that
@@ -31,8 +31,8 @@ in Applications, a client accepting the common JSON configuration format uses:
 ```json
 {
   "mcpServers": {
-    "wsurf": {
-      "command": "/Applications/WSurf.app/Contents/MacOS/WSurf",
+    "kl42surf": {
+      "command": "/Applications/kl42 Surf.app/Contents/MacOS/kl42 Surf",
       "args": ["--mcp"]
     }
   }
@@ -42,8 +42,8 @@ in Applications, a client accepting the common JSON configuration format uses:
 ## Pair a client
 
 **Add** creates a random 256-bit token for the client and writes it into the
-client's `wsurf` entry as the environment variable `WSURF_MCP_TOKEN` (for
-Codex, the `[mcp_servers.wsurf.env]` table). WSurf keeps only the SHA-256 hash of
+client's `kl42surf` entry as the environment variable `KL42SURF_MCP_TOKEN` (for
+Codex, the `[mcp_servers.kl42surf.env]` table). kl42 Surf keeps only the SHA-256 hash of
 the token, with the client's name and when it was paired and last used, in a
 data-protection keychain item. The token never goes into a command-line
 argument, UserDefaults, a log or the MCP messages themselves. **Copy
@@ -51,9 +51,9 @@ Configuration…** asks for a name, pairs an app under that name and copies a
 configuration that holds its token. The copy carries the concealed-item marker
 that clipboard managers honor; keep it private anyway.
 
-The `WSurf --mcp` relay reads the variable and writes one hello line on the
+The kl42 Surf relay reads the variable and writes one hello line on the
 socket before any MCP traffic: `{"wsurf":"hello","v":1,"token":"…"}`. The line
-is at most 512 bytes and must arrive within 2 seconds. WSurf compares hashes in
+is at most 512 bytes and must arrive within 2 seconds. kl42 Surf compares hashes in
 constant time and binds the connection to the paired client. A first line that
 is not a hello reaches MCP unchanged, so an old relay or a direct socket client
 connects as an unpaired app. A wrong, malformed or revoked token does the same.
@@ -70,54 +70,57 @@ request.
 
 Apps you added before pairing can still connect. They have no token,
 show **Not paired** with a **Pair** button, and ask for approval each time they
-connect. **Pair** changes only `env.WSURF_MCP_TOKEN` of the existing entry
-(Codex: the `WSURF_MCP_TOKEN` line of its `env` table), under the same backup,
+connect. **Pair** changes only `env.KL42SURF_MCP_TOKEN` of the existing entry
+(Codex: the `KL42SURF_MCP_TOKEN` line of its `env` table), under the same backup,
 unchanged-file and conflict rules as setup; other settings of the entry stay.
 Codex setup writes the token into the staged copy of its configuration and
 checks the result with the Codex CLI, so the token is never on a command line.
 
 A token identifies an app you configured. It does not protect against malware
 that runs as your user: that can read the client's configuration file, as it can
-read your browser's data on disk. Tokens do not expire. WSurf does not use OAuth
+read your browser's data on disk. Tokens do not expire. kl42 Surf does not use OAuth
 (MCP's authorization flow is defined for HTTP transports, and a stdio server takes
 its credentials from its environment) and opens no network listener.
 
-Pairing needs the data-protection keychain of a signed WSurf build. If WSurf
+Pairing needs the data-protection keychain of a signed kl42 Surf build. If kl42 Surf
 cannot read that item, for example in an unsigned development build, or if it is
 damaged or from a newer version, pairing is unavailable and says so. Setup then
-works as before, nothing authenticates, and WSurf never overwrites an item it
+works as before, nothing authenticates, and kl42 Surf never overwrites an item it
 could not read. Every app asks for approval each time it connects.
 
 ### Tool profiles
 
-`WSurf --mcp --tools=core` lists and accepts only WSurf's own tools, `--tools=playwright` only the Playwright MCP aliases,
-and `--tools=all` (the default) both. A call to a tool outside the profile is refused as an unknown tool. An unknown profile
-name stops the relay with an error. A smaller catalog saves a client's context; the tools behave the same in every profile.
+Run the kl42 Surf executable with `--mcp` and choose a tool profile.
+Use `--tools=core` for the native tools, `--tools=playwright` for the Playwright
+MCP aliases or `--tools=all` (the default) for both. The relay treats a tool
+outside the selected profile as unknown. An unknown profile name stops the
+relay with an error. A smaller catalog saves client context. Tools behave
+the same in every profile.
 
 ### Per-app policy
 
 In **Settings › Assistant › Connected apps**, set **Allow password entry**,
 **Allow Vault login requests**, and **Default engine for new tabs** for each
-paired app. WSurf stores these choices with the pairing in the data-protection
+paired app. kl42 Surf stores these choices with the pairing in the data-protection
 Keychain. Changing a policy takes effect on the live connection. Re-pairing
 keeps the policy.
 
 Password entry starts off. A paired app needs both the Website section’s
 password-entry permission and its own permission to type a password or code.
 Vault login requests are available by default and always require the person
-to approve the fill in WSurf. Turning off Vault requests still allows a
+to approve the fill in kl42 Surf. Turning off Vault requests still allows a
 manual handoff. **Follow default** keeps the normal Chromium default for
 agent tabs. **Chromium** and **WebKit** apply to new tabs when the tool omits
 the engine. Sites that require WebKit always use WebKit.
 
 ## Automatic client setup
 
-WSurf detects the standard macOS app, command-line tool, and configuration
+kl42 Surf detects the standard macOS app, command-line tool, and configuration
 locations for these clients:
 
 | Client | User configuration |
 | --- | --- |
-| Codex | `~/.codex/config.toml`, or `$CODEX_HOME/config.toml` when WSurf inherits that environment variable |
+| Codex | `~/.codex/config.toml`, or `$CODEX_HOME/config.toml` when kl42 Surf inherits that environment variable |
 | Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` |
 | Claude Code | `~/.claude.json`, with the server added at user scope |
 | Cursor | `~/.cursor/mcp.json` |
@@ -125,26 +128,26 @@ locations for these clients:
 
 The **Copy Configuration** button sits above the client list. Use the
 **… → Choose Configuration…** action beside a client for an existing
-custom profile or another configuration location. WSurf does not scan your
+custom profile or another configuration location. kl42 Surf does not scan your
 shell aliases or project directories. **… → Show Configuration** reveals the
 selected file in Finder; file paths are kept out of the client rows.
 
 omp.sh uses the same JSON configuration shown above. For a named profile,
-choose `~/.omp/profiles/<name>/agent/mcp.json`. After adding WSurf, run
-`/mcp reload` and `/mcp test wsurf` in omp to load and check the connection.
+choose `~/.omp/profiles/<name>/agent/mcp.json`. After adding kl42 Surf, run
+`/mcp reload` and `/mcp test kl42surf` in omp to load and check the connection.
 
 The **Added** state is read from the saved configuration when this page opens
-and when WSurf becomes active again, including entries configured elsewhere.
+and when kl42 Surf becomes active again, including entries configured elsewhere.
 These status checks do not modify the client configuration.
 
-Setup merges only a `wsurf` server entry into the chosen configuration. Other
+Setup merges only a `kl42surf` server entry into the chosen configuration. Other
 servers, client settings, and project-specific entries are preserved. An exact
 existing command and argument are left alone, including any disabled state or
-custom client permissions. A different entry named `wsurf` is a conflict and is
-never silently overwritten. Review it in the client if you move WSurf to a new
+custom client permissions. A different entry named `kl42surf` is a conflict and is
+never silently overwritten. Review it in the client if you move kl42 Surf to a new
 location. Setup does not enable MCP tools that the client has disabled.
 
-Before changing an existing file, WSurf saves its exact bytes beside it as
+Before changing an existing file, kl42 Surf saves its exact bytes beside it as
 `<filename>.wsurf-backup-<unique ID>`. **… → Show Backup** reveals that copy.
 Backups and replacements are readable only by your OS user (`0600`); backups
 may include credentials for your other servers, so keep them private. Setup
@@ -155,7 +158,7 @@ can use the manual configuration route instead.
 Codex setup uses the installed Codex CLI, including the executable bundled in
 its desktop app, to parse and edit a private temporary copy of its TOML. This
 preserves TOML syntax and comments without maintaining a second parser in
-WSurf. Setup does not launch a model, connect a server, import client history,
+kl42 Surf. Setup does not launch a model, connect a server, import client history,
 or grant access to browser tabs.
 Both the nested `codex-cli/CodexCLI.app/Contents/MacOS/codex` bundle layout and
 the older `Contents/Resources/codex` layout are supported. An executable found
@@ -179,7 +182,7 @@ Private focus refuses new connections; it does not pause existing connections to
 regular windows. Consent sheets belong to the connection's originating window.
 
 After a browser restart, the relay reconnects on the next tool call and the client
-must request fresh sharing approval. Calls made while WSurf is unavailable return
+must request fresh sharing approval. Calls made while kl42 Surf is unavailable return
 a tool error; interrupted calls are never replayed because an action may already
 have happened. Use **Disconnect** beside a connection in Advanced settings to
 revoke it immediately.
@@ -203,7 +206,7 @@ the open reply and preview `status` report actual visibility, accounting for
 minimized windows.
 
 Under **Take Over**, `status` and the read-only `snapshot` remain available to
-the paired host. Website access rules still apply. WSurf scrubs registered
+the paired host. Website access rules still apply. kl42 Surf scrubs registered
 secrets and refuses the snapshot if a live filled sensitive field or
 Vault-tainted document would put credentials at risk. Mutation, scripting
 and closing remain blocked with `humanControl` until the person selects
@@ -211,9 +214,9 @@ and closing remain blocked with `humanControl` until the person selects
 action needs a fresh snapshot after Hand Back. **Stop** revokes the window token
 and pauses the paired app.
 
-Both sockets share the window’s in-memory secret registry. WSurf scrubs registered
+Both sockets share the window’s in-memory secret registry. kl42 Surf scrubs registered
 secrets from preview titles, URLs, text and tab events, and withholds preview
-metadata and generated document URLs while the person has control. WSurf
+metadata and generated document URLs while the person has control. kl42 Surf
 omits snapshot images when either socket has registered a secret or the
 browser cannot account for and inspect every embedded frame. A Vault login approval sheet attaches to the Agent Micro
 Window. Choosing **Sign In Myself** or requesting `manualLogin` transfers the
@@ -247,7 +250,7 @@ back for manual sign-in. JSON-RPC protocol errors and host-bridge v1
 | `waitForPage` | Wait up to 15 seconds for text, absent text, a URL substring, document readiness, or a CSS selector that matches exactly one element to be visible, hidden/absent, or enabled. An element wait ends as stale if the page navigates. The page watches for the condition itself, so a wait is one call, not a poll. Selectors are limited to a safe subset; see below. |
 | `screenshotPage` | `includeSnapshot` adds the viewport's text and controls; it defaults to false when the connection holds the page's current observation (the reply then names that `observationID`) and to true otherwise. Masking and every refusal below apply either way. Return an image of the viewport, one referenced element, or a viewport region (`region`: `x`, `y`, `width`, `height` in CSS pixels, which must lie fully inside the viewport and cannot be combined with a reference). An element is cropped to its visible part, also when it sits in a same-origin iframe (the frame's border, padding, scale, clipping, CSS zoom and any 2D rotation, reflection or skew are applied; a selected frame, a frame or clipping container under a 3D transform or perspective, or a frame or clipping container inside SVG content, is refused). A control ref from `readPage` needs only read access; any other element ref from `findElements` needs development access, checked before the work, after every wait and again just before the image is returned. The image has one pixel per CSS pixel unless `maxWidth` (320–2,048) asks for another width, and is shrunk further to fit the message limit; the result states the covered rectangle and the scale of the image actually returned. `fullPage: true` (development access, asked again before the image is returned; Chromium only, WebKit reports that it cannot) captures the document from its top-left corner, at most 4,096 by 4,096 CSS pixels and 2,048 image pixels wide, whatever size the page reports. At most two captures a second per connection. Otherwise never scrolls or stitches. Refused when a sensitive field is filled anywhere on the page, even for a crop; in the Developer tier those fields are covered in black instead (for `fullPage`, wherever the page puts them, scrolled or fixed). Capture at every access tier requires a complete native frame inventory with every embedded frame accounted for and inspectable. |
 | `pressKey` | Send a key or a key chord to a control in a visible tab, or in a background Chromium tab through DevTools (a background WebKit tab refuses and names `switchTab`): a named key (`Enter`, `Tab`, `Escape`, `Space`, the arrows, `Home`, `End`, `PageUp`, `PageDown`, `Backspace`, `Delete`) or one printable ASCII character, with optional `modifiers` (`shift`, `option`, `command`). The key goes to the page only; see Key chords below for what is refused. Name the control with `ref` or `selector`. |
-| `hoverOnPage` | Move the pointer to a referenced element or to `x` and `y`, so CSS `:hover` and pointer/mouse handlers run. On Chromium the pointer is a DevTools pointer: it works in the background and WSurf need not be active, and the user's cursor does not move. On WebKit it moves the real pointer and needs WSurf to be the active app with a key window and the tab on screen (a background WebKit tab answers that it is unsupported, naming `switchTab` and Chromium); it never activates or raises WSurf. Refused with a specific message when the element is offscreen, covered, or clipped by the window (a development viewport larger than the window), or when the pointer could not be delivered; not available inside frames. |
+| `hoverOnPage` | Move the pointer to a referenced element or to `x` and `y`, so CSS `:hover` and pointer/mouse handlers run. On Chromium the pointer is a DevTools pointer: it works in the background and kl42 Surf need not be active, and the user's cursor does not move. On WebKit it moves the real pointer and needs kl42 Surf to be the active app with a key window and the tab on screen (a background WebKit tab answers that it is unsupported, naming `switchTab` and Chromium); it never activates or raises kl42 Surf. Refused with a specific message when the element is offscreen, covered, or clipped by the window (a development viewport larger than the window), or when the pointer could not be delivered; not available inside frames. |
 | `dragOnPage` | Drag from a source (`ref`, or `selector` with development access) to a destination (`toRef`, `toSelector`, or `dx` and `dy` CSS pixels from the source's centre). By default it dispatches the DOM events of a drag (`dragstart`/`dragover`/`drop`, or pointer and mouse events); they are untrusted and work with the tab in the background. `pointer: true` sends trusted pointer input instead (see Drag below); on Chromium it works in a background tab. Both ends must be visible in the top document; frames, file inputs, sensitive and disabled elements are refused. |
 | `getDevelopmentInfo` | Engine, measured viewport (`innerWidth`, `innerHeight`, device pixel ratio, touch), zoom, who holds the tab's development lease (`none`, `self`, `other`) and per-engine capabilities, including `backgroundPointer` and `backgroundKeyboard` (`supported` on Chromium; `unsupported` on WebKit, with `backgroundInputReason`). Works with any grant. |
 | `findElements` | Development. Elements matching a safe CSS selector (the Developer tier may test any attribute except `value`) in the document, same-origin frames and open shadow roots, with `offset` (0–10,000) and `limit` (1–100, default 50); skipped cross-origin frames and closed shadow roots are reported. A page is also bounded by delivered bytes (about 24 KiB of the escaped result); it ends early with `hasMore: true` and a following `offset` continues it. Returns an `observationID` whose refs work with `inspectElement` and, for a screenshot, `screenshotPage`; they are never targets for click, type, hover or any other action. |
@@ -262,7 +265,7 @@ back for manual sign-in. JSON-RPC protocol errors and host-bridge v1
 | `readConsole`, `readNetwork` | Development. Page through captured records with `cursor` and `limit` (1–100, default 50), narrow them with filters, or read one record with `seq`. Responses state `engine`, `sources`, `gaps`, `epoch`, `documentID`, `nextCursor`, `dropped`, `evicted`, `truncated`, `lostInFlight`, `lostEarly` (WebKit), `detail` (when an opt-in was asked for) and, with a filter, `skipped`. A read returns at most about 100 KB of records; `nextCursor` continues it. Filters: `level` and `urlContains` for `readConsole`; `minStatus`, `outcome`, `type` and `urlContains` for `readNetwork`. |
 | `readAccessibility` | Read access. A compact outline of the page's roles, names and states: landmarks, headings, lists, tables, controls, images and same-origin iframes, with a `[ref]` on each control `readPage` also lists. At most 400 nodes and about 24 KiB per call; `offset` continues and `scope` (a safe CSS selector) limits the outline to part of the page. Never shows field values; a sensitive field shows its role, its name and `sensitive`. |
 | `readPerformance` | Development. Navigation timing, paint, layout shift, long tasks and resource counts and sizes by type, with the five slowest resources and no query values. A metric the engine does not expose is `null` and named in `unsupported`. |
-| `evaluateScript` | Developer tier. Run one JavaScript expression in the page and return its value, bounded and with sensitive values hidden. Denied (`status: "denied"`, `code: "protectedSecretPresent"`) while the document is `credentialTainted` (WSurf Vault filled credentials into it) or holds a live filled sensitive secret field not explicitly approved for inspection. See Scripts and DOM edits. |
+| `evaluateScript` | Developer tier. Run one JavaScript expression in the page and return its value, bounded and with sensitive values hidden. Denied (`status: "denied"`, `code: "protectedSecretPresent"`) while the document is `credentialTainted` (kl42 Surf Vault filled credentials into it) or holds a live filled sensitive secret field not explicitly approved for inspection. See Scripts and DOM edits. |
 | `editDOM` | Developer tier. Set or remove an attribute, set text or an inline style, remove an element, or insert a new one. See Scripts and DOM edits. |
 | `scrollPage` | Scroll vertically or horizontally, optionally inside a referenced container, or with `x` and `y` whatever is under that point (a trusted wheel turn through DevTools on Chromium, a scroll of the container under the point on WebKit). |
 | `runSteps` | Control. Run up to 10 actions on one tab in a single call; see Fewer turns. |
@@ -270,11 +273,11 @@ back for manual sign-in. JSON-RPC protocol errors and host-bridge v1
 | `navigate` | Navigate a shared tab. Tabs opened by this connection navigate in place. User-owned tabs shared via `requestAccess` open the destination in a new background tab by default (returning the new `tabID`) so the user's tab is untouched, unless `inPlace: true` is passed. Another website requires approval, except for a paired app that follows the Website access default (see Website access default). With `waitAndRead` (default true) the reply waits for the page and includes its first observation; see Fewer turns. |
 | `newTab` | Open and share a new webpage in the background, behind the user's tab (in a window with no tab it becomes the tab shown). Works even with no prior tab grants: a standing grant or Website access default opens immediately without a sheet; otherwise the user approves Control for new tabs at that origin during this connection. Existing user tabs stay private. Defaults to Chromium (except WebKit-only origins); `engine` (`webkit` or `chromium`) is selectable under Control to test Safari/WebKit. With `waitAndRead` (default true) the reply waits for the page and includes its first observation; see Fewer turns. |
 | `setTabEngine` | Control. Switch a shared tab between Chromium and WebKit (Safari engine), keeping background tabs parked and reachable. Respects WebKit-only origins. Because switching reloads the tab and clears Back/Forward history, user-owned shared tabs require `inPlace: true` (agent-opened tabs and Agent Micro Window tabs switch directly). |
-| `requestUserLogin` | Control. Ask the user in WSurf to sign in on a shared tab: blind-fill a user-selected saved WSurf Vault login (**Fill** or **Fill & Sign In** — credentials never reach the client and mark the document `credentialTainted`), **Sign In Myself** (`waitingForUser`, omitted in `vaultFill` mode), or **Cancel** (`declined`). Supports `mode`: `vaultOrManual` (default), `vaultFill`, or `manualLogin`. |
+| `requestUserLogin` | Control. Ask the user in kl42 Surf to sign in on a shared tab: blind-fill a user-selected saved kl42 Surf Vault login (**Fill** or **Fill & Sign In** — credentials never reach the client and mark the document `credentialTainted`), **Sign In Myself** (`waitingForUser`, omitted in `vaultFill` mode), or **Cancel** (`declined`). Supports `mode`: `vaultOrManual` (default), `vaultFill`, or `manualLogin`. |
 | `openComparison` | Development. Open a page in WebKit and in Chromium, split side by side in the background, and share both tabs; see Comparing engines. |
 | `compareTabs` | Development. What differs between two tabs that show one page: pixels, layout numbers, console and network. See Comparing engines. |
 | `switchTab` | Show an already shared tab in place of the tab the user sees. Not needed to control a tab (see Background tabs); use it for keyboard input or when the user should watch. |
-| `closeTab` | Close an already shared, unpinned tab. WSurf asks the user first, except for tabs this connection opened and, in the Developer tier, tabs it holds Developer access to. See Closing tabs below. |
+| `closeTab` | Close an already shared, unpinned tab. kl42 Surf asks the user first, except for tabs this connection opened and, in the Developer tier, tabs it holds Developer access to. See Closing tabs below. |
 | `handleDialog` | Read or answer a JavaScript dialog (alert, confirm, prompt, or Chromium's beforeunload "Leave site?") that a page opened in a shared tab. Needs control access. See Page dialogs below. |
 
 These tools cover browser page and tab actions. Assistant conversations, background
@@ -375,7 +378,7 @@ tab is not announced with a pause at all.
 
 ### Waiting for a tab approval
 
-WSurf reserves a `tabID` before sending the first request to a site that requires approval. An initial redirect
+kl42 Surf reserves a `tabID` before sending the first request to a site that requires approval. An initial redirect
 to another origin may require a second decision. For example, two background tabs can both redirect to the
 same sign-in site. The connection gets one prompt for that site and the two tabs keep their own IDs.
 An approval covers Control for new tabs opened by this connection at the same scheme, host and port.
@@ -397,7 +400,7 @@ else. Disconnecting clears the decisions and pending requests.
 Two connections from the same app have separate grants. Keep using the connection that opened the tab.
 
 If a tab the connection opened later leaves the approved website, `origin_changed` indicates that the
-new destination needs its own permission. WSurf withholds the destination URL and page content. With the user's agreement, show the destination in the same window and call `requestAccess`
+new destination needs its own permission. kl42 Surf withholds the destination URL and page content. With the user's agreement, show the destination in the same window and call `requestAccess`
 if this connection still has its prompt. The user can choose a different access level there.
 
 | `requestAccess` outcome | What to do |
@@ -437,14 +440,14 @@ and always answers. A Playwright name acts on the tab that was current when the 
 can show a sheet or change what the user sees (`requestAccess`, `requestUserLogin`, `newTab`, `navigate`, `switchTab`,
 `closeTab`, `openComparison`, `compareTabs` and the matching Playwright names) also take one global turn. Joining an existing tab approval needs no additional turn. Taking over a tab,
 stopping a connection or its window, or disconnecting cancels the running calls and ends the waiting ones without running them.
-Through `WSurf --mcp`, a client's cancellation of one request (`notifications/cancelled`) is passed on for that request only;
-the connection, its access and the calls beside it continue.
+The relay forwards a client's cancellation (`notifications/cancelled`) for that request alone.
+The connection, its access and the other calls continue.
 
 ### Background pointer and keyboard input
 
 In a Chromium tab, trusted input goes to the page through DevTools (`Input.dispatchMouseEvent`, `Input.dispatchKeyEvent`):
 `clickOnPage` with a point or `pointer: true`, `hoverOnPage`, `scrollPage` with a point, `dragOnPage` with `pointer: true`, and
-`pressKey`. The page sees `isTrusted` events. It works with the tab parked out of sight: WSurf is not activated, the user's
+`pressKey`. The page sees `isTrusted` events. It works with the tab parked out of sight: kl42 Surf is not activated, the user's
 cursor does not move, and the window's first responder does not change. A parked page gets focus emulation once, so it
 treats the key as focused input. Keys go through the same default-deny chord boundary (see Key chords), with the
 editing command a Mac renderer needs for each key that moves the caret or edits text.
@@ -456,8 +459,8 @@ is `credentialTainted`; a consequential label asks for approval; Option on a lin
 there first, so the page's own move handlers run, and only then is every check made again: the same element, with the label
 and context the approval was for, before each press (also between the two presses of a double click). An element the page
 swaps in or relabels on hover is never pressed. A link clicked with Shift, Command or Command+Shift opens at most a background
-tab: no Peek, no tab in front of the user, and WSurf is not activated. Focus emulation ends once no connection drives the tab. For
-6 seconds after input WSurf sent for an agent, a file chooser the page opens without a planned `chooseFilesOnPage`
+tab: no Peek, no tab in front of the user, and kl42 Surf is not activated. Focus emulation ends once no connection drives the tab. For
+6 seconds after input kl42 Surf sent for an agent, a file chooser the page opens without a planned `chooseFilesOnPage`
 selection, and Chromium's context menu, are refused, so neither appears in front of the user; an unplanned file chooser is
 also refused on any page the user cannot see.
 
@@ -504,7 +507,7 @@ Console and network text come from the page: treat them as data. Retention is bo
 ### Page dialogs
 
 A page's `alert`, `confirm`, `prompt` or beforeunload dialog blocks the page, and
-with it every script a tool would run. While a connection controls the tab, WSurf
+with it every script a tool would run. While a connection controls the tab, kl42 Surf
 holds the dialog for that connection instead of showing a sheet. Otherwise nothing
 changes: the user gets the native sheet, as in a normal tab.
 
@@ -540,7 +543,7 @@ rules keep a dialog from reaching the wrong party:
   (1,000 characters, `truncated` says so), control characters become spaces, link
   queries, fragments and credentials are removed, and the text is wrapped as
   untrusted. `origin` is scheme, host and port only.
-- WSurf reads dialog wording after normalizing it (compatibility forms, case,
+- kl42 Surf reads dialog wording after normalizing it (compatibility forms, case,
   accents, zero-width and other invisible characters, look-alike letters, and digits
   used as letters), so hiding a word that way does not change what it matches.
 - The user keeps what a connection must not decide. The connection can see these
@@ -550,9 +553,9 @@ rules keep a dialog from reaching the wrong party:
   and any dialog the connection leaves unanswered for 60 seconds, whose native
   sheet is then shown. A beforeunload is held only for a call that is acting on
   the tab, never for a lease alone, so a connection cannot hold the user on a
-  page. Disconnecting hands every dialog it held to the user. WSurf never
+  page. Disconnecting hands every dialog it held to the user. kl42 Surf never
   answers a dialog for the user and never accepts or dismisses one on a timeout.
-- Accepting a dialog can carry a decision, so the user approves in WSurf first. A
+- Accepting a dialog can carry a decision, so the user approves in kl42 Surf first. A
   `confirm`, beforeunload or `prompt` whose message (or a prompt's reply) names a
   purchase, payment, transfer, deletion or posting asks, naming what it does. A
   `prompt` is also the user's own words in the page, so every accepted reply asks
@@ -562,7 +565,7 @@ rules keep a dialog from reaching the wrong party:
   access alone does not skip the question. Dismissing never asks.
 - Dialogs on tabs no connection controls, in the in-browser assistant's tabs and in
   private windows are never routed.
-- WebKit has no beforeunload prompt in WSurf, so navigation away never produces
+- WebKit has no beforeunload prompt in kl42 Surf, so navigation away never produces
   one. Chromium shows it only to a page that has had user activation.
 - A connection cannot type a secret into a prompt; the user does.
 
@@ -641,9 +644,9 @@ UserDefaults or a file), so a process with a shell cannot widen any of them:
 | Developer sites | Connected apps › Developer work | **This Mac** (on by default) is `localhost`, `127.0.0.1` and `[::1]` on any port over http or https. It is exact: not `*.localhost`, `127.0.0.2` or `0.0.0.0`. Add your own `host` or `host:port`, for example `staging.example.com:8443`. A site without a port means the usual web port (80 or 443) only, so other services on that host stay out. Wildcards, address ranges, paths and credentials are refused; at most 64 sites. |
 | Paused | **Resume** in Connected apps | A paused app keeps its record and token but gets no standing grant, and the grants it held are dropped, until you resume it. |
 
-**What a standing grant does.** After the app's hello, WSurf moves the connection to a
+**What a standing grant does.** After the app's hello, kl42 Surf moves the connection to a
 window of the Developer profile (the most recently used one, or a new one opened behind
-your other windows; it never activates WSurf or takes focus). In that window,
+your other windows; it never activates kl42 Surf or takes focus). In that window,
 `requestAccess` shares tabs on developer sites at the app's level without a sheet, and
 `newTab` and `navigate` to developer sites need no prior grant, no sheet and no
 observed link. A tab that moves by itself between developer sites keeps the grant. Any
@@ -673,9 +676,9 @@ list: they ask in the Developer tier too. Everywhere else, and for the in-app
 assistant, those confirmations stay. `emulateMedia` and `clearSiteData` need the tier
 too, and later features that need an explicit tier build on it.
 
-**Unattended runs.** Use a signed WSurf build (the keychain item needs its access
+**Unattended runs.** Use a signed kl42 Surf build (the keychain item needs its access
 group), enable MCP, pair the client, choose or create a Developer profile, set the app to
-Development or Developer, and keep a logged-in Mac session with WSurf running and at
+Development or Developer, and keep a logged-in Mac session with kl42 Surf running and at
 least one regular window open. The client then calls `newTab("http://localhost:5173/")`
 and works in the Developer window. A connection is refused while the focused window is a
 private one, as before. Adding a staging host to the developer sites extends standing
@@ -701,7 +704,7 @@ needs a link the page showed.
 | Re-checked on every use | The access ends when you turn the switch off, lower the default, pause or revoke the app, or give the website its own setting. A page that leaves the website ends it, as before. |
 
 **Pages with sign-in or payment fields.** As for the assistant, a page that shows a password or payment field asks
-before the app controls it: WSurf shows "Allow *app* to Use This Page?". Allowing it gives the app control of that website
+before the app controls it: kl42 Surf shows "Allow *app* to Use This Page?". Allowing it gives the app control of that website
 for the rest of the connection, like the Open and Share sheet. Reading the page needs no question. Signing in, giving
 another website access to the account, and purchases, transfers, deletions and posting ask for confirmation exactly as
 they do without the default; the default never skips those, and neither does the Developer tier for signing in.
@@ -709,9 +712,9 @@ they do without the default; the default never skips those, and neither does the
 **Stop.** **Stop External Connections** pauses an app that follows the default, as it pauses one with a standing grant.
 Choose **Resume** in Connected apps to bring it back.
 
-### Credentials, passwords, and WSurf Vault
+### Credentials, passwords, and kl42 Surf Vault
 
-WSurf separates **reading**, **writing**, and **WSurf Vault blind fill** for credential fields:
+kl42 Surf separates **reading**, **writing**, and **kl42 Surf Vault blind fill** for credential fields:
 
 - **Autofilled usernames and contacts stay hidden on read, writable on write.** `readPage`, `readAccessibility`, and `inspectControl` redact autofilled usernames and contact fields as well as passwords, never exposing prior values. However, `typeOnPage`, `fillFields`, `browser_type`, and `browser_fill_form` can overwrite username, email, and contact fields directly.
 - **Typing passwords and one-time codes under Control.** With password entry enabled for the connection, `typeOnPage`, `fillFields`, `browser_type`, and `browser_fill_form` can write supplied passwords or codes directly. Passing `secret: true` is optional and also works for a value such as an API token in an ordinary text field.
@@ -719,9 +722,9 @@ WSurf separates **reading**, **writing**, and **WSurf Vault blind fill** for cre
   1. The field is not focused, open autofill suggestions are dismissed, and save-password offers are cleared.
   2. The typed value (and any reformatted value stored by the page) is automatically registered in memory-only `MCPSecretScrubber` (wiped on disconnect) and scrubbed to `‹secret›` from all subsequent outputs.
   3. Tool replies never echo the value (`Typed into "<label>" (sensitive field, value hidden).`).
-  4. `screenshotPage` masks filled sensitive fields in black with Developer access or password-entry permission. WSurf refuses capture if it cannot reliably locate a sensitive field.
-- **Anonymized `vaultHint` and `requestUserLogin` blind fill.** When `readPage` or `inspectControl` sees a visible login form, WSurf checks unlocked Vaults for the tab's verified HTTPS origin and adds `vaultHint: { hasSavedLogin, requiresUserApproval: true }` — never usernames, counts, or passwords. Calling `requestUserLogin(tabID, mode?, reason?, accountHint?)` opens WSurf's native login sheet showing the exact saved account (or an account picker when multiple accounts match) with **Fill**, **Fill & Sign In**, **Sign In Myself** (hands the tab to the user, returning `status: "waitingForUser"`, omitted in `vaultFill` mode), and **Cancel** (`status: "declined"`). On **Fill** or **Fill & Sign In**, WSurf re-verifies the page origin, registers the password in a dedicated Vault scrubber bucket (exempt from the 32-secret agent cap, aborting before DOM injection if registration fails), writes credentials directly into the main document via `callAsyncJavaScript` arguments without ever sending them to the client or targeting iframes, marks the document `credentialTainted`, and returns `{ status: "filledByVault", submitted, fieldsFilled, valuesHidden: true, documentProtected: true }`.
-- **No password read-back across MCP or Developer Tools (`credentialTainted` & sticky password protection).** Whenever a document is `credentialTainted` (filled by WSurf Vault) or holds any live non-empty sensitive field (including user-typed passwords marked with sticky `data-wsurf-password` so "Show password" toggling to `type="text"` cannot expose them, as well as autofilled usernames/contacts), `evaluateScript` is denied before running (`status: "denied"`, `code: "protectedSecretPresent"`). Host-bridge `preview_evaluate` also refuses to run. On `credentialTainted` documents, `readNetwork` omits `requestBody` and `responseBody` with `"omitted: protected credential form"` and `readConsole` suppresses object previews. Taint survives `history.pushState`/hash changes and clears only once navigation commits to a new document.
+  4. `screenshotPage` masks filled sensitive fields in black with Developer access or password-entry permission. kl42 Surf refuses capture if it cannot reliably locate a sensitive field.
+- **Anonymized `vaultHint` and `requestUserLogin` blind fill.** When `readPage` or `inspectControl` sees a visible login form, kl42 Surf checks unlocked Vaults for the tab's verified HTTPS origin and adds `vaultHint: { hasSavedLogin, requiresUserApproval: true }` — never usernames, counts, or passwords. Calling `requestUserLogin(tabID, mode?, reason?, accountHint?)` opens kl42 Surf's native login sheet showing the exact saved account (or an account picker when multiple accounts match) with **Fill**, **Fill & Sign In**, **Sign In Myself** (hands the tab to the user, returning `status: "waitingForUser"`, omitted in `vaultFill` mode), and **Cancel** (`status: "declined"`). On **Fill** or **Fill & Sign In**, kl42 Surf re-verifies the page origin, registers the password in a dedicated Vault scrubber bucket (exempt from the 32-secret agent cap, aborting before DOM injection if registration fails), writes credentials directly into the main document via `callAsyncJavaScript` arguments without ever sending them to the client or targeting iframes, marks the document `credentialTainted`, and returns `{ status: "filledByVault", submitted, fieldsFilled, valuesHidden: true, documentProtected: true }`.
+- **No password read-back across MCP or Developer Tools (`credentialTainted` & sticky password protection).** Whenever a document is `credentialTainted` (filled by kl42 Surf Vault) or holds any live non-empty sensitive field (including user-typed passwords marked with sticky `data-wsurf-password` so "Show password" toggling to `type="text"` cannot expose them, as well as autofilled usernames/contacts), `evaluateScript` is denied before running (`status: "denied"`, `code: "protectedSecretPresent"`). Host-bridge `preview_evaluate` also refuses to run. On `credentialTainted` documents, `readNetwork` omits `requestBody` and `responseBody` with `"omitted: protected credential form"` and `readConsole` suppresses object previews. Taint survives `history.pushState`/hash changes and clears only once navigation commits to a new document.
 - **Limits and audit records.** Secrets must be at least 4 characters (and up to 32 distinct secrets per connection) and go into text fields of the page itself, not frames, dropdowns, or checkboxes. Audit records (`scrubForAudit`) hide only values of at least 8 characters confirmed as written into a sensitive field (`‹hidden secret›`). Plain login buttons (`Log in`, `Sign in`) stay clickable without confirmation while OAuth / third-party account linking (`Continue with Google`, `Authorize`, etc.) still asks.
 
 ### Scripts and DOM edits
@@ -738,7 +741,7 @@ connection badge while it runs and is recorded in Agent Activity.
 
 | `evaluateScript` argument | Meaning |
 | --- | --- |
-| `source` | One JavaScript expression of at most 16 KiB. A function (`() => document.title`, `async () => { … }`) is called and a promise is awaited; anything else is the value. Statements must be wrapped in a function. It is compiled on its own, as `return ( source )` in a function that has the page's global scope and nothing of WSurf's, so text that tries to close the parenthesis and carry on never runs and cannot reach the time limit, the checks or the reply. On WebKit, a page whose Content-Security-Policy forbids `eval` cannot compile it in the `page` world (`EvalError`); use `isolated` (Chromium compiles through DevTools, which the policy does not bind). |
+| `source` | One JavaScript expression of at most 16 KiB. A function (`() => document.title`, `async () => { … }`) is called and a promise is awaited; anything else is the value. Statements must be wrapped in a function. It is compiled on its own, as `return ( source )` in a function that has the page's global scope and nothing of kl42 Surf's, so text that tries to close the parenthesis and carry on never runs and cannot reach the time limit, the checks or the reply. On WebKit, a page whose Content-Security-Policy forbids `eval` cannot compile it in the `page` world (`EvalError`); use `isolated` (Chromium compiles through DevTools, which the policy does not bind). |
 | `world` | `page` (default) runs with the page's own variables and prototypes. `isolated` shares the DOM and none of them; what it sets stays in its own world for that document. |
 | `timeoutMs` | 50 to 5,000, default 2,000. A script still waiting then gets `timedOut`. Chromium also stops a script that never yields; **WebKit cannot interrupt one**, so its tab stays busy until the script ends or the tab is reloaded or closed. |
 
@@ -751,7 +754,7 @@ serialized, and a `Date`, `Map` or `Set` is spelled out. A script that throws, o
 promise that rejects, is `scriptError` with the error's name, message and a stack of at
 most 12 lines (addresses lose their query); one that cannot be compiled says so.
 
-**What never comes back.** Before the script runs and again after it, WSurf's own page
+**What never comes back.** Before the script runs and again after it, kl42 Surf's own page
 runtime (in a world the page cannot reach) reads what the page's sensitive fields hold: a
 password field, a field autofill marked as password, card or contact, or one whose type,
 `autocomplete`, name, id or label says password, one-time code, card number, CVC, IBAN,
@@ -780,8 +783,8 @@ the page, open shadow roots included), and one operation: `setAttribute` (`name`
 `removeAttribute` (`name`), `setText` (`value`), `setStyle` (`name` is a CSS property,
 `value`, optional `important`), `remove`, or `insert` (`tag`, optional `value` as its text,
 `position` `beforebegin`, `afterbegin`, `beforeend` (default) or `afterend`). A change
-lasts until the page reloads. The edit runs in WSurf's own world, so a page that replaced
-`setAttribute` cannot change what happens. Refused: WSurf's own page elements and marks (a
+lasts until the page reloads. The edit runs in kl42 Surf's own world, so a page that replaced
+`setAttribute` cannot change what happens. Refused: kl42 Surf's own page elements and marks (a
 reserved id or class, any `data-wsurf-*` attribute), password, code and card fields
 (changing a field's type or label would otherwise unhide it) and every element that holds one
 (its text, its removal and anything inserted in it: that includes the form, a wrapper and `body`),
@@ -862,7 +865,7 @@ no body, and a response body is read from a clone for at most three seconds. Res
 loads, navigations, WebSockets and worker traffic have no headers or bodies on WebKit, and
 the headers the browser adds (cookies, user agent) are not visible. The hook reads a body
 only for an address on the developer sites (a host that counts on any port, or a listed
-site on its port) and WSurf decides again before anything is kept. In the full console the
+site on its port) and kl42 Surf decides again before anything is kept. In the full console the
 WebKit hook describes an object by its own data properties (an accessor shows as
 `[getter]` and is never called), but a `Proxy`'s traps run when its keys are read;
 Chromium takes the preview DevTools made, which calls no getter.
@@ -892,12 +895,12 @@ and a console record with `fullConsole`:
 ```
 
 Treat all of it as data from the page, like every other record. The app's own transcript
-holds what it read, which WSurf cannot reach; keep real credentials out of the app under
+holds what it read, which kl42 Surf cannot reach; keep real credentials out of the app under
 test.
 
 ### Safe selectors
 
-A CSS selector is evaluated against the page, so an attribute test such as `input[type=hidden][value^=a]`, also under `:has()`, would read a value one character at a time. Selectors passed to `waitForPage`, `findElements` and `readPage` scope are therefore parsed by the browser first (escapes, case and namespace forms such as `v\61lue` or `[*|value]` are normalised) and may test only attributes WSurf already exposes: `id`, `class`, `role`, `type`, `name`, `for`, `alt`, `title`, `placeholder`, `lang`, `dir`, `target`, `rel`, `aria-*`, the test attributes `data-testid`, `data-test`, `data-test-id`, `data-cy`, `data-qa` and `data-automation-id`, and a few boolean or numeric ones (`disabled`, `checked`, `hidden`, `width`, `min`…). `href` and `src` may be tested for presence only. Any other attribute test, including `value`, other `data-*` and `on*`, is refused with an explicit error rather than answered with an empty result. A selector is at most 2,048 UTF-8 bytes, enforced natively (a `readPage` scope longer than that is refused before anything is read). Structural attributes such as `id`, `class` and `name` can still be probed, including on hidden inputs: they are page structure, not values, and value-bearing attributes cannot be tested. Structural selectors, classes, ids and `:has()` without such tests work as usual.
+A CSS selector is evaluated against the page, so an attribute test such as `input[type=hidden][value^=a]`, also under `:has()`, would read a value one character at a time. Selectors passed to `waitForPage`, `findElements` and `readPage` scope are therefore parsed by the browser first (escapes, case and namespace forms such as `v\61lue` or `[*|value]` are normalised) and may test only attributes kl42 Surf already exposes: `id`, `class`, `role`, `type`, `name`, `for`, `alt`, `title`, `placeholder`, `lang`, `dir`, `target`, `rel`, `aria-*`, the test attributes `data-testid`, `data-test`, `data-test-id`, `data-cy`, `data-qa` and `data-automation-id`, and a few boolean or numeric ones (`disabled`, `checked`, `hidden`, `width`, `min`…). `href` and `src` may be tested for presence only. Any other attribute test, including `value`, other `data-*` and `on*`, is refused with an explicit error rather than answered with an empty result. A selector is at most 2,048 UTF-8 bytes, enforced natively (a `readPage` scope longer than that is refused before anything is read). Structural attributes such as `id`, `class` and `name` can still be probed, including on hidden inputs: they are page structure, not values, and value-bearing attributes cannot be tested. Structural selectors, classes, ids and `:has()` without such tests work as usual.
 
 ### Selector targets
 
@@ -907,7 +910,7 @@ A selector reads the page's structure, so it needs **development access**, as `f
 
 ### Key chords
 
-`pressKey` accepts `modifiers`, for example `shift+option`. The boundary is default-deny and is checked before any event is created: a refused chord reaches neither the page nor the app. It exists because both engines hand a key the page leaves unhandled back to WSurf's menu: a Command+W that a page ignores would run the menu's Command+W.
+`pressKey` accepts `modifiers`, for example `shift+option`. The boundary is default-deny and is checked before any event is created: a refused chord reaches neither the page nor the app. It exists because both engines hand a key the page leaves unhandled back to kl42 Surf's menu: a Command+W that a page ignores would run the menu's Command+W.
 
 | Allowed | Notes |
 | --- | --- |
@@ -917,17 +920,17 @@ A selector reads the page's structure, so it needs **development access**, as `f
 | Command or Command+Shift with an arrow key; Command with `Backspace` or `Delete` | Text fields only: elsewhere an unhandled one would reach the menu (Command+Left is Back) |
 | Command with `Enter` | Any control; `Enter` and `Space` on a consequential control ask for approval, like a click |
 
-Never sent: Control in any combination; Command with Option; Command with anything else, including clipboard shortcuts (`C`, `X`, `V`) and app shortcuts (`W`, `Q`, `T`, `N`, `L`, `R`, `P`, `S`, `O`, `F`, `H`, `M`, `,`, `Tab`, `Space`). A key that is sent goes to the page's own view only, as a trusted key event, never through the application, a window or a menu directly. A test walks WSurf's real main menu with every chord the parser accepts and fails if one could reach an app command; the only commands an accepted chord can reach are Select All, Undo and Redo, plus Back and Forward for Command+Left and Command+Right, which only a text field receives and handles itself. Browser editing defaults depend on the engine: Select All is completed by WSurf; undo and redo are not forced when the page leaves `Command+Z` unhandled.
+Never sent: Control in any combination; Command with Option; Command with anything else, including clipboard shortcuts (`C`, `X`, `V`) and app shortcuts (`W`, `Q`, `T`, `N`, `L`, `R`, `P`, `S`, `O`, `F`, `H`, `M`, `,`, `Tab`, `Space`). A key that is sent goes to the page's own view only, as a trusted key event, never through the application, a window or a menu directly. A test walks kl42 Surf's real main menu with every chord the parser accepts and fails if one could reach an app command; the only commands an accepted chord can reach are Select All, Undo and Redo, plus Back and Forward for Command+Left and Command+Right, which only a text field receives and handles itself. Browser editing defaults depend on the engine: Select All is completed by kl42 Surf; undo and redo are not forced when the page leaves `Command+Z` unhandled.
 
 ### Drag
 
-`dragOnPage` has two modes. The default dispatches the DOM events of a drag at the pointer positions along a straight path (five points): `dragstart`, `drag`, `dragenter`, `dragover`, `drop`, `dragend` for a `draggable` source, pointer and mouse events otherwise. They are untrusted (`isTrusted` is false), work with the window in the background on both engines, and are refused when the path crosses a frame, a file input, a disabled control or a sensitive field. `pointer: true` sends trusted pointer input (`isTrusted` is true): on Chromium through DevTools mouse events, with the button held while it moves; on WebKit as native mouse events through the window, which reach it with WSurf in the background (unlike `hoverOnPage`) but do not mark the button as held during the moves. WebKit needs the tab on screen; Chromium works in a background tab. A source that starts a browser drag session (a `draggable` element, an image, a link, selected text) is refused in pointer mode, because synthetic input cannot complete that session; use the default mode for it. Refs need the observation of the latest read; selector and offset ends need none, but selectors need development access. A consequential label on either end (for example a drop target named Delete) asks for approval, as a click would. Like the other actions, it returns what the drag changed (see Action results); `result: "full"`, `budget` and `screenshotOnFailure` work as they do there.
+`dragOnPage` has two modes. The default dispatches the DOM events of a drag at the pointer positions along a straight path (five points): `dragstart`, `drag`, `dragenter`, `dragover`, `drop`, `dragend` for a `draggable` source, pointer and mouse events otherwise. They are untrusted (`isTrusted` is false), work with the window in the background on both engines, and are refused when the path crosses a frame, a file input, a disabled control or a sensitive field. `pointer: true` sends trusted pointer input (`isTrusted` is true): on Chromium through DevTools mouse events, with the button held while it moves; on WebKit as native mouse events through the window, which reach it with kl42 Surf in the background (unlike `hoverOnPage`) but do not mark the button as held during the moves. WebKit needs the tab on screen; Chromium works in a background tab. A source that starts a browser drag session (a `draggable` element, an image, a link, selected text) is refused in pointer mode, because synthetic input cannot complete that session; use the default mode for it. Refs need the observation of the latest read; selector and offset ends need none, but selectors need development access. A consequential label on either end (for example a drop target named Delete) asks for approval, as a click would. Like the other actions, it returns what the drag changed (see Action results); `result: "full"`, `budget` and `screenshotOnFailure` work as they do there.
 
 ### Comparing engines
 
-`openComparison {url}` opens the page in WebKit (Safari's engine) and in Chromium, split side by side in the connection's window, and shares both tabs. It needs development access in one of two ways: a paired app's standing grant on a developer site (no sheet), or a page of the same website that the user already shared with development (the pair gets Development; any other address must be a link the connection has seen, as for `navigate`). Anywhere else it is refused and opens nothing, because the Open and Share sheet promises control only. WSurf is not activated or raised and the user's tab stays selected: the pair opens in the background, kept in the window at one size so that both load and can be captured (see Background tabs). Selecting the split shows them side by side. A connection keeps one pair. Calling it again for the same website loads the same two tabs, and a different website closes them (without leaving them to reopen) and opens a new pair. Tabs the user pins or shares in a Space are kept. Close the pair with `closeTab` when done; it needs no question, because the connection opened it. The tabs carry an engine of their own: it holds across their loads, is never written to the website's setting, and survives a change of that setting. `newTab` takes the same `engine` argument.
+`openComparison {url}` opens the page in WebKit (Safari's engine) and in Chromium, split side by side in the connection's window, and shares both tabs. It needs development access in one of two ways: a paired app's standing grant on a developer site (no sheet), or a page of the same website that the user already shared with development (the pair gets Development; any other address must be a link the connection has seen, as for `navigate`). Anywhere else it is refused and opens nothing, because the Open and Share sheet promises control only. kl42 Surf is not activated or raised and the user's tab stays selected: the pair opens in the background, kept in the window at one size so that both load and can be captured (see Background tabs). Selecting the split shows them side by side. A connection keeps one pair. Calling it again for the same website loads the same two tabs, and a different website closes them (without leaving them to reopen) and opens a new pair. Tabs the user pins or shares in a Space are kept. Close the pair with `closeTab` when done; it needs no question, because the connection opened it. The tabs carry an engine of their own: it holds across their loads, is never written to the website's setting, and survives a change of that setting. `newTab` takes the same `engine` argument.
 
-`compareTabs {tabA, tabB}` needs development access to both tabs, both on screen or kept in the window in the background, and no other connection holding a development lease on either. It waits for both pages to finish loading, then measures each tab's viewport. If the sizes differ by more than 2 CSS pixels nothing is captured: the reply is `invalidInput` with both sizes, and the fix is `setViewport` on both (Chromium may not apply a viewport while WSurf is in the background, and a measured size that is still different is reported rather than hidden). Otherwise one reply of about 1 to 2 KB:
+`compareTabs {tabA, tabB}` needs development access to both tabs, both on screen or kept in the window in the background, and no other connection holding a development lease on either. It waits for both pages to finish loading, then measures each tab's viewport. If the sizes differ by more than 2 CSS pixels nothing is captured: the reply is `invalidInput` with both sizes, and the fix is `setViewport` on both (Chromium may not apply a viewport while kl42 Surf is in the background, and a measured size that is still different is reported rather than hidden). Otherwise one reply of about 1 to 2 KB:
 
 ```json
 {"status":"ok","a":{"tabID":"…","engine":"webkit"},"b":{"tabID":"…","engine":"chromium"},"viewport":{"width":640,"height":700},
@@ -953,7 +956,7 @@ Closing a tab cannot always be undone, so `closeTab` follows its own rule, the s
 - **Pinned tabs are never closed.** That covers bookmarked tabs and pages in a pinned folder, under every setting. The call
   fails with "Pinned tabs must be closed by the user." and no question is shown.
 - **A tab this connection opened** with `newTab` or `openComparison` closes without asking.
-- **Any other shared tab** brings up a sheet in WSurf: "Close “*title*”?" with **Close Tab** and **Keep Open**. The checkbox
+- **Any other shared tab** brings up a sheet in kl42 Surf: "Close “*title*”?" with **Close Tab** and **Keep Open**. The checkbox
   "Don't ask again for this connection" stops the question for the rest of this connection only; a new connection asks
   again. If the user keeps the tab open, the call fails and says so; the client should not ask again unprompted.
 - **Stop, a disconnect, or a closed window** while the sheet is open dismisses it and keeps the tab. Pinning the tab while
@@ -969,14 +972,14 @@ never closes pinned tabs or asks about tabs it opened in the same task.
 
 ### Playwright MCP compatibility
 
-An agent written for Microsoft's Playwright MCP (`@playwright/mcp`) can use WSurf without changes to its tool calls.
-`tools/list` also offers 19 Playwright MCP names, listed after WSurf's own tools. Each one is an alias: WSurf
-turns the call into a call of the WSurf tool in this table and runs that tool. Pairing, access levels, website settings,
-Developer-only tools, dialog and closing approvals, secret scrubbing and Agent Activity (which shows the WSurf tool name)
+An agent written for Microsoft's Playwright MCP (`@playwright/mcp`) can use kl42 Surf without changes to its tool calls.
+`tools/list` also offers 19 Playwright MCP names, listed after kl42 Surf's own tools. Each one is an alias: kl42 Surf
+turns the call into a call of the kl42 Surf tool in this table and runs that tool. Pairing, access levels, website settings,
+Developer-only tools, dialog and closing approvals, secret scrubbing and Agent Activity (which shows the kl42 Surf tool name)
 are the same as for a direct call, and an alias is refused wherever its tool would be. They work in background tabs and on
-both engines. WSurf's own tool names are unchanged.
+both engines. kl42 Surf's own tool names are unchanged.
 
-| Playwright MCP name | WSurf tool | Differences |
+| Playwright MCP name | kl42 Surf tool | Differences |
 | --- | --- | --- |
 | `browser_navigate` | `navigate` / `newTab` | Opens a new background Chromium tab automatically when no agent-opened or shared tab exists yet. |
 | `browser_navigate_back` | `goBack` | Stays within the shared website. |
@@ -984,9 +987,9 @@ both engines. WSurf's own tool names are unchanged.
 | `browser_type` | `typeOnPage` | `slowly` is ignored. |
 | `browser_fill_form` | `fillFields` | `name` and `type` are accepted and not needed. |
 | `browser_press_key` | `pressKey` | Needs `ref` (an addition) and the tab on screen. |
-| `browser_hover` | `hoverOnPage` | Needs WSurf active with the tab on screen. |
+| `browser_hover` | `hoverOnPage` | Needs kl42 Surf active with the tab on screen. |
 | `browser_select_option` | `selectOption` | Exactly one value. |
-| `browser_snapshot` | `readAccessibility` | WSurf's accessibility outline, not Playwright's ARIA snapshot. |
+| `browser_snapshot` | `readAccessibility` | kl42 Surf's accessibility outline, not Playwright's ARIA snapshot. |
 | `browser_take_screenshot` | `screenshotPage` | Always JPEG in the reply; `type` and `filename` are ignored. |
 | `browser_evaluate` | `evaluateScript` | Developer tier only. `ref` (an element argument) is refused. |
 | `browser_wait_for` | `waitForPage` | `time` is at most 15 seconds; `text` and `textGone` wait up to 5 seconds, not together. |
@@ -996,7 +999,7 @@ both engines. WSurf's own tool names are unchanged.
 | `browser_close` | `closeTab` | Closes the current tab, asking the user as `closeTab` does. |
 | `browser_resize` | `setViewport` | Development access; undo with `resetDevelopment`. |
 | `browser_handle_dialog` | `handleDialog` | Answers the dialog open in the current tab. |
-| `browser_file_upload` | none | Always refused: WSurf never reads files from this Mac for a connection. |
+| `browser_file_upload` | none | Always refused: kl42 Surf never reads files from this Mac for a connection. |
 
 - **Access first.** A connection starts with no access. Use `newTab` for a new page or `requestAccess` for an existing
   page. Until something is shared, the aliases that act on a tab say "No tab is shared with this connection."
@@ -1004,9 +1007,9 @@ both engines. WSurf's own tool names are unchanged.
   on the shared tab on screen, or else on the first shared tab. `index` counts the shared tabs in `listTabs` order, from 0.
 - **Refs.** A ref is the number in brackets that `browser_snapshot` shows, sent as text: `12`, or `e12` as Playwright writes it.
   The refs are the ones `readPage` hands out, so either read works.
-- **Not offered.** Selectors, `secret`, and tab IDs are not accepted by the aliases; use WSurf's own tools for them.
-  Playwright tools that WSurf has no counterpart for (code generation, tracing, PDF, drag, installing browsers) are not listed.
-- **Updating.** A relay keeps the tool list of the WSurf version that started it, so reload the client's MCP connection once
+- **Not offered.** Selectors, `secret`, and tab IDs are not accepted by the aliases; use kl42 Surf's own tools for them.
+  Playwright tools that kl42 Surf has no counterpart for (code generation, tracing, PDF, drag, installing browsers) are not listed.
+- **Updating.** A relay keeps the tool list of the kl42 Surf version that started it, so reload the client's MCP connection once
   after updating to see the new names.
 
 ## Verify with a real client
@@ -1014,7 +1017,7 @@ both engines. WSurf's own tool names are unchanged.
 The automated suites call the MCP server inside the test host. This procedure checks the whole path with a real client:
 the relay, the socket, the access sheet, the page tools, the development tools and shutdown. A person must be at the Mac
 to answer the access sheet. Use a Stage app, which has its own profile, tabs and MCP socket and so never touches your
-normal WSurf. Nothing here bypasses consent.
+normal kl42 Surf. Nothing here bypasses consent.
 
 1. Build and launch an owned Stage Debug app as CONTRIBUTING.md describes in "Stage the app for screenshots and video"
    (`WSURF_STAGE=1`, `WSURF_STAGE_HOME="$stage_home"`). Keep the app running.
@@ -1023,7 +1026,7 @@ normal WSurf. Nothing here bypasses consent.
 3. Run the scripted client, which behaves like any stdio MCP client and serves its own fixture page on `127.0.0.1`:
 
    ```bash
-   python3 -I Tools/mcp-smoke/mcp_smoke.py --app /path/to/owned/WSurf.app --stage-home "$stage_home"
+   python3 -I Tools/mcp-smoke/mcp_smoke.py --app "/path/to/owned/kl42 Surf.app" --stage-home "$stage_home"
    ```
 
    It prints the fixture address. Open it in the Stage window, press Return, and choose **Allow Development** on the
@@ -1036,21 +1039,21 @@ normal WSurf. Nothing here bypasses consent.
 5. Run the same path with Claude Code itself. Register the Stage app for this project only, so nothing else changes:
 
    ```bash
-   claude mcp add wsurf-stage --scope local -e WSURF_STAGE=1 -e WSURF_STAGE_HOME="$stage_home" \
-     -- /path/to/owned/WSurf.app/Contents/MacOS/WSurf --mcp
+   claude mcp add kl42surf-stage --scope local -e WSURF_STAGE=1 -e WSURF_STAGE_HOME="$stage_home" \
+     -- "/path/to/owned/kl42 Surf.app/Contents/MacOS/kl42 Surf" --mcp
    ```
 
-   Start `claude` in that project, run `/mcp` and check that `wsurf-stage` is connected with 60 tools. With the fixture
+   Start `claude` in that project, run `/mcp` and check that `kl42surf-stage` is connected with 60 tools. With the fixture
    page open in the Stage window, send:
 
-   > Use the wsurf-stage MCP server. Call requestAccess with development true, then listTabs. For the tab on 127.0.0.1
+   > Use the kl42surf-stage MCP server. Call requestAccess with development true, then listTabs. For the tab on 127.0.0.1
    > call readPage, screenshotPage, getDevelopmentInfo, startDiagnostics and readConsole, then resetDevelopment.
    > Report each tool's status and any error text.
 
-   Choose **Allow Development** when the sheet appears. Afterwards run `claude mcp remove wsurf-stage --scope local`, quit
+   Choose **Allow Development** when the sheet appears. Afterwards run `claude mcp remove kl42surf-stage --scope local`, quit
    the Stage app and delete the stage home you created.
 
-Record the WSurf commit, the output of `claude --version`, the engine, and one line per tool call (status or error). The
+Record the kl42 Surf commit, the output of `claude --version`, the engine, and one line per tool call (status or error). The
 run passes when every call succeeds, `readConsole` returns the fixture's `smoke tick` records, and the relay exits cleanly.
 It does not cover signed-build features (Keychain, passkeys, Apple Passwords), which need a signed app.
 
@@ -1083,8 +1086,8 @@ It does not cover signed-build features (Keychain, passkeys, Apple Passwords), w
   values; bodies are text only and bounded; typed test secrets are removed before the text
   is cut (see Headers, bodies and the full console).
 - The page driver detects sensitive fields. Typing into one needs password-entry
-  permission, and WSurf hides the supplied value from results. Vault fill needs
-  human approval. Consequential actions use WSurf's native confirmation UI.
+  permission, and kl42 Surf hides the supplied value from results. Vault fill needs
+  human approval. Consequential actions use kl42 Surf's native confirmation UI.
   External approvals apply to the connection that requested them.
 - External page scripts run in WebKit's isolated client world. Observation IDs
   belong to one connection and one document. A read or an action takes a new
@@ -1110,23 +1113,23 @@ not imply that the external application's processing is local.
 
 ## Background tabs
 
-A connection works in a shared tab without showing it. When a call needs a shared tab that is not on screen, WSurf keeps
+A connection works in a shared tab without showing it. When a call needs a shared tab that is not on screen, kl42 Surf keeps
 its page in the connection's window, out of sight and at the size of the page the window shows, so it loads (Chromium
 needs a window), renders and answers. The user's selected tab, key window, keyboard focus and frontmost app stay as they
-were; WSurf is never activated or raised for it. `newTab` opens behind the user's tab, and `openComparison` splits its pair
+were; kl42 Surf is never activated or raised for it. `newTab` opens behind the user's tab, and `openComparison` splits its pair
 without showing it. `switchTab` is needed only to show a tab to the user.
 
-When the MCP server is listening, WSurf starts Chromium at idle and prepares one hidden `about:blank` browser for the
+When the MCP server is listening, kl42 Surf starts Chromium at idle and prepares one hidden `about:blank` browser for the
 current regular MCP profile and vault scope. An authorized Chromium `newTab` can use it in a matching window, including
 an Agent Micro Window. The standby makes no webpage requests and appears in no tab, history, session or sync record.
-WSurf opens a fresh browser when the standby is unavailable or the profile context, vault scope, Chromium mode or
+kl42 Surf opens a fresh browser when the standby is unavailable or the profile context, vault scope, Chromium mode or
 JavaScript setting differs. Memory pressure releases the standby until memory returns to normal.
 
 - A controlled tab keeps rendering while other apps cover its window, and its page reports `document.visibilityState`
   `visible` (`document.hidden` false), so timers, animation frames and checks that wait for the page to be seen, such as bot
   checks, run as if the user were looking. WebKit does this through a per-tab setting that follows the grant: it applies as
   soon as a tab is shared and ends when nobody controls it. Chromium does it through a process-wide switch. No script is
-  added to the page. The user's own tabs are unchanged. A minimized window, or WSurf hidden with ⌘H, is not supported.
+  added to the page. The user's own tabs are unchanged. A minimized window, or kl42 Surf hidden with ⌘H, is not supported.
 - Reading, clicking, typing (setter-based), selecting, filling, scrolling, DOM drags, Chromium's trusted pointer drags,
   waits, screenshots, diagnostics, scripts and DOM edits work in the background. On Chromium so do trusted clicks,
   hovers, wheel turns and keys (see Background pointer and keyboard input).
@@ -1171,11 +1174,11 @@ sidebar row and the tab's context menu offer:
 Agent Activity shows an "External: *client*" group under the tab's own tasks. It lists, per call, the time, the tool,
 the element number, the outcome (succeeded, failed, stopped) and, for `navigate` and `newTab`, the host. It never holds
 tool arguments, typed text, page content or tool output. The log lives in memory for the app session, keeps the latest
-1,000 entries per connection and the logs of the last 8 connections that ended, and is gone when WSurf quits.
+1,000 entries per connection and the logs of the last 8 connections that ended, and is gone when kl42 Surf quits.
 
 ## Implementation
 
-`WSurf --mcp` starts a relay before initializing AppDelegate, profiles, databases,
+Launching kl42 Surf with `--mcp` starts a relay before initializing AppDelegate, profiles, databases,
 or WebKit. It keeps a standard MCP stdio session alive independently of the
 browser and forwards tool calls over a Unix socket. Browser connections are
 initialized on demand, including after a restart; sharing grants and observations
@@ -1187,7 +1190,7 @@ the tools, or once when upgrading from the old relay that exited on browser shut
 
 The socket lives in a directory owned by the current OS user with mode `0700`;
 the socket has mode `0600`. Directory and lock-file symlinks are rejected, and a
-file lock prevents another WSurf process from replacing the live endpoint.
+file lock prevents another kl42 Surf process from replacing the live endpoint.
 Message sizes, buffered messages, and concurrent connections are bounded. The
 first line of a connection may be a pairing hello (see Pair a client); `MCPPairing`
 and `MCPTrustStore` own the token format and the keychain record.

@@ -113,7 +113,7 @@ extension CredentialSettingsModel {
             error = nil
             return .success(())
         } catch {
-            self.error = String(localized: "WSurf couldn’t save this change. Try again.")
+            self.error = String(localized: "kl42 Surf couldn’t save this change. Try again.")
             return .failure(error)
         }
     }

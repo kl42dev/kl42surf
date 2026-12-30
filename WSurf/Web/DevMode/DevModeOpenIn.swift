@@ -9,10 +9,10 @@ import OSLog
 /// query, so two rules hold wherever it is offered or used:
 /// - never from a private window, which promises that nothing about the page leaves it;
 /// - never to a WSurf build. A Stage, development or test build must not hand an address to the installed WSurf, whose
-///   profiles and history are the person's own, so every `io.wsagency.wsurf*` identifier is left out, and the running
+///   profiles and history are the person's own, so every `dev.kl42.surf*` identifier is left out, and the running
 ///   build's own identifier too.
 nonisolated enum DevModeOpenIn {
-    static let ownIdentifierPrefix = "io.wsagency.wsurf"
+    static let ownIdentifierPrefix = "dev.kl42.surf"
 
     /// True for any build of WSurf. An application without an identifier cannot be told apart, so it counts as one.
     static func isOwn(_ identifier: String?, running: String? = Bundle.main.bundleIdentifier) -> Bool {

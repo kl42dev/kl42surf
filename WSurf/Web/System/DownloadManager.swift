@@ -805,7 +805,7 @@ extension DownloadManager: WKDownloadDelegate {
         var file = file
         var properties: [String: Any] = [
             kLSQuarantineTypeKey as String: kLSQuarantineTypeWebDownload,
-            kLSQuarantineAgentNameKey as String: "WSurf",
+            kLSQuarantineAgentNameKey as String: "kl42 Surf",
         ]
         if let source {
             properties[kLSQuarantineDataURLKey as String] = source
@@ -884,7 +884,7 @@ enum DownloadRetention: String, CaseIterable, Identifiable {
         case .afterOneDay:
             "After one day"
         case .onQuit:
-            "When WSurf quits"
+            "When kl42 Surf quits"
         case .manually:
             "Manually"
         }
@@ -940,7 +940,7 @@ private struct StoredDownload: Codable {
             reason = nil
         case .running:
             outcome = .interrupted
-            reason = String(localized: "WSurf closed before this finished")
+            reason = String(localized: "kl42 Surf closed before this finished")
         }
     }
 

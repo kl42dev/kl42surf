@@ -67,7 +67,7 @@ nonisolated struct MCPKeychainTrustStorage: MCPTrustStorage {
     }
 
     static var service: String {
-        var service = "io.wsagency.wsurf.mcp-trust"
+        var service = "dev.kl42.surf.mcp-trust"
         #if DEBUG
         if StageMode.isActive { service += ".stage" }
         #endif

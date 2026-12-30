@@ -56,7 +56,7 @@ nonisolated struct CredentialDates: Equatable, Sendable {
             case .created:
                 String(localized: "Created \(when)")
             case .movedToWSurf:
-                String(localized: "Moved to WSurf \(when)")
+                String(localized: "Moved to kl42 Surf \(when)")
             case .imported:
                 String(localized: "Imported \(when)")
             }

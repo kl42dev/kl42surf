@@ -17,7 +17,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "EE41BFE13027B875008F6668"
-               BuildableName = "WSurf.app"
+               BuildableName = "kl42 Surf.app"
                BlueprintName = "WSurf"
                ReferencedContainer = "container:WSurf.xcodeproj">
             </BuildableReference>
@@ -53,7 +53,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "EE41BFE13027B875008F6668"
-            BuildableName = "WSurf.app"
+            BuildableName = "kl42 Surf.app"
             BlueprintName = "WSurf"
             ReferencedContainer = "container:WSurf.xcodeproj">
          </BuildableReference>
@@ -70,7 +70,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "EE41BFE13027B875008F6668"
-            BuildableName = "WSurf.app"
+            BuildableName = "kl42 Surf.app"
             BlueprintName = "WSurf"
             ReferencedContainer = "container:WSurf.xcodeproj">
          </BuildableReference>

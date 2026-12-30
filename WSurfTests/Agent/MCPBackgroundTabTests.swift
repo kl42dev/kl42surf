@@ -380,7 +380,7 @@ struct MCPBackgroundTabTests {
                 guard case .tool(let name) = entry.event else { return nil }
                 return name
             }
-            #expect(tools.contains("clickOnPage") && !tools.contains { $0.hasPrefix("browser_") }, "Agent Activity names the WSurf tool: \(tools)")
+            #expect(tools.contains("clickOnPage") && !tools.contains { $0.hasPrefix("browser_") }, "Agent Activity names the kl42 Surf tool: \(tools)")
             #expect(rig.browser.activeTabID == rig.owner.id, "\(engine): the person's tab stays selected")
             #expect(rig.shared.page.isParked && tab.page.isParked, "\(engine): both pages stay out of sight")
         }

@@ -217,7 +217,7 @@ final class AutofillSuggestions {
         if let panel {
             panel.parent?.removeChildWindow(panel)
             panel.orderOut(nil)
-            panel.contentView = nil
+            panel.discardContent()
         }
         panel = nil; self.page = nil; searchIndex = nil; choose = nil; selection.state = .init(rowCount: 0)
         navigation = nil; loading = nil
@@ -467,7 +467,7 @@ extension AutofillSuggestions {
                       "width": width * frameWidth / viewportWidth, "height": height * frameHeight / viewportHeight,
                       "viewportWidth": topWidth, "viewportHeight": topHeight, ]
         }
-        guard let rect = Self.fieldRect(values, in: requestPage) else { throw ContactAutofillError.noField }
+        guard let rect = AutofillSuggestionLayout.fieldRect(values, in: requestPage) else { throw ContactAutofillError.noField }
         return rect
     }
 
@@ -480,19 +480,6 @@ extension AutofillSuggestions {
         return responder.isDescendant(of: page)
     }
 
-    private static func fieldRect(_ value: Any?, in page: BrowserPage) -> NSRect? {
-        guard let values = value as? [String: Double],
-              let x = values["x"], let y = values["y"], let width = values["width"], let height = values["height"],
-              let viewportWidth = values["viewportWidth"], let viewportHeight = values["viewportHeight"],
-              [x, y, width, height, viewportWidth, viewportHeight].allSatisfy(\.isFinite), width > 2, height > 2,
-              viewportWidth > 0, viewportHeight > 0, width <= viewportWidth * 2, height <= viewportHeight,
-              x >= 0, y >= 0, x < viewportWidth, y + height <= viewportHeight else { return nil }
-        let sx = page.bounds.width / viewportWidth, sy = page.bounds.height / viewportHeight
-        let rect = NSRect(x: x * sx, y: page.isFlipped ? y * sy : page.bounds.height - (y + height) * sy,
-                          width: min(width, viewportWidth - x) * sx, height: height * sy)
-        return page.visibleRect.contains(rect) ? rect : nil
-    }
-
     /// Whether a panel is on screen now. A field without room for one shows nothing.
     @discardableResult
     func show(_ records: [AutofillSuggestion], request: Request, in page: BrowserPage) -> Bool {
@@ -501,11 +488,9 @@ extension AutofillSuggestions {
         let canGenerate = canGenerate(for: request, in: page)
         guard !records.isEmpty || !allLogins.isEmpty || canGenerate else { return false }
         let field = window.convertToScreen(page.convert(request.rect, to: nil))
-        var area = window.convertToScreen(page.convert(page.visibleRect, to: nil)).intersection(window.frame)
-        if let screen = NSScreen.screens.first(where: { $0.visibleFrame.contains(NSPoint(x: field.midX, y: field.midY)) }) ?? window.screen {
-            area = area.intersection(screen.visibleFrame)
-        }
-        let width = min(360.0, area.width - 16), availableBelow = max(0, field.minY - area.minY - 12), availableAbove = max(0, area.maxY - field.maxY - 12)
+        let offerPasswords = page.engine == .webKit && request.kind == .password && request.typeToSearch
+            && request.frame.isMainFrame && origin == "https://accounts.google.com"
+        let area = AutofillSuggestionLayout.visibleArea(in: page, window: window, field: field)
         let searchable = request.kind == .password && (request.field == .password || records.count > AutofillSuggestionLayout.visibleRowLimit)
         let index = AutofillSuggestionSearch.Index(records, searchable: searchable, allLogins: allLogins.map { ($0.row, $0.key) })
         let footerOnly = records.isEmpty && allLogins.isEmpty
@@ -513,11 +498,9 @@ extension AutofillSuggestions {
             for: allLogins.isEmpty ? records.count : max(records.count, 3),
             searchable: index.isSearchable || !allLogins.isEmpty
         )
-        let below = availableBelow >= desired || (availableAbove < desired && availableBelow >= availableAbove)
-        let height = min(desired, below ? availableBelow : availableAbove)
-        let minimum = footerOnly ? AutofillSuggestionLayout.chromeHeight : AutofillSuggestionLayout.minimumHeight
-        guard width >= 200, height >= minimum else { return false }
-        let frame = NSRect(x: max(area.minX + 8, min(field.minX, area.maxX - width - 8)), y: below ? field.minY - height - 4 : field.maxY + 4, width: width, height: height)
+        guard let frame = AutofillSuggestionLayout.panelFrame(
+            field: field, area: area, desired: desired, footerOnly: footerOnly, preferAbove: offerPasswords
+        ) else { return false }
         let panel = AutofillSuggestionPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = true; panel.hidesOnDeactivate = true; panel.isReleasedWhenClosed = false
         panel.setAccessibilityLabel(String(localized: "Autofill suggestions"))
@@ -554,6 +537,9 @@ extension AutofillSuggestions {
                 }
             }
             self.fill(id, request: request, in: page)
+        }
+        if offerPasswords {
+            panel.offerPasswords(near: field, within: area)
         }
         window.addChildWindow(panel, ordered: .above); panel.orderFront(nil)
         AutofillDiagnostics.note(.dropdownShown, kind: request.kind, count: records.count)
@@ -607,6 +593,20 @@ extension AutofillSuggestions {
             return event
         }
         guard event.type == .keyDown, let page, let index = searchIndex, pageHasFocus ?? Self.isFocused(page) else { dismiss(); return event }
+        if let panel, panel.offersPasswords {
+            // The system chooser owns ordinary typing, arrows and Return until disclosure.
+            if event.keyCode == 125, event.modifierFlags.intersection([.command, .option, .control, .shift]) == .option {
+                if !event.isARepeat {
+                    panel.revealPasswords()
+                }
+                heldKeys.holdDisclosure(event.keyCode)
+                return nil
+            }
+            if event.keyCode == 53 {
+                dismiss()
+            }
+            return event
+        }
         let explicitSearch = selection.state.isExplicitSearch
         let key = AutofillSuggestionSearch.KeyInput(event, acceptsComposedText: explicitSearch)
         let modifiers: NSEvent.ModifierFlags = explicitSearch ? [.command, .control] : [.command, .control, .option]

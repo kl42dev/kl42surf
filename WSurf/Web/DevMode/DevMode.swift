@@ -14,7 +14,7 @@ import WebKit
 /// and has nothing to do with the access an external connection can be given to developer sites. Nothing here reads or
 /// writes that access, and nothing there reads these choices (`DevModeTests` scans both directions).
 nonisolated enum DevMode {
-    static let log = Logger(subsystem: "io.wsagency.wsurf", category: "devmode")
+    static let log = Logger(subsystem: "dev.kl42.surf", category: "devmode")
 
     private static let localSuffixes = [".localhost", ".test", ".local"]
 

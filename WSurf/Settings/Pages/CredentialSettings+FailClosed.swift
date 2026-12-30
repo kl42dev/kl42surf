@@ -47,7 +47,7 @@ extension CredentialSettings {
                 Text(closed.cause.explanation)
                     .font(Theme.Font.label)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("WSurf won’t create, reset or overwrite anything while this is unresolved. These files are involved:")
+                Text("kl42 Surf won’t create, reset or overwrite anything while this is unresolved. These files are involved:")
                     .font(Theme.Font.label)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(closed.paths, id: \.self) { url in
@@ -109,7 +109,7 @@ extension StoreFailCause {
         case .wrongProfile:
             "The credential store was made for a different profile."
         case .v1AfterMigration:
-            "An older-format vault file reappeared after the vault was upgraded, so WSurf can’t tell which one is current."
+            "An older-format vault file reappeared after the vault was upgraded, so kl42 Surf can’t tell which one is current."
         case .storeMissing:
             "The credential store’s files are missing or incomplete, but parts of it remain."
         case .leftoversWithoutAuthority:
@@ -121,7 +121,7 @@ extension StoreFailCause {
         case .witnessMismatch:
             "The credential store doesn’t match its own records, so it may have been replaced or rolled back."
         case .newerVersion:
-            "These credentials were saved by a newer version of WSurf. Update WSurf to open them. Nothing was changed."
+            "These credentials were saved by a newer version of kl42 Surf. Update kl42 Surf to open them. Nothing was changed."
         }
     }
 }

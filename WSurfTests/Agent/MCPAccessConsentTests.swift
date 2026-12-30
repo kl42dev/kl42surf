@@ -68,7 +68,7 @@ struct MCPAccessConsentTests {
         let sheet = MCPAccessConsent.sheet(client: "codex-mcp-client", pages: [], development: true)
         #expect(sheet.buttons.count == 1)
         #expect(sheet.buttons.first?.access == nil)
-        #expect(sheet.message.contains("Open a webpage in WSurf"))
+        #expect(sheet.message.contains("Open a webpage in kl42 Surf"))
         #expect(sheet.message.contains("Codex"), "the client is named the way the access sheet names it")
         #expect(sheet.access(forButton: 0) == nil)
     }

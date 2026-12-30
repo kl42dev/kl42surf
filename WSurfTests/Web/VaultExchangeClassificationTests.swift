@@ -511,7 +511,7 @@ struct VaultExchangeClassificationTests {
     @Test func exportLastModifiedIsModifiedAtWhenWSurfChanged() throws {
         var account = try datedAccount()
         let changedAt = Date(timeIntervalSince1970: 1_750_000_000)
-        account.password = "edited in WSurf"
+        account.password = "edited in kl42 Surf"
         account.modifiedAt = changedAt
         #expect(try exportedItem(account).lastModified == changedAt)
 
@@ -527,7 +527,7 @@ struct VaultExchangeClassificationTests {
         #expect(untouched.created == importedCreated && untouched.lastModified == importedModified)
 
         var editedPassword = account
-        editedPassword.password = "edited in WSurf"
+        editedPassword.password = "edited in kl42 Surf"
         let editedItem = try exportedItem(editedPassword)
         #expect(editedItem.created == nil && editedItem.lastModified == nil)
 
@@ -551,7 +551,7 @@ struct VaultExchangeClassificationTests {
         #expect(abs(data.timestamp.timeIntervalSinceNow) < 60)
 
         var staleBase = try datedAccount()
-        staleBase.password = "edited in WSurf"
+        staleBase.password = "edited in kl42 Surf"
         let staleItem = try exportedItem(staleBase)
         #expect(staleItem.created == nil && staleItem.lastModified == nil)
 

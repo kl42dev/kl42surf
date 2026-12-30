@@ -832,7 +832,7 @@ final class BrowserPage: NSView {
           if (Object.prototype.hasOwnProperty.call(globalThis, '__wsurfSend')) return;
           Object.defineProperty(globalThis, '__wsurfSend', { value: (name, body) => {
             const handler = window.webkit?.messageHandlers?.[name];
-            if (!handler) throw new Error('WSurf message handler unavailable');
+            if (!handler) throw new Error('kl42 Surf message handler unavailable');
             handler.postMessage(body);
           }});
         })();

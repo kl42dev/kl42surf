@@ -39,7 +39,7 @@ struct ChromiumHistoryRecordTests {
         var record = ChromiumHistoryRecord()
         let other = [
             "about:blank", "data:text/html,x", "chrome://settings", "chrome-error://chromewebdata/", "devtools://devtools/x",
-            "javascript:void(0)", "blob:https://a.test/1", "file:///Users/x/a.html", "wsurf://start",
+            "javascript:void(0)", "blob:https://a.test/1", "file:///Users/x/a.html", "kl42surf://start",
         ]
         var window = other.enumerated().map { CefRemote.HistoryEntry(id: Int64(100 + $0.offset), url: $0.element, title: "x") }
         window.insert(native(1, "a"), at: 2)
@@ -155,7 +155,7 @@ struct ChromiumHistoryRecordTests {
         #expect(traversal.update(native: [native(1, "a"), native(2, "b", current: true)], navigation: nil) == .unchanged)
         let errorDocument = CefRemote.HistoryEntry(id: 3, url: "data:text/html;base64,eA==", title: "", isCurrent: true)
         #expect(traversal.update(native: [native(1, "a"), native(2, "b"), errorDocument], navigation: nil) == .unchanged,
-                "WSurf's own error document")
+                "kl42 Surf's own error document")
         #expect(paths(traversal.forward) == ["z"])
     }
 

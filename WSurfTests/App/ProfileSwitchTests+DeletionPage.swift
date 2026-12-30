@@ -60,7 +60,7 @@ extension ProfileSwitchTests {
             try files.setAttributes([.immutable: true], ofItemAtPath: locked.path)
         }
         try await confirmDeletion()
-        let retryNotice = String(localized: "The profile was removed from the list. Reopen WSurf to retry deleting its local data.")
+        let retryNotice = String(localized: "The profile was removed from the list. Reopen kl42 Surf to retry deleting its local data.")
         switch fault {
         case .profileList:
             try #require(await waitUntil { shows(.staticText, file.lastPathComponent) })

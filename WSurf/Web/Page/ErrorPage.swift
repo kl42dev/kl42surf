@@ -58,7 +58,7 @@ nonisolated enum ErrorPage {
              NSURLErrorServerCertificateNotYetValid:
             return (
                 "This connection isn’t private",
-                String(localized: "The website’s certificate couldn’t be verified, so WSurf stopped before sending anything.")
+                String(localized: "The website’s certificate couldn’t be verified, so kl42 Surf stopped before sending anything.")
             )
         case NSURLErrorUserAuthenticationRequired:
             return (

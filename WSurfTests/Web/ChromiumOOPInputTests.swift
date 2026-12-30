@@ -544,7 +544,7 @@ struct ChromiumOOPInputTests {
                     view.keyUp(with: try Self.key(character, code: code, type: .keyUp, in: live.window))
                 }
                 #expect(await waitUntil { await live.js("document.getElementById('f').value") as? String == "wsu" })
-                #expect(await waitUntil { view.editableFocused }, "the page told WSurf that a field has the focus")
+                #expect(await waitUntil { view.editableFocused }, "the page told kl42 Surf that a field has the focus")
                 let left = String(UnicodeScalar(NSLeftArrowFunctionKey)!)
                 try #require(view.performKeyEquivalent(with: try Self.key(left, code: 123, flags: .command, in: live.window)))
                 view.keyUp(with: try Self.key(left, code: 123, type: .keyUp, flags: .command, in: live.window))

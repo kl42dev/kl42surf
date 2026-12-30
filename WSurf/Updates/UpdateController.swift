@@ -62,8 +62,13 @@ final class UpdateController: NSObject {
 
     // MARK: - Lifecycle
 
+    var isConfigured: Bool {
+        guard let key = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String else { return false }
+        return Data(base64Encoded: key)?.count == 32
+    }
+
     func start() {
-        guard updater == nil else { return }
+        guard updater == nil, isConfigured else { return }
         let updater = SPUUpdater(
             hostBundle: .main,
             applicationBundle: .main,

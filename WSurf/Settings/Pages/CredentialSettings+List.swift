@@ -331,7 +331,7 @@ extension CredentialSettings {
                 title: "Passkeys not confirmed with the website",
                 symbol: "exclamationmark.triangle",
                 footnote: """
-                    These passkeys were saved here, but WSurf could not confirm that the website received them. \
+                    These passkeys were saved here, but kl42 Surf could not confirm that the website received them. \
                     Test sign-in on the website; remove any passkey that does not work. Dismiss only hides this \
                     notice.
                     """

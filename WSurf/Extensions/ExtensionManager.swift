@@ -606,7 +606,7 @@ final class ExtensionManager: NSObject, WKWebExtensionControllerDelegate {
 
     private func confirm(_ package: Data, id: String) async throws -> Bool {
         let scratch = FileManager.default.temporaryDirectory
-            .appendingPathComponent("wsurf-ext-\(id).zip")
+            .appendingPathComponent("kl42surf-ext-\(id).zip")
         try package.write(to: scratch, options: .atomic)
         defer { try? FileManager.default.removeItem(at: scratch) }
 

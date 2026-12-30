@@ -123,5 +123,5 @@ enum ProfileSettingsStore {
         return URL.libraryDirectory.appending(path: "Preferences", directoryHint: .isDirectory).appending(path: name + ".plist")
     }
 
-    private static let profileSuitePrefix = "io.wsagency.wsurf.profile."
+    private static let profileSuitePrefix = "dev.kl42.surf.profile."
 }

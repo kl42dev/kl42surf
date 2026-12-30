@@ -3,7 +3,7 @@
 
 import Foundation
 
-/// One WSurf release in `CHANGELOG.md`: its heading `## 0.1.12 (build 12) — 2026-10-24` and the Markdown under it.
+/// One versioned release in `CHANGELOG.md`: its heading `## 0.1.12 (build 12) — 2026-10-24` and the Markdown under it.
 nonisolated struct ChangelogSection: Equatable, Identifiable, Sendable {
     let version: String
     let build: Int
@@ -22,12 +22,11 @@ nonisolated struct ChangelogSection: Equatable, Identifiable, Sendable {
     }
 }
 
-/// The release notes WSurf ships: the `## <version> (build <n>)` sections of `CHANGELOG.md`, which the app bundles as a
+/// The release notes kl42 Surf ships: the `## <version> (build <n>)` sections of `CHANGELOG.md`, which the app bundles as a
 /// resource. `Tools/check-changelog.sh` guarantees every build has its section, and the file's own order is newest first.
 ///
-/// The file also holds what comes before WSurf's sections (a comment and the provenance paragraph) and, after them, the
-/// notes inherited from Linen under `## Upstream Linen history`. Those are not WSurf releases: reading stops at the first
-/// `##` heading that is not a WSurf section, which keeps Linen's own `## 0.1.1` and `## 0.1.0` out as well.
+/// A leading `## Unreleased` belongs to the repository. Skip it and its draft notes. Once the versioned
+/// sections begin, the first unrecognized level-two heading still ends them, excluding the inherited Linen history.
 nonisolated enum Changelog {
     static let resource = "CHANGELOG"
     static let fileExtension = "md"
@@ -46,7 +45,7 @@ nonisolated enum Changelog {
         return Array(all[index...])
     }
 
-    /// Every WSurf section, newest build first.
+    /// Every versioned section, newest build first.
     static func sections(in markdown: String) -> [ChangelogSection] {
         var found: [ChangelogSection] = []
         var current: (heading: Heading, lines: [String])?
@@ -68,8 +67,10 @@ nonisolated enum Changelog {
                 isFenced.toggle()
             }
             if !isFenced, line.hasPrefix("## ") {
+                if current == nil, line == "## Unreleased" {
+                    continue
+                }
                 guard let heading = Heading(line) else {
-                    // The first heading that is not a WSurf section is where the inherited notes begin.
                     break
                 }
                 close()

@@ -6,7 +6,7 @@ import CefKit
 import Foundation
 import QuartzCore
 
-// D4 (out-of-process Chromium), phase 2, PR D4-8: one browser in `WSurf Chromium.xpc`, as the page that holds it sees it.
+// D4 (out-of-process Chromium), phase 2, PR D4-8: one browser in `kl42 Surf Chromium.xpc`, as the page that holds it sees it.
 //
 // `ChromiumPage` stays the NSView every caller holds. A page that runs in the service has one of these in `remote`: it is the page's
 // handle on the browser (what `ChromiumRemote` calls back), the messages the page sends, and the MIRROR of what the service pushes

@@ -422,7 +422,7 @@ struct ExtensionStandInRuntimeTests {
             tabsKept: browser.tabs === tabs
         };
         """)
-        #expect(result["failure"] as? String == "sidePanel.setPanelBehavior() isn't supported in WSurf.")
+        #expect(result["failure"] as? String == "sidePanel.setPanelBehavior() isn't supported in kl42 Surf.")
         #expect(result["calledBack"] as? Bool == true)
         #expect(result["silent"] as? Bool == true)
         #expect(result["awaited"] as? Bool == true)
@@ -833,7 +833,7 @@ struct ExtensionStandInWebKitTests {
         try await context.loadBackgroundContent()
         let reached = await waitUntil(timeout: .seconds(20)) { delegate.events.contains("connect:com.example.done") }
         #expect(reached, "the worker never got past the APIs WebKit lacks")
-        #expect(delegate.events == ["connect:com.example.started", "connect:com.example.done"], "a stand-in call must not reach WSurf")
+        #expect(delegate.events == ["connect:com.example.started", "connect:com.example.done"], "a stand-in call must not reach kl42 Surf")
         #expect(context.errors.isEmpty, "\(context.errors.map(\.localizedDescription))")
     }
 

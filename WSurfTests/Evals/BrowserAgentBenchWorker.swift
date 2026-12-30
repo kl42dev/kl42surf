@@ -155,7 +155,7 @@ struct BrowserAgentBenchWorker {
             "adapter_version": "5",
             "openai_transport": provider.adapter == .openAIResponses ? "native_http_sse" : "unused",
             "system_prompt_sha256": digest,
-            "observations": "WSurf page tools and screenshots",
+            "observations": "kl42 Surf page tools and screenshots",
         ], settings: [
             "headless": String(settings.headless),
             "search_mode": settings.searchMode.rawValue,

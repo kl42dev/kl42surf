@@ -22,7 +22,7 @@ struct CredentialSettingsLegacyImportTests {
         let storage = MemoryAutofillStorage()
         let vault: SecureAutofillVault<SavedPassword>
         private let suiteName = AppDatabase.defaultsSuite("CredentialSettingsLegacyImportTests.\(UUID().uuidString)")
-        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
 
         init(_ fixture: CredentialExchangeCoordinatorTests.Fixture) throws {
             self.fixture = fixture

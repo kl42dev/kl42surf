@@ -8,7 +8,7 @@ import os
 import WebKit
 
 extension ChromiumClient {
-    private static let authLog = Logger(subsystem: "io.wsagency.wsurf", category: "chromium")
+    private static let authLog = Logger(subsystem: "dev.kl42.surf", category: "chromium")
 
     /// HTTP and proxy sign-in: the sheet WebKit tabs show (`AuthChallenge.requestCredential`), answered into CEF's callback.
     /// CEF asks again after a refused password, so the asks per server and realm are counted here for the "try again" line and

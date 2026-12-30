@@ -29,7 +29,7 @@ struct OpenAIMCPSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("The assistant can use tools from connected MCP services. WSurf asks you to approve each tool call.")
+            Text("The assistant can use tools from connected MCP services. kl42 Surf asks you to approve each tool call.")
                 .font(.callout).foregroundStyle(.secondary)
             SettingsCard {
                 if servers.isEmpty {

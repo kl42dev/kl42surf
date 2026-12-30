@@ -281,7 +281,7 @@ extension ChromiumOOPDisplayTests {
         await settle()
         let hidden = ChromiumRuntime.shared.remoteMemory
         #expect(hidden.hiddenBrowsers >= hiddenBefore + 1, "the hidden browser is counted")
-        #expect(hidden.previewBytes >= frame.allocationSize, "and its preview stays in the count: hiding frees nothing in WSurf")
+        #expect(hidden.previewBytes >= frame.allocationSize, "and its preview stays in the count: hiding frees nothing in kl42 Surf")
         #expect(rig.native.previewBytes == frame.allocationSize)
         await rig.end()
         #expect(!ChromiumRuntime.shared.livePages.contains { $0 === rig.native }, "a closed page leaves the count")

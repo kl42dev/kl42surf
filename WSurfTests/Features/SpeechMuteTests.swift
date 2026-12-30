@@ -78,14 +78,14 @@ struct SpeechMuteTests {
         voice.isMuted = true
         voice.isSilenced = true
         voice.isSilenced = false
-        #expect(voice.isMuted && inner.isMuted, "unmuting WSurf does not unmute a voice the person muted")
+        #expect(voice.isMuted && inner.isMuted, "unmuting kl42 Surf does not unmute a voice the person muted")
         voice.speak("still silent")
         #expect(inner.spoken.isEmpty)
 
         voice.isSilenced = true
         voice.isMuted = false
-        #expect(inner.isMuted, "the person unmuting the voice while WSurf is muted does not unmute WSurf")
-        voice.speak("silent for WSurf")
+        #expect(inner.isMuted, "the person unmuting the voice while kl42 Surf is muted does not unmute kl42 Surf")
+        voice.speak("silent for kl42 Surf")
         #expect(inner.spoken.isEmpty)
 
         voice.isSilenced = false
@@ -175,8 +175,8 @@ struct SpeechMuteTests {
             #expect(inner.spoken == ["Read on request"], "the person's own mute does not stop a reading they asked for")
 
             app.muteAll()
-            main.readAloud("Read while WSurf is muted")
-            #expect(inner.spoken == ["Read on request"], "WSurf's does")
+            main.readAloud("Read while kl42 Surf is muted")
+            #expect(inner.spoken == ["Read on request"], "kl42 Surf's does")
 
             app.unmuteAll()
             main.readAloud("Read after")
@@ -250,7 +250,7 @@ struct SpeechMuteTests {
         #expect(reading.state == .paused)
         reading.setSilenced(true)
         reading.setSilenced(false)
-        #expect(reading.state == .paused, "it was the person's pause, not WSurf's")
+        #expect(reading.state == .paused, "it was the person's pause, not kl42 Surf's")
         await Task.yield() // as above: a hop lets any source-read task run
         #expect(voice.spoken.count == 1)
     }
@@ -309,7 +309,7 @@ struct SpeechMuteTests {
 
             let later = main.browser.newTab(adopting: WKWebView())
             main.media.receiveScriptMessage("hello", from: later.page, isMainFrame: true)
-            #expect(later.reader.isSilenced, "a tab made while WSurf is muted is told when its page starts")
+            #expect(later.reader.isSilenced, "a tab made while kl42 Surf is muted is told when its page starts")
 
             app.unmuteAll()
             #expect(!tab.reader.isSilenced && !reading.isSilenced)

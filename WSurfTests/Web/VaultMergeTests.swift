@@ -17,7 +17,7 @@ struct VaultMergeTests {
         let profile: Profile
         let vault: FixtureVault
         let model: CredentialSettingsModel
-        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
 
         @MainActor init() async throws {
             let profile = Profile(id: UUID(), name: "Merge", symbol: "key", color: .blue)

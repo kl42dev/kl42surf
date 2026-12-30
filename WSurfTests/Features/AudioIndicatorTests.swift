@@ -122,10 +122,10 @@ struct AudioIndicatorTests {
         #expect(AudioIndicator.symbol(isMuted: true) == "speaker.slash")
         #expect(AudioIndicator.label(audibleCount: 1, isMuted: false) == String(localized: "1 tab playing audio"))
         #expect(AudioIndicator.label(audibleCount: 2, isMuted: false) == String(localized: "2 tabs playing audio"))
-        #expect(AudioIndicator.label(audibleCount: 2, isMuted: true) == String(localized: "WSurf muted"), "muted says so, whatever plays")
-        #expect(AudioIndicator.label(audibleCount: 0, isMuted: true) == String(localized: "WSurf muted"))
-        #expect(AudioIndicator.help(isMuted: false) == String(localized: "Mute WSurf"))
-        #expect(AudioIndicator.help(isMuted: true) == String(localized: "Unmute WSurf"))
+        #expect(AudioIndicator.label(audibleCount: 2, isMuted: true) == String(localized: "kl42 Surf muted"), "muted says so, whatever plays")
+        #expect(AudioIndicator.label(audibleCount: 0, isMuted: true) == String(localized: "kl42 Surf muted"))
+        #expect(AudioIndicator.help(isMuted: false) == String(localized: "Mute kl42 Surf"))
+        #expect(AudioIndicator.help(isMuted: true) == String(localized: "Unmute kl42 Surf"))
     }
 
     // MARK: - Mute WSurf
@@ -269,13 +269,13 @@ struct AudioIndicatorTests {
 
             tab.isMuted = false
             app.muteAll()
-            #expect(await asked(), "WSurf is muted, and this tab has not been told")
+            #expect(await asked(), "kl42 Surf is muted, and this tab has not been told")
 
             tab.isPlayingAudio = true
             app.silenceIfMuted(tab, in: main)
             main.toggleMute(tab: tab)
             #expect(!tab.isMuted)
-            #expect(await !asked(), "the person unmuted it on its own while WSurf was muted: it stays as they chose")
+            #expect(await !asked(), "the person unmuted it on its own while kl42 Surf was muted: it stays as they chose")
 
             app.unmuteAll()
             #expect(await !asked())

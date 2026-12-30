@@ -112,7 +112,7 @@ struct MicroPromptTests {
     /// What the rigs above leave out: a window of a second copy of the app says so, and the notice keeps the bar down like any
     /// other notice, while a first copy's window shows neither.
     @Test func aSecondCopysWindowSaysSoAndTheNoticeHoldsTheBar() async throws {
-        let notice = String(localized: "Another copy of WSurf is running. Changes in this window won’t be saved.")
+        let notice = String(localized: "Another copy of kl42 Surf is running. Changes in this window won’t be saved.")
         let catalog = ProfileStore.shared
         let previous = catalog.current
         let profile = catalog.add(name: "Micro session notice")

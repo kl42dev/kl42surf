@@ -55,7 +55,7 @@ struct SystemPageReachTests {
 
     @Test func aWebsiteCannotSendTheTabToASystemPage() async throws {
         let server = try await HTTPFixtureServer.start(routes: [
-            "/": .html("<title>Site</title><a id=\"go\" href=\"wsurf://settings\">go</a>"),
+            "/": .html("<title>Site</title><a id=\"go\" href=\"kl42surf://settings\">go</a>"),
         ])
         defer { withExtendedLifetime(server) {} }
         let page = try server.url()
@@ -63,15 +63,15 @@ struct SystemPageReachTests {
         tab.load(page)
         try #require(await settled(tab, at: page))
 
-        try await expectRefused("location.href = 'wsurf://settings'", in: tab)
+        try await expectRefused("location.href = 'kl42surf://settings'", in: tab)
 
-        #expect(tab.internalPage == nil, "a website reached one of WSurf's own pages")
+        #expect(tab.internalPage == nil, "a website reached one of kl42 Surf's own pages")
         #expect(tab.committedURL == page, "the tab left the website it was on")
     }
 
     @Test func aLinkToASystemPageIsRefusedToo() async throws {
         let server = try await HTTPFixtureServer.start(routes: [
-            "/": .html("<title>Site</title><a id=\"go\" href=\"wsurf://history\">go</a>"),
+            "/": .html("<title>Site</title><a id=\"go\" href=\"kl42surf://history\">go</a>"),
         ])
         defer { withExtendedLifetime(server) {} }
         let page = try server.url()
@@ -100,7 +100,7 @@ struct SystemPageReachTests {
         tab.load(page)
         try #require(await settled(tab, at: page))
 
-        try await expectRefused("location.href = 'wsurf://settings'", in: tab)
+        try await expectRefused("location.href = 'kl42surf://settings'", in: tab)
 
         #expect(tab.internalPage == nil)
     }
@@ -137,7 +137,7 @@ struct SystemPageAddressTests {
             #expect(SystemPages.names(page.url))
             #expect(SystemPages.names(SystemPages.settingsURL(.extensions)))
         }
-        #expect(!SystemPages.names(URL(string: "wsurf://nonsense")))
+        #expect(!SystemPages.names(URL(string: "kl42surf://nonsense")))
         #expect(!SystemPages.names(URL(string: "https://example.com")))
         #expect(!SystemPages.names(nil))
     }
@@ -145,7 +145,7 @@ struct SystemPageAddressTests {
     @Test func anAddressThatNamesNoPageDoesNotOpenOne() async {
         let tab = isolatedSystemTab()
         let page = tab.page
-        page.load(URLRequest(url: URL(string: "wsurf://nonsense")!))
+        page.load(URLRequest(url: URL(string: "kl42surf://nonsense")!))
         await PageSettle.untilQuiet(page, ceiling: .milliseconds(600))
         #expect(tab.internalPage == nil)
         #expect(!tab.isShowingStartPage)

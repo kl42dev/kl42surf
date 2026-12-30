@@ -38,7 +38,7 @@ struct CredentialDatesTests {
         let movedDates = CredentialDates(moved)
         #expect(movedDates.added?.origin == .movedToWSurf)
         #expect(movedDates.added?.date == first)
-        #expect(movedDates.caption(style: .list) == String(localized: "Moved to WSurf \(list(first))"))
+        #expect(movedDates.caption(style: .list) == String(localized: "Moved to kl42 Surf \(list(first))"))
 
         var imported = VaultFixtures.account()
         imported.passwordEvents = CredentialEvents(lastImportedAt: first)

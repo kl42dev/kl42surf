@@ -25,4 +25,4 @@ Limits: one user, no sessions, no attestation checks, no TOTP replay memory, ES2
 
 `python3 Tools/CredentialFixture/selftest.py` exercises the server over real HTTPS on localhost
 with a throwaway CA, synthetic passwords and a synthetic P-256 passkey. It proves this server only;
-it makes no claim about WSurf, Apple Passwords, platform authenticators or PRF.
+it makes no claim about kl42 Surf, Apple Passwords, platform authenticators or PRF.

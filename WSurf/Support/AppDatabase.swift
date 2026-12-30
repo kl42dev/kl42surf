@@ -3,6 +3,7 @@
 // Modified for WSurf by wsagency in 2026; based on Linen by Kavoye.
 // Linen portions: Apache-2.0; WSurf modifications: MIT. See NOTICE.
 
+import CefKit
 import Foundation
 import GRDB
 import os
@@ -23,8 +24,8 @@ struct AppDatabase: Sendable {
 
     static let ownsSession: Bool = {
         guard !isRunningTests else { return false }
-        guard SessionLock.take(at: supportDirectory.appendingPathComponent("WSurf.lock")) != nil else {
-            Pipeline.log.error("db: another copy of WSurf has this session open; this one keeps nothing")
+        guard SessionLock.take(at: supportDirectory.appendingPathComponent("kl42surf.lock")) != nil else {
+            Pipeline.log.error("db: another copy of kl42 Surf has this session open; this one keeps nothing")
             return false
         }
         return true
@@ -40,13 +41,13 @@ struct AppDatabase: Sendable {
             return testSupportDirectory
         }
         return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("WSurf", isDirectory: true)
+            .appendingPathComponent(CefRemoteRoot.supportFolderName, isDirectory: true)
     }
 
     /// Keep test profiles and stores separate from the installed app's Application Support directory.
     private nonisolated static let testSupportDirectory: URL = {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("WSurf-tests-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
+            .appendingPathComponent("kl42surf-tests-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }()
@@ -61,14 +62,14 @@ struct AppDatabase: Sendable {
     }
 
     static var defaultURL: URL {
-        supportDirectory.appendingPathComponent("WSurf.sqlite")
+        supportDirectory.appendingPathComponent("kl42surf.sqlite")
     }
 
     static func url(forProfile id: UUID) -> URL {
         supportDirectory
             .appendingPathComponent("Profiles", isDirectory: true)
             .appendingPathComponent(id.uuidString, isDirectory: true)
-            .appendingPathComponent("WSurf.sqlite")
+            .appendingPathComponent("kl42surf.sqlite")
     }
 
     init(at url: URL) {

@@ -1,3 +1,5 @@
+> **kl42 Surf** uses [Solar Exchange and live product text](../../branding/kl42-surf/README.md). Use native controls, system typography and the selected theme. The WSurf website, Tandem kit and Dock gallery below are an archive. This repository does not deploy them.
+
 # Maintaining the WSurf design system
 
 The browsable kit is versioned with the website in `wsurf.app/design-system/` and served at `/design-system/`. It incorporates the WSurf Design System export, current Tandem artwork and the Dock finishes shipped with WSurf. The checked-in site is directly deployable as static files.

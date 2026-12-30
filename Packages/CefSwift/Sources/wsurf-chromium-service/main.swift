@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 WSurf Agency
 // SPDX-License-Identifier: MIT
 
-// Entry point of `WSurf Chromium.xpc`, the out-of-process Chromium service (WSURF-PATCHES.md, patch 3). launchd starts it on
+// Entry point of `kl42 Surf Chromium.xpc`, the out-of-process Chromium service (WSURF-PATCHES.md, patch 3). launchd starts it on
 // WSurf's first message. CEF needs its NSApplication subclass before anything touches NSApp; the service never runs NSApp's
 // event loop: windowless browsers take input through CEF's API, and the main thread runs the NSRunLoop that
 // `XPCService.RunLoopType` asks xpc_main for, which also drives CEF's external message pump.

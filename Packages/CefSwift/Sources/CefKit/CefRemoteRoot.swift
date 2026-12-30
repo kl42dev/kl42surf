@@ -9,13 +9,13 @@ import Foundation
 
 public enum CefRemoteRoot {
     /// The folder inside the user's Application Support that is WSurf's own (`AppDatabase.supportDirectory`): the installed app's
-    /// root is `<Application Support>/WSurf/Chromium`.
-    public static let supportFolderName = "WSurf"
+    /// root is `<Application Support>/kl42 Surf/Chromium`.
+    public static let supportFolderName = "kl42 Surf"
 
     /// The exact rule. A root is allowed when, after every link and alias in it is resolved, it is STRICTLY BELOW one of
-    /// - `<Application Support>/WSurf` (the app), or
+    /// - `<Application Support>/kl42 Surf` (the app), or
     /// - the user's temporary folder (`NSTemporaryDirectory()`, and the per-user folder `confstr` names: the tests, which make
-    ///   `wsurf-*` folders there, and a staged run's default home, `<temporary folder>/wsurf-stage/home`).
+    ///   `wsurf-*` folders there, and a staged run's default home, `<temporary folder>/kl42surf-stage/home`).
     /// The base itself is not a root (a root's parent is where a staged run's log may go, and that must stay inside the base).
     /// A staged home anywhere else (a folder of a checkout, say) is refused: naming it is a decision for the owner, not a default.
     /// Ownership and the mode of the folder are not judged here; a sandbox (D4-S) bounds them.

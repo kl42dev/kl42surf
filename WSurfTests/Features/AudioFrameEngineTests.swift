@@ -282,7 +282,7 @@ struct AudioFrameEngineTests {
             #expect(!chromium.isAudioMuted)
 
             rig.app.muteAll()
-            #expect(chromium.isAudioMuted, "WSurf is muted: every frame of the page, the ones no script reaches too")
+            #expect(chromium.isAudioMuted, "kl42 Surf is muted: every frame of the page, the ones no script reaches too")
             rig.app.unmuteAll()
             #expect(!chromium.isAudioMuted)
 
@@ -369,7 +369,7 @@ struct AudioFrameEngineTests {
             _ = try await rig.page.evaluateJavaScript("document.getElementById('main').muted = false; true", in: nil, contentWorld: .page, userGesture: true)
             #expect(await waitUntil { await isMuted(rig) == true }, "the player is silenced again")
             try await rig.page.finishPendingPageMessages()
-            #expect(rig.app.isMuted, "WSurf is still muted")
+            #expect(rig.app.isMuted, "kl42 Surf is still muted")
             #expect(await isMuted(rig) == true)
 
             rig.app.unmuteAll()

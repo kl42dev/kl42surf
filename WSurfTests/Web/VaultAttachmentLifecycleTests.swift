@@ -120,7 +120,7 @@ struct VaultAttachmentLifecycleTests {
                 return
             }
             #expect(closed.cause == .newerVersion)
-            #expect(String(localized: closed.cause.explanation).contains("newer version of WSurf"))
+            #expect(String(localized: closed.cause.explanation).contains("newer version of kl42 Surf"))
             let store = f.makeStore()
             let access = f.beginAccess()
             await #expect(throws: CredentialStoreError.failClosed(closed)) {

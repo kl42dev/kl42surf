@@ -196,7 +196,7 @@ final class BrowserHost: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        created.title = "WSurf"
+        created.title = "kl42 Surf"
         created.titleVisibility = .hidden
         created.titlebarAppearsTransparent = true
         created.toolbar = frameToolbar

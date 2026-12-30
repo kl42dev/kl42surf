@@ -6,7 +6,7 @@
 # WSURF_SERVICE_DEBUG_OPS, which Tools/embed-chromium.sh allows only for the OOP lane and staged DEBUG ad hoc builds) must carry
 # none of them. A signed service answering `debug.abort`, `debug.stats` or `debug.holdHistory` would be a back door.
 #
-#   Tools/check-service-strings.sh <service executable | WSurf Chromium.xpc | WSurf.app>
+#   Tools/check-service-strings.sh <service executable | kl42 Surf Chromium.xpc | kl42 Surf.app>
 #       exit 0: nothing of the debug ops is in the file.  exit 1: something is (listed).  exit 2: usage, or no such file.
 #   Tools/check-service-strings.sh --expect-debug <the same>
 #       the checker's own proof, for a service built WITH the ops: exit 0 only if EVERY text and EVERY short name is found, and
@@ -63,11 +63,11 @@ if [[ "${1:-}" == --expect-debug ]]; then
     expectDebug=YES
     shift
 fi
-[[ "$#" -eq 1 ]] || { echo "usage: $0 [--expect-debug] <service executable | WSurf Chromium.xpc | WSurf.app>   |   $0 --list" >&2; exit 2; }
+[[ "$#" -eq 1 ]] || { echo "usage: $0 [--expect-debug] <service executable | kl42 Surf Chromium.xpc | kl42 Surf.app>   |   $0 --list" >&2; exit 2; }
 
 target="$1"
-[[ ! -d "$target/Contents/XPCServices/WSurf Chromium.xpc" ]] || target="$target/Contents/XPCServices/WSurf Chromium.xpc"
-[[ ! -d "$target/Contents/MacOS" ]] || target="$target/Contents/MacOS/WSurf Chromium"
+[[ ! -d "$target/Contents/XPCServices/kl42 Surf Chromium.xpc" ]] || target="$target/Contents/XPCServices/kl42 Surf Chromium.xpc"
+[[ ! -d "$target/Contents/MacOS" ]] || target="$target/Contents/MacOS/kl42 Surf Chromium"
 [[ -f "$target" ]] || { echo "error: no service executable at $1" >&2; exit 2; }
 
 textList=()

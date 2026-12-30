@@ -23,7 +23,7 @@ final class ContentBlocker {
 
     /// The lists are named `WSurf.trackers.<scope>.<hash of the rules>` (see `identifier(scope:exemptHosts:)`). A name this
     /// prefix and a random UUID is a list an earlier build compiled on every launch and never removed.
-    private static let identifierPrefix = "WSurf.trackers."
+    private static let identifierPrefix = "kl42surf.trackers."
     /// Whose list this is: the profile. Profiles share one store, and a profile removes only its own stale lists.
     private let scope: String
     /// How many times this blocker asked WebKit to compile its rules, not counting lists found already compiled.
@@ -58,7 +58,7 @@ final class ContentBlocker {
             temporaryDirectory = nil
         } else {
             let directory = FileManager.default.temporaryDirectory
-                .appendingPathComponent("WSurf-private-rules-" + UUID().uuidString, isDirectory: true)
+                .appendingPathComponent("kl42surf-private-rules-" + UUID().uuidString, isDirectory: true)
             temporaryDirectory = directory
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             self.ruleStore = WKContentRuleListStore(url: directory)

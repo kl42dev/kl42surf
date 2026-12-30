@@ -12,7 +12,7 @@ import os
 @MainActor
 final class ChromiumRuntime {
     static let shared = ChromiumRuntime()
-    private nonisolated static let log = Logger(subsystem: "io.wsagency.wsurf", category: "chromium")
+    private nonisolated static let log = Logger(subsystem: "dev.kl42.surf", category: "chromium")
 
     private final class Context {
         nonisolated(unsafe) let raw: UnsafeMutablePointer<cef_request_context_t>
@@ -62,7 +62,7 @@ final class ChromiumRuntime {
     private convenience init() {
         let directory = AppDatabase.ownsSession
             ? AppDatabase.supportDirectory.appendingPathComponent("Chromium", isDirectory: true)
-            : FileManager.default.temporaryDirectory.appendingPathComponent("wsurf-run-\(UUID().uuidString)", isDirectory: true)
+            : FileManager.default.temporaryDirectory.appendingPathComponent("kl42surf-chromium-\(UUID().uuidString)", isDirectory: true)
                 .appendingPathComponent("Chromium", isDirectory: true)
         self.init(rootDirectory: directory)
     }

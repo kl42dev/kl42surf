@@ -49,8 +49,8 @@ struct DevModeTests {
         "http://testing.example.com",
         "http://192.168.1.10:3000/",
         "file:///Users/me/index.html",
-        "wsurf://settings",
-        "wsurf://start",
+        "kl42surf://settings",
+        "kl42surf://start",
         "about:blank",
         "javascript:alert(1)",
     ])
@@ -106,7 +106,7 @@ struct DevModeTests {
     @Test func aChoiceForAnAddressWithoutAHostChangesNothing() throws {
         try withSuite { suite in
             let settings = BrowserSettings(defaults: suite)
-            for address in ["wsurf://settings", "file:///tmp/a.html", "about:blank"] {
+            for address in ["kl42surf://settings", "file:///tmp/a.html", "about:blank"] {
                 settings.setDevMode(true, for: URL(string: address))
             }
             settings.setDevMode(true, for: nil)
@@ -177,15 +177,15 @@ struct DevModeTests {
 
     @Test func openInNeverOffersAWSurfBuild() {
         for own in [
-            "io.wsagency.wsurf", "io.wsagency.wsurf.stage.0a1b2c", "io.wsagency.wsurf.dev-linen093a", "io.wsagency.wsurf.ci-1-1",
-            "IO.WSAGENCY.WSURF", "io.wsagency.wsurf.CredentialExchange",
+            "dev.kl42.surf", "dev.kl42.surf.stage.0a1b2c", "dev.kl42.surf.dev-linen093a", "dev.kl42.surf.ci-1-1",
+            "DEV.KL42.SURF", "dev.kl42.surf.CredentialExchange",
         ] {
             #expect(DevModeOpenIn.isOwn(own, running: nil), "\(own)")
         }
         // Something that cannot be told apart is not offered either.
         #expect(DevModeOpenIn.isOwn(nil, running: nil))
         #expect(DevModeOpenIn.isOwn("", running: nil))
-        for other in ["com.apple.Safari", "org.mozilla.firefox", "com.google.Chrome", "company.thebrowser.Browser"] {
+        for other in ["io.wsagency.wsurf", "com.apple.Safari", "org.mozilla.firefox", "com.google.Chrome", "company.thebrowser.Browser"] {
             #expect(!DevModeOpenIn.isOwn(other, running: nil), "\(other)")
         }
         // The running build is left out under whatever identifier it has.
@@ -196,12 +196,12 @@ struct DevModeTests {
 
     @Test func openInListsOneEntryPerBrowserInNameOrder() {
         let apps = [
-            "/Applications/Safari.app", "/Applications/WSurf.app", "/Applications/Firefox.app", "/Applications/Firefox 2.app",
-            "/Applications/Arc.app", "/Applications/WSurf Stage.app", "/Applications/NoIdentifier.app",
+            "/Applications/Safari.app", "/Applications/kl42 Surf.app", "/Applications/Firefox.app", "/Applications/Firefox 2.app",
+            "/Applications/Arc.app", "/Applications/kl42 Surf Stage.app", "/Applications/NoIdentifier.app",
         ].map { URL(filePath: $0) }
         let identifiers = [
-            "Safari": "com.apple.Safari", "WSurf": "io.wsagency.wsurf", "Firefox": "org.mozilla.firefox",
-            "Firefox 2": "ORG.MOZILLA.FIREFOX", "Arc": "company.thebrowser.Browser", "WSurf Stage": "io.wsagency.wsurf.stage.ab12",
+            "Safari": "com.apple.Safari", "kl42 Surf": "dev.kl42.surf", "Firefox": "org.mozilla.firefox",
+            "Firefox 2": "ORG.MOZILLA.FIREFOX", "Arc": "company.thebrowser.Browser", "kl42 Surf Stage": "dev.kl42.surf.stage.ab12",
         ]
         let browsers = DevModeOpenIn.browsers(
             among: apps,
@@ -225,7 +225,7 @@ struct DevModeTests {
         #expect(DevModeOpenIn.shareableURL("https://example.com", isPrivate: false) != nil)
         #expect(DevModeOpenIn.shareableURL("https://example.com", isPrivate: true) == nil)
         #expect(DevModeOpenIn.shareableURL("http://localhost:3000", isPrivate: true) == nil)
-        for address in ["wsurf://settings", "wsurf://start", "file:///etc/hosts", "javascript:alert(1)", "about:blank", "mailto:a@b.c", ""] {
+        for address in ["kl42surf://settings", "kl42surf://start", "file:///etc/hosts", "javascript:alert(1)", "about:blank", "mailto:a@b.c", ""] {
             #expect(DevModeOpenIn.shareableURL(address, isPrivate: false) == nil, "\(address)")
         }
     }
@@ -244,11 +244,11 @@ struct DevModeTests {
         // A private window hands nothing over, whichever application the menu offered.
         #expect(!DevModeOpenIn.open("http://localhost:3000/x", isPrivate: true, in: safari, identifier: theyAreNotWSurf, hand: hand))
         // A WSurf build is refused, by identifier and for the running build's own bundle.
-        for own in ["io.wsagency.wsurf", "io.wsagency.wsurf.stage.ab12", Bundle.main.bundleIdentifier] {
+        for own in ["dev.kl42.surf", "dev.kl42.surf.stage.ab12", Bundle.main.bundleIdentifier] {
             #expect(!DevModeOpenIn.open("http://localhost:3000/x", isPrivate: false, in: safari, identifier: { _ in own }, hand: hand))
         }
         #expect(!DevModeOpenIn.open("http://localhost:3000/x", isPrivate: false, in: Bundle.main.bundleURL, hand: hand), "this build's own bundle")
-        #expect(!DevModeOpenIn.open("wsurf://settings", isPrivate: false, in: safari, identifier: theyAreNotWSurf, hand: hand))
+        #expect(!DevModeOpenIn.open("kl42surf://settings", isPrivate: false, in: safari, identifier: theyAreNotWSurf, hand: hand))
         #expect(handed.count == 1, "nothing else was handed over")
     }
 

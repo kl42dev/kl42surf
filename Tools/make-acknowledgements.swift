@@ -232,15 +232,6 @@ let packages: [Package] = resolved.pins.compactMap { pin in
     )
 }
 
-// The app's first entry is maintained separately from the repository license.
-// Keep its published text when refreshing the generated dependency notices.
-guard let existing = try? Data(contentsOf: output),
-      let app = try? JSONDecoder().decode(Payload.self, from: existing).packages.first,
-      app.name == "WSurf", !app.license.isEmpty, app.text.hasPrefix(app.license + "\n")
-else {
-    fail("Missing app terms. Restore WSurf/Support/Acknowledgements.json from Git before regenerating.")
-}
-
 func ownPackage(name: String, version: String, url: String, files: [String]) -> Package {
     let body = files.map { text(of: root.appending(path: $0)) }.joined(separator: "\n\n")
     guard !body.isEmpty else { fail("\(files.joined(separator: ", ")) missing.") }
@@ -248,7 +239,8 @@ func ownPackage(name: String, version: String, url: String, files: [String]) -> 
 }
 
 let ownPackages = [
-    app,
+    ownPackage(name: "kl42 Surf", version: "Nosco d.o.o.", url: "https://github.com/kl42dev/kl42surf", files: ["LICENSE", "branding/kl42-surf/NOTICE"]),
+    ownPackage(name: "WSurf", version: "0.3.0", url: "https://github.com/wsagency/wsurf", files: ["LICENSE"]),
     ownPackage(name: "Linen", version: "3c532ff", url: "https://github.com/kavoye/linen-browser", files: ["LICENSES/Apache-2.0.txt"]),
 ]
 

@@ -530,7 +530,7 @@ struct CredentialEditorSheet: View {
         let source: String
         switch passkey.source {
         case .some(.created):
-            source = String(localized: "Created in WSurf")
+            source = String(localized: "Created in kl42 Surf")
         case .some(.imported):
             source = String(localized: "Imported")
         case nil:

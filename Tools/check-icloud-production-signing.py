@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 WSurf Agency
 # SPDX-License-Identifier: MIT
 
-"""Prepare and verify WSurf Developer ID signing for Production CloudKit."""
+"""Prepare and verify kl42 Surf Developer ID signing for Production CloudKit."""
 
 import argparse
 import datetime
@@ -13,9 +13,9 @@ import sys
 from pathlib import Path
 
 
-HOST = "io.wsagency.wsurf"
+HOST = "dev.kl42.surf"
 EXCHANGE = HOST + ".CredentialExchange"
-TEAM = "5X68L55TNU"
+TEAM = "Z6TMX9BK5Y"
 BASE = Path(__file__).resolve().parents[1] / "WSurf/WSurf.entitlements"
 PREFIX = "com.apple.developer."
 CONTAINERS = PREFIX + "icloud-container-identifiers"
@@ -28,9 +28,9 @@ MANAGED_PASSKEY = PREFIX + "web-browser.public-key-credential"
 GROUPS = "keychain-access-groups"
 TEAM_KEY = PREFIX + "team-identifier"
 APP_ID = "com.apple.application-identifier"
-DOMAIN = "webcredentials:wsurf.app"
+DOMAIN = "webcredentials:kl42.dev"
 CLOUD = {
-    CONTAINERS: ["iCloud.io.wsagency.wsurf"],
+    CONTAINERS: ["iCloud.dev.kl42.surf"],
     SERVICES: ["CloudKit"],
     ENVIRONMENT: "Production",
     PUSH: "production",
@@ -181,9 +181,9 @@ def main():
             sys.stdout.buffer.write(plistlib.dumps(entitlements))
         else:
             verify(args.app)
-            print("Verified Developer ID signing for iCloud.io.wsagency.wsurf (Production).")
+            print("Verified Developer ID signing for iCloud.dev.kl42.surf (Production).")
     except (OSError, subprocess.CalledProcessError, ValueError, plistlib.InvalidFileException) as error:
-        parser.exit(1, f"WSurf production signing: {error}\n")
+        parser.exit(1, f"kl42 Surf production signing: {error}\n")
 
 
 if __name__ == "__main__":

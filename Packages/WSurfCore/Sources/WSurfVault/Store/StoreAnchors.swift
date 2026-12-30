@@ -44,7 +44,7 @@ public nonisolated enum StoreOpenState: Equatable, Sendable {
 /// The three anchors of §6.2 and the §6.3 state machine. Evaluation reads and never writes. Only a verified absence
 /// (`ENOENT`) is absence: any other failure to look at an existing file or directory is unreadable and fails closed.
 nonisolated enum StoreAnchors {
-    static let witnessKey = "io.wsagency.wsurf.credentialVault.storeID"
+    static let witnessKey = "dev.kl42.surf.credentialVault.storeID"
 
     nonisolated enum Names {
         static let store = "Credentials.store"

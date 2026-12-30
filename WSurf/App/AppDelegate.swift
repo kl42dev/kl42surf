@@ -94,7 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 application.cancelTermination()
                 let alert = NSAlert()
                 alert.alertStyle = .warning
-                alert.messageText = String(localized: "Browsing data could not be cleared. WSurf will stay open.")
+                alert.messageText = String(localized: "Browsing data could not be cleared. kl42 Surf will stay open.")
                 alert.informativeText = error.localizedDescription
                 alert.runModal()
                 NSApp.reply(toApplicationShouldTerminate: false)

@@ -120,12 +120,12 @@ extension MCPBrowserSession {
         let action = arguments["action"]?.stringValue
         switch (name, action) {
         case ("browser_file_upload", _):
-            return .refuse("WSurf never reads files from this Mac for a connection. Ask the user to choose the file in the page.")
+            return .refuse("kl42 Surf never reads files from this Mac for a connection. Ask the user to choose the file in the page.")
         case ("browser_tabs", "list"):
             return .call("listTabs", [:], delay: 0)
         case ("browser_tabs", "new"):
             guard let url = arguments["url"] else {
-                return .refuse("browser_tabs new needs url: WSurf opens a new tab at a webpage, behind the user's tab.")
+                return .refuse("browser_tabs new needs url: kl42 Surf opens a new tab at a webpage, behind the user's tab.")
             }
             return .call("newTab", ["url": url], delay: 0)
         case ("browser_tabs", _) where arguments["index"] != nil:
@@ -149,7 +149,7 @@ extension MCPBrowserSession {
         case "browser_click":
             guard arguments["doubleClick"]?.boolValue != true, (arguments["button"]?.stringValue ?? "left") == "left",
                 arguments["modifiers"]?.arrayValue?.isEmpty ?? true
-            else { return .refuse("WSurf clicks once with the left button and no modifier keys. Nothing was clicked.") }
+            else { return .refuse("kl42 Surf clicks once with the left button and no modifier keys. Nothing was clicked.") }
             return .call("clickOnPage", translated, delay: 0)
         case "browser_fill_form":
             var fields: [Value] = []
@@ -164,12 +164,12 @@ extension MCPBrowserSession {
             return .call("fillFields", translated, delay: 0)
         case "browser_select_option":
             guard let values = arguments["values"]?.arrayValue, values.count == 1 else {
-                return .refuse("WSurf selects exactly one option. Pass one value.")
+                return .refuse("kl42 Surf selects exactly one option. Pass one value.")
             }
             translated["option"] = values[0]
             return .call("selectOption", translated, delay: 0)
         case "browser_evaluate":
-            guard translated["ref"] == nil else { return .refuse("WSurf runs the function on the page, not on an element. Pass no ref; nothing ran.") }
+            guard translated["ref"] == nil else { return .refuse("kl42 Surf runs the function on the page, not on an element. Pass no ref; nothing ran.") }
             translated["source"] = arguments["function"]
             return .call("evaluateScript", translated, delay: 0)
         case "browser_wait_for":

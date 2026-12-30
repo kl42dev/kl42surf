@@ -255,7 +255,7 @@ struct PageWatchNoticeTests {
         let request = NotificationBridge.request(for: watch, .denied, profileID: UUID())
 
         #expect(request.content.title == "shop.example")
-        #expect(request.content.body == String(localized: "WSurf stopped watching this page because this website’s Assistant Access is now No Access."))
+        #expect(request.content.body == String(localized: "kl42 Surf stopped watching this page because this website’s Assistant Access is now No Access."))
         #expect(request.content.body.contains("No Access"))
         #expect(request.content.sound == nil, "only a met watch makes a sound")
         let shown = [request.content.title, request.content.subtitle, request.content.body].joined(separator: " ")

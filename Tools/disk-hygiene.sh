@@ -7,16 +7,16 @@
 #   . Tools/disk-hygiene.sh
 #   wsurf_preflight_disk_guard || exit 2
 #   wsurf_setup_run_tmpdir
-#   trap 'wsurf_exit_cleanup "io.wsagency.wsurf$WSURF_BUNDLE_ID_SUFFIX"' EXIT
+#   trap 'wsurf_exit_cleanup "dev.kl42.surf$WSURF_BUNDLE_ID_SUFFIX"' EXIT
 #
 # The library sets no trap itself, so it never replaces a caller's. Every function is safe under `set -euo pipefail`
 # and macOS bash 3.2. Test overrides: WSURF_CODE_SIGN_CLONE_ROOT (the X directory), WSURF_FREE_DISK_GB_OVERRIDE (the
 # measured free space) and WSURF_TMP_ROOT (where /private/tmp/wsurf-* offenders are looked for).
 #
-# Never touched: /tmp/wsurf-cvs (the Pro lock lives there), io.wsagency.wsurf.code_sign_clone (the real app) and every
-# Stage identity (io.wsagency.wsurf.stage.*).
+# Never touched: /tmp/wsurf-cvs (the Pro lock lives there), dev.kl42.surf.code_sign_clone (the real app) and every
+# Stage identity (dev.kl42.surf.stage.*).
 
-WSURF_PRODUCTION_ID=io.wsagency.wsurf
+WSURF_PRODUCTION_ID=dev.kl42.surf
 
 wsurf_code_sign_clone_root() {
   if [ -n "${WSURF_CODE_SIGN_CLONE_ROOT:-}" ]; then
@@ -46,7 +46,7 @@ wsurf_print_disk_offenders() {
   {
     local notes=""
     case "${N:-}" in *side-session-notes*) notes="$N" ;; esac  # never measure an unrelated $N such as /
-    for path in "$clone_root"/*.code_sign_clone "$PWD"/build/DD* "$tmp_root"/wsurf-* "$tmp_root"/WSurf-* "$notes"; do
+    for path in "$clone_root"/*.code_sign_clone "$PWD"/build/DD* "$tmp_root"/kl42surf-* "$tmp_root"/wsurf-* "$tmp_root"/WSurf-* "$notes"; do
       [ -n "$path" ] && [ -e "$path" ] || continue
       du -sk "$path" 2>/dev/null || true
     done
@@ -73,7 +73,7 @@ wsurf_preflight_disk_guard() {
 
 # Removes the code-signing clone macOS keeps for one suffixed test identity. Refuses the production app, every Stage
 # identity and anything that is not one plain bundle identifier. APFS is case-insensitive here, so the Stage and
-# extension checks compare the lowercased id: io.wsagency.wsurf.STAGE.x names the same directory as .stage.x.
+# extension checks compare the lowercased id: dev.kl42.surf.STAGE.x names the same directory as .stage.x.
 wsurf_safe_remove_code_sign_clone() {
   local id="${1:-}" lower root
   lower=$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')
@@ -100,12 +100,12 @@ wsurf_safe_remove_code_sign_clone() {
 wsurf_setup_run_tmpdir() {
   local base="${WSURF_RUN_TMP_BASE:-${TMPDIR:-/tmp/}}"
   base="${base%/}/"
-  WSURF_RUN_TMP=$(mktemp -d "${base}wsurf-run-XXXXXX") || return
+  WSURF_RUN_TMP=$(mktemp -d "${base}kl42surf-run-XXXXXX") || return
   export WSURF_RUN_TMP WSURF_RUN_TMP_BASE="$base"
   export TMPDIR="$WSURF_RUN_TMP/"
 }
 
-# Removes WSURF_RUN_TMP. Refuses anything that is not a wsurf-run-* directory, and anything under /tmp/wsurf-cvs.
+# Removes WSURF_RUN_TMP. Refuses anything that is not a kl42surf-run-* directory, and anything under /tmp/wsurf-cvs.
 wsurf_cleanup_run_tmpdir() {
   local dir="${WSURF_RUN_TMP:-}" resolved
   [ -n "$dir" ] && [ -d "$dir" ] || return 0
@@ -115,8 +115,8 @@ wsurf_cleanup_run_tmpdir() {
       echo "error: refusing to remove $resolved: the Pro lock lives there" >&2; return 1 ;;
   esac
   case "${resolved##*/}" in
-    wsurf-run-??????) ;;
-    *) echo "error: refusing to remove $resolved: not a wsurf-run-* directory" >&2; return 1 ;;
+    kl42surf-run-??????) ;;
+    *) echo "error: refusing to remove $resolved: not a kl42surf-run-* directory" >&2; return 1 ;;
   esac
   chmod -R u+w "$resolved" 2>/dev/null || true
   rm -rf -- "$resolved"

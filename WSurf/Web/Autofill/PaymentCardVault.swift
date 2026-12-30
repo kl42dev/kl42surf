@@ -48,12 +48,12 @@ actor PaymentCardVault {
         try storage.erase(service: service())
     }
 
-    private static let reason = String(localized: "Access your saved payment cards in WSurf.")
+    private static let reason = String(localized: "Access your saved payment cards in kl42 Surf.")
 
     /// The list's Keychain service, which tests and stage runs keep apart from the installed app's.
     func service() throws -> String {
         guard profileID != Profile.privateID else { throw PaymentCardError.privateBrowsing }
-        var namespace = "io.wsagency.wsurf.payment-cards"
+        var namespace = "dev.kl42.surf.payment-cards"
         if AppDatabase.isRunningTests {
             namespace += ".tests.\(ProcessInfo.processInfo.processIdentifier)"
         }

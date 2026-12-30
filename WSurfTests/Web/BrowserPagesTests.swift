@@ -230,7 +230,7 @@ struct BrowserPagesTests {
         let model = makeModel()
         let tab = model.newTab()
 
-        model.handleAddressInput("wsurf://settings")
+        model.handleAddressInput("kl42surf://settings")
 
         #expect(await waitUntil { tab.internalPage == .settings })
     }
@@ -787,7 +787,7 @@ struct SettingsRoutingTests {
     @Test func anAddressOutsideSettingsNamesNoCategory() {
         #expect(SystemPages.settingsCategory(of: BrowserTab.InternalPage.history.url) == nil)
         #expect(SystemPages.settingsCategory(of: "https://example.com/settings/appearance") == nil)
-        #expect(SystemPages.settingsCategory(of: "wsurf://settings/nonsense") == nil)
+        #expect(SystemPages.settingsCategory(of: "kl42surf://settings/nonsense") == nil)
     }
 
     @Test func backWalksFromOneSettingsPageToTheOneBefore() async {

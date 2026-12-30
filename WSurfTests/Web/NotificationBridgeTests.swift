@@ -66,7 +66,7 @@ struct NotificationBridgeTests {
         let state = (try? await page.evaluateJavaScript(js)) as? String ?? "<javascript-error>"
         let scripts = page.webKit?.configuration.userContentController.userScripts ?? []
         let registered = scripts.enumerated().map { index, script in
-            let hasBridge = script.source.contains("WSurf message handler unavailable")
+            let hasBridge = script.source.contains("kl42 Surf message handler unavailable")
             let hasNotification = script.source.contains("WSurfNotification")
             let kind = hasBridge && hasNotification
                 ? "notification-atomic"

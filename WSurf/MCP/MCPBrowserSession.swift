@@ -439,7 +439,7 @@ final class MCPBrowserSession: Identifiable {
     }
 
     nonisolated static let unreachableRefusal =
-        "This shared tab is in the background and WSurf could not keep it in its window. Use switchTab to show it."
+        "This shared tab is in the background and kl42 Surf could not keep it in its window. Use switchTab to show it."
 
     func encoded(_ value: Value) -> String {
         (try? JSONEncoder().encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"

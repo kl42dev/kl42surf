@@ -125,7 +125,7 @@ nonisolated extension CredentialExchangeCodec {
             accounts: accounts,
             formatVersion: format,
             exporterRelyingPartyIdentifier: RelyingPartyPolicy.vaultUnlockRelyingParty,
-            exporterDisplayName: "WSurf",
+            exporterDisplayName: "kl42 Surf",
             timestamp: Date()
         )
         guard try encodedSize(data) <= CredentialVaultLimits.liveBytes else { throw CredentialVaultError.oversized }

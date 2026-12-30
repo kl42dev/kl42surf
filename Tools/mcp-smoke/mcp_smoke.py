@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 WSurf Agency
 # SPDX-License-Identifier: MIT
-"""Attended smoke test for WSurf's MCP server, driven by a plain stdio MCP client.
+"""Attended smoke test for kl42 Surf's MCP server, driven by a plain stdio MCP client.
 
-Not part of any automated gate: it needs a running WSurf (a Stage Debug app) and a person who answers the access sheet once.
-It speaks MCP over the same `WSurf --mcp` relay a real client launches, so it checks the whole path: relay, socket, consent,
+Use a running kl42 Surf Stage Debug app and answer the access sheet once.
+The test uses the same `--mcp` relay as a real client. It checks the relay, socket, consent,
 page tools, development tools and shutdown. It adds no consent bypass.
 
-  python3 -I Tools/mcp-smoke/mcp_smoke.py --app /path/to/WSurf.app --stage-home "$stage_home"
+  python3 -I Tools/mcp-smoke/mcp_smoke.py --app "/path/to/kl42 Surf.app" --stage-home "$stage_home"
 
 Steps (see MCP.md, "Verify with a real client"): initialize, tools/list, requestAccess(development), listTabs, readPage,
 screenshotPage, getDevelopmentInfo, setViewport, emulateDevice(phone), startDiagnostics, readConsole, resetDevelopment, then EOF
@@ -88,7 +88,7 @@ def status(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--app", required=True, help="path to the Stage Debug WSurf.app")
+    parser.add_argument("--app", required=True, help="path to the Stage Debug kl42 Surf.app")
     parser.add_argument("--stage-home", required=True, help="the WSURF_STAGE_HOME the app was launched with")
     parser.add_argument("--engine", choices=["webkit", "chromium"], default="webkit", help="engine of the fixture tab")
     parser.add_argument("--timeout", type=int, default=180, help="seconds to wait for the access sheet to be answered")
@@ -101,7 +101,7 @@ def main():
     url = "http://127.0.0.1:%d/" % server.server_address[1]
 
     env = dict(os.environ, WSURF_STAGE="1", WSURF_STAGE_HOME=args.stage_home)
-    client = Client([os.path.join(args.app, "Contents/MacOS/WSurf"), "--mcp"], env)
+    client = Client([os.path.join(args.app, "Contents/MacOS/kl42 Surf"), "--mcp"], env)
     failures = []
 
     def step(name, ok, detail=""):
@@ -111,15 +111,15 @@ def main():
 
     try:
         init = client.request("initialize", {
-            "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "wsurf-smoke", "version": "1"}})
+            "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "kl42surf-smoke", "version": "1"}})
         client.send({"jsonrpc": "2.0", "method": "notifications/initialized"})
         step("initialize", "serverInfo" in init, init.get("serverInfo", {}).get("name", ""))
         tools = [tool["name"] for tool in client.request("tools/list")["tools"]]
         step("tools/list", len(tools) == EXPECTED_TOOLS, "%d tools" % len(tools))
 
-        print("\nOpen this address in the Stage WSurf window, then press Return here:\n  %s" % url)
+        print("\nOpen this address in the kl42 Surf Stage window, then press Return here:\n  %s" % url)
         input()
-        print("WSurf now shows an access sheet. Choose Allow Development.")
+        print("kl42 Surf now shows an access sheet. Choose Allow Development.")
         access = client.call("requestAccess", {"development": True}, timeout=args.timeout)
         step("requestAccess", not access.get("isError"), texts(access)[:80].replace("\n", " "))
         listed = client.call("listTabs")

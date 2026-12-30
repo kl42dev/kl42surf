@@ -8,7 +8,7 @@ import Testing
 @testable import WSurf
 
 /// D4-4b: windowless browsers in the Chromium service, driven over raw XPC (`ChromiumServiceClient`; WSurf's own client is D4-5).
-/// Pages come from a fixture server on 127.0.0.1. Like `ChromiumServiceHostTests`, every test needs `WSurf Chromium.xpc` (the OOP
+/// Pages come from a fixture server on 127.0.0.1. Like `ChromiumServiceHostTests`, every test needs `kl42 Surf Chromium.xpc` (the OOP
 /// lane: `Tools/run-chromium-oop-tests.sh ChromiumServiceBrowserTests`), is serialized, and ends by waiting for its service
 /// instance to leave. No frames are checked (D4-7), no input (phase 3), no geometry change (D4-9).
 @Suite(.serialized)
@@ -123,7 +123,7 @@ struct ChromiumServiceBrowserTests {
         for scheme in ["http", "https", "file", "about", "data", "blob", "chrome-extension", "HTTPS"] {
             #expect(CefRemote.allowsNavigation(to: try #require(URL(string: "\(scheme)://x/y"))), "\(scheme)")
         }
-        for url in ["chrome://version", "ftp://127.0.0.1/x", "view-source:https://x/", "javascript:alert(1)", "mailto:a@b", "x-wsurf://x"] {
+        for url in ["chrome://version", "ftp://127.0.0.1/x", "view-source:https://x/", "javascript:alert(1)", "mailto:a@b", "x-kl42surf://x"] {
             #expect(!CefRemote.allowsNavigation(to: try #require(URL(string: url))), "\(url)")
         }
     }
@@ -375,7 +375,7 @@ struct ChromiumServiceBrowserTests {
         let failed = try rig.client.createBrowser(1, url: rig.url("/one"), context: "profile", debug: CefRemote.DebugCreate.fail)
         #expect(!failed.bool(CefRemote.Key.success))
         #expect(!failed.string(CefRemote.Key.error).isEmpty)
-        #expect(rig.client.waitEvent(CefRemote.Event.browserClosed) { $0.browser == 1 } != nil, "WSurf hears that there will be no browser")
+        #expect(rig.client.waitEvent(CefRemote.Event.browserClosed) { $0.browser == 1 } != nil, "kl42 Surf hears that there will be no browser")
         let stats = try rig.client.waitStats { $0.int(CefRemote.Key.browserObjects) == 0 && $0.int(CefRemote.Key.handlerSets) == 0 }
         #expect(stats.int(CefRemote.Key.count) == 0, "the failed browser is not left open")
         #expect(stats.int(CefRemote.Key.browserObjects) == 0, "the browser of a failed creation is freed")
@@ -396,7 +396,7 @@ struct ChromiumServiceBrowserTests {
         #expect(!refused.bool(CefRemote.Key.success))
         #expect(refused.string(CefRemote.Key.error) == "a browser with this id is open")
         // Events and the reply travel in order on one connection: a `browser.closed` the refusal had sent is here already.
-        #expect(rig.client.events(CefRemote.Event.browserClosed).isEmpty, "WSurf is not told that the open browser closed")
+        #expect(rig.client.events(CefRemote.Event.browserClosed).isEmpty, "kl42 Surf is not told that the open browser closed")
         let stats = try rig.client.stats()
         #expect(stats.int(CefRemote.Key.count) == 1 && stats.int(CefRemote.Key.browserObjects) == 1 && stats.int(CefRemote.Key.handlerSets) == 1)
         // It is the same browser, still working: a load goes through and is its own.
@@ -445,7 +445,7 @@ struct ChromiumServiceBrowserTests {
         while rig.client.questionsAsked == asked, Date() < deadline {
             usleep(10_000)
         }
-        #expect(rig.client.questionsAsked > asked, "the service asks WSurf before it navigates")
+        #expect(rig.client.questionsAsked > asked, "the service asks kl42 Surf before it navigates")
         // The service's main thread waits for the answer, so a request sent now is served only when the wait ends: its round
         // trip is the length of the wait, which the plan caps at one second.
         let began = Date()

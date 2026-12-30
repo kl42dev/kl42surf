@@ -91,7 +91,7 @@ extension MCPBrowserSession {
             return result(.stale, "That dialog is not open any more. Call handleDialog without a dialogID to see what is open.")
         }
         guard !dialog.userMustAnswer else {
-            return result(.denied, "The user has to answer this dialog in WSurf. Say what is waiting for them and stop.",
+            return result(.denied, "The user has to answer this dialog in kl42 Surf. Say what is waiting for them and stop.",
                           ["code": MCPFailureCode.waitingForUser.value])
         }
         let accepted = action == "accept"

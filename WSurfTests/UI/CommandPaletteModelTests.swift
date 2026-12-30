@@ -595,7 +595,7 @@ struct CommandPaletteModelTests {
             (.findPrevious, "Find Previous", "⇧⌘G"),
             (.minimizeWindow, "Minimize", "⌘M"),
             (.closeWindow, "Close Window", "⇧⌘W"),
-            (.quitWSurf, "Quit WSurf", "⌘Q"),
+            (.quitWSurf, "Quit kl42 Surf", "⌘Q"),
         ]
         for (action, title, shortcut) in expected {
             let command = byID["action-\(action.rawValue)"]

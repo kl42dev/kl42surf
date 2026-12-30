@@ -8,7 +8,7 @@ import IOSurface
 import os
 @preconcurrency import XPC
 
-// D4 (out-of-process Chromium), phase 2, PR D4-5: WSurf's side of the connection to `WSurf Chromium.xpc`.
+// D4 (out-of-process Chromium), phase 2, PR D4-5: WSurf's side of the connection to `kl42 Surf Chromium.xpc`.
 //
 // - `ChromiumOOP` decides, once per process, whether Chromium runs in the service or in WSurf, and refuses the other path after.
 // - `ChromiumRemote` owns the connections (control on the main queue, input, frames on the frame sink's queue), the hello, the
@@ -50,7 +50,7 @@ nonisolated enum ChromiumOOP {
 
     /// The process's latch.
     static let latch = Latch()
-    static let log = Logger(subsystem: "io.wsagency.wsurf", category: "chromium-oop")
+    static let log = Logger(subsystem: "dev.kl42.surf", category: "chromium-oop")
 
     /// Whether the out-of-process path may be used: only in DEBUG (Release is the constant `false`, until the owner's signing PR),
     /// only if asked for (the environment variable `WSURF_CHROMIUM_OOP`, or a test's override, which wins over it), only in a test
@@ -253,7 +253,7 @@ final class ChromiumRemote {
     var onStateChange: ((ServiceState) -> Void)?
 
     init(
-        serviceName: String = (Bundle.main.bundleIdentifier ?? "io.wsagency.wsurf") + CefRemote.serviceSuffix,
+        serviceName: String = (Bundle.main.bundleIdentifier ?? "dev.kl42.surf") + CefRemote.serviceSuffix,
         sink: ChromiumFrameSink = ChromiumFrameSink(),
         root: @escaping () -> URL = { ChromiumRuntime.shared.rootDirectory },
         linger: Double? = nil,

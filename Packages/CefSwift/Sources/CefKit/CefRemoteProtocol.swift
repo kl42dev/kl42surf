@@ -5,7 +5,7 @@ import Foundation
 import XPC
 
 // D4 (out-of-process Chromium), phase 2: the vocabulary between WSurf and the Chromium service
-// (`WSurf.app/Contents/XPCServices/WSurf Chromium.xpc`). Both sides compile this file: WSurf through CefKit, the service as a
+// (`kl42 Surf.app/Contents/XPCServices/kl42 Surf Chromium.xpc`). Both sides compile this file: WSurf through CefKit, the service as a
 // CefKit client. Messages are libxpc dictionaries. Every message has an `op`; messages about one browser carry its `bid`,
 // which WSurf assigns. WSurf never waits on the service: it sends, and the service answers with events on the same
 // connection, in the order it produced them.
@@ -572,7 +572,7 @@ extension CefRemoteMessage {
         set(CefRemote.Key.success, false)
         set(CefRemote.Key.protocolVersion, CefRemote.protocolVersion)
         if case let .mismatch(theirs) = check {
-            set(CefRemote.Key.error, "Chromium service speaks protocol \(CefRemote.protocolVersion), WSurf speaks \(theirs).")
+            set(CefRemote.Key.error, "Chromium service speaks protocol \(CefRemote.protocolVersion), kl42 Surf speaks \(theirs).")
         }
     }
 }

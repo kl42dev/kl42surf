@@ -20,7 +20,7 @@ struct SecretClipboardTests {
         private(set) var calls: [String] = []
 
         init() {
-            inner = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.secret.\(UUID().uuidString)"))
+            inner = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.secret.\(UUID().uuidString)"))
         }
 
         var changeCount: Int {

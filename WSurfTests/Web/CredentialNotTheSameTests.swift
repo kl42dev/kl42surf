@@ -153,7 +153,7 @@ struct CredentialNotTheSameTests {
         let profile: Profile
         let vault: FixtureVault
         let model: CredentialSettingsModel
-        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
 
         @MainActor init() async throws {
             let profile = Profile(id: UUID(), name: "Not the same", symbol: "key", color: .blue)
@@ -203,7 +203,7 @@ struct CredentialNotTheSameTests {
             f.vault.manager.lock(reason: .manual)
             try await VaultManagerFixture.unlock(f.vault)
             let relaunched = CredentialSettingsModel(
-                profile: f.profile, pasteboard: NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)")),
+                profile: f.profile, pasteboard: NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)")),
                 manager: f.vault.manager
             )
             await relaunched.load()

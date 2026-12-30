@@ -17,7 +17,7 @@ nonisolated enum StageMode {
     static let home: URL? = {
         guard isActive else { return nil }
         let path = ProcessInfo.processInfo.environment["WSURF_STAGE_HOME"]
-            ?? NSTemporaryDirectory() + "wsurf-stage/home"
+            ?? NSTemporaryDirectory() + "kl42surf-stage/home"
         return URL(filePath: path, directoryHint: .isDirectory)
     }()
 
@@ -27,7 +27,7 @@ nonisolated enum StageMode {
     }
 
     static func defaultsSuiteName(for home: URL) -> String {
-        "io.wsagency.wsurf.stage.\(identity(for: home))"
+        "dev.kl42.surf.stage.\(identity(for: home))"
     }
 
     static func defaults(for home: URL) -> UserDefaults {

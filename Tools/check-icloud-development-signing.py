@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 WSurf Agency
 # SPDX-License-Identifier: MIT
 
-"""Prepare or verify WSurf host entitlements for an Apple Development CloudKit build."""
+"""Prepare or verify kl42 Surf host entitlements for an Apple Development CloudKit build."""
 
 import argparse
 import datetime
@@ -13,9 +13,9 @@ import sys
 from pathlib import Path
 
 
-HOST = "io.wsagency.wsurf"
+HOST = "dev.kl42.surf"
 EXCHANGE = HOST + ".CredentialExchange"
-TEAM = "5X68L55TNU"
+TEAM = "Z6TMX9BK5Y"
 BASE = Path(__file__).resolve().parents[1] / "WSurf/WSurf.entitlements"
 PREFIX = "com.apple.developer."
 SERVICES = PREFIX + "icloud-services"
@@ -26,7 +26,7 @@ PROVIDER = PREFIX + "authentication-services.autofill-credential-provider"
 GROUPS = "keychain-access-groups"
 TEAM_KEY = PREFIX + "team-identifier"
 CLOUD = {
-    CONTAINERS: ["iCloud.io.wsagency.wsurf"],
+    CONTAINERS: ["iCloud.dev.kl42.surf"],
     SERVICES: ["CloudKit"],
     PREFIX + "icloud-container-environment": "Development",
     PREFIX + "aps-environment": "development",
@@ -49,7 +49,7 @@ def profile_prefix(profile, bundle_id):
     if profile["ExpirationDate"].replace(tzinfo=datetime.timezone.utc) <= datetime.datetime.now(datetime.timezone.utc):
         raise ValueError(f"the profile for {bundle_id} has expired")
     if profile.get("TeamIdentifier") != [TEAM] or grants.get(TEAM_KEY) != TEAM or not profile.get("DeveloperCertificates"):
-        raise ValueError(f"the profile for {bundle_id} needs the WSurf team and a signing certificate")
+        raise ValueError(f"the profile for {bundle_id} needs the Nosco team and a signing certificate")
     if grants.get(PROVIDER) is not True:
         raise ValueError(f"the profile for {bundle_id} must grant {PROVIDER}")
     for prefix in profile["ApplicationIdentifierPrefix"]:
@@ -65,7 +65,7 @@ def values(value):
 
 
 def required_host_claims(prefix):
-    return {GROUPS: [f"{prefix}.{HOST}"], DOMAINS: ["webcredentials:wsurf.app"], PROVIDER: True, **CLOUD}
+    return {GROUPS: [f"{prefix}.{HOST}"], DOMAINS: ["webcredentials:kl42.dev"], PROVIDER: True, **CLOUD}
 
 
 def check_host_profile(profile):
@@ -159,9 +159,9 @@ def main():
             sys.stdout.buffer.write(plistlib.dumps(development_entitlements(base, read_profile(args.profile))))
         else:
             verify(args.app, args.profile_uuid)
-            print("Verified Apple Development signing for iCloud.io.wsagency.wsurf.")
+            print("Verified Apple Development signing for iCloud.dev.kl42.surf.")
     except (OSError, subprocess.CalledProcessError, KeyError, ValueError, plistlib.InvalidFileException) as error:
-        parser.exit(1, f"WSurf development signing: {error}\n")
+        parser.exit(1, f"kl42 Surf development signing: {error}\n")
 
 
 if __name__ == "__main__":

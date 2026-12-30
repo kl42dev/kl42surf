@@ -678,14 +678,14 @@ struct StoreInstallButton: View {
         default:
             if manager.isInstalled(id) {
                 label(symbol: "checkmark", text: "Installed", tint: .secondary)
-                    .help("Already installed in WSurf")
+                    .help("Already installed in kl42 Surf")
             } else {
                 Button { Task { await manager.install(id: id, from: store) } } label: {
                     label(symbol: "arrow.down.circle.fill", text: "Install", tint: Theme.accent, textTint: Theme.accentText)
                 }
                 .buttonStyle(.plain)
                 .onHover { hovering = $0 }
-                .help("Install this extension in WSurf")
+                .help("Install this extension in kl42 Surf")
             }
         }
     }

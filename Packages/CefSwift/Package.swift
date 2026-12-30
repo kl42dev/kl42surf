@@ -13,7 +13,7 @@ let package = Package(
         .library(name: "CefKit", targets: ["CefKit"]),
         .library(name: "CefSwiftUI", targets: ["CefSwiftUI"]),
         .executable(name: "cef-helper", targets: ["cef-helper"]),
-        // WSurf patch 3 (D4): the out-of-process Chromium service. Tools/embed-chromium.sh assembles it into WSurf Chromium.xpc,
+        // WSurf patch 3 (D4): the out-of-process Chromium service. Tools/embed-chromium.sh assembles it into kl42 Surf Chromium.xpc,
         // and only for a build with WSURF_CHROMIUM_OOP_BUILD=YES.
         .executable(name: "wsurf-chromium-service", targets: ["wsurf-chromium-service"]),
         .plugin(name: "CefPlugin", targets: ["CefPlugin"]),

@@ -216,7 +216,7 @@ struct MCPVisibilityTests {
 
     @Test func stopDisconnectsCancelsAndReleasesLeases() async throws {
         let server = try await HTTPFixtureServer.start(routes: ["/": .html(Self.page)])
-        let directory = "/tmp/wsurf-mcp-stop-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-stop-\(UUID().uuidString)"
         let endpoint = directory + "/browser.sock"
         let app = try await listeningApp(endpoint)
         let first = window(in: app)
@@ -298,7 +298,7 @@ struct MCPVisibilityTests {
 
     @Test func takingOverATabEndsOnlyThatTabsAccessAndItsRunningCall() async throws {
         let server = try await HTTPFixtureServer.start(routes: ["/": .html(Self.page)])
-        let directory = "/tmp/wsurf-mcp-takeover-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-takeover-\(UUID().uuidString)"
         let endpoint = directory + "/browser.sock"
         let app = try await listeningApp(endpoint)
         let first = window(in: app)
@@ -363,7 +363,7 @@ struct MCPVisibilityTests {
 
     @Test func stoppingFromATabEndsOnlyTheAppsThatHoldIt() async throws {
         let server = try await HTTPFixtureServer.start(routes: ["/": .html(Self.page)])
-        let directory = "/tmp/wsurf-mcp-tabstop-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-tabstop-\(UUID().uuidString)"
         let endpoint = directory + "/browser.sock"
         let app = try await listeningApp(endpoint)
         let first = window(in: app)
@@ -402,7 +402,7 @@ struct MCPVisibilityTests {
     }
 
     @Test func stopOnlyAffectsThatWindowsConnections() async throws {
-        let directory = "/tmp/wsurf-mcp-stop-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-stop-\(UUID().uuidString)"
         let endpoint = directory + "/browser.sock"
         let app = try await listeningApp(endpoint)
         let first = window(in: app)

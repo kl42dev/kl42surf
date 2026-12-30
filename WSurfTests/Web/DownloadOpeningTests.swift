@@ -22,7 +22,7 @@ struct DownloadOpeningTests {
             urlsForApplications: { _ in apps },
             urlForApplication: { _ in preferred },
             open: opened,
-            ownApplication: app("WSurf")
+            ownApplication: app("kl42 Surf")
         )
     }
 
@@ -59,7 +59,7 @@ struct DownloadOpeningTests {
     }
 
     @Test func openWithLeavesOutWSurfItself() {
-        let apps = workspace(apps: [app("WSurf"), app("Safari")], preferred: app("WSurf"))
+        let apps = workspace(apps: [app("kl42 Surf"), app("Safari")], preferred: app("kl42 Surf"))
             .applications(toOpen: URL(fileURLWithPath: "/tmp/page.html"))
 
         #expect(apps.map(\.name) == ["Safari"])
@@ -115,7 +115,7 @@ struct DownloadOpeningTests {
 
     @Test(arguments: [
         "page.html", "page.htm", "PAGE.HTML", "page.xhtml", "logo.svg", "LOGO.SVG", "logo.svgz",
-        "archive.zip", "installer.dmg", "WSurf.app", "movie.mp4", "song.mp3", "letter.docx", "sheet.xlsx",
+        "archive.zip", "installer.dmg", "kl42 Surf.app", "movie.mp4", "song.mp3", "letter.docx", "sheet.xlsx",
         "notes.md", "main.swift", "data.json", "photo.heic", "scan.tiff", "setup.pkg", "run.sh", "Download", "",
     ])
     func scriptableAndOtherTypesAreLeftToOtherApps(_ name: String) {
@@ -183,7 +183,7 @@ struct DownloadOpeningTests {
         var values = URLResourceValues()
         values.quarantineProperties = [
             kLSQuarantineTypeKey as String: kLSQuarantineTypeWebDownload,
-            kLSQuarantineAgentNameKey as String: "WSurf",
+            kLSQuarantineAgentNameKey as String: "kl42 Surf",
         ]
         try file.setResourceValues(values)
 
@@ -192,7 +192,7 @@ struct DownloadOpeningTests {
         _ = workspace(apps: [app("Preview")], preferred: app("Preview")).applications(toOpen: file)
 
         let kept = try file.resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties
-        #expect(kept?[kLSQuarantineAgentNameKey as String] as? String == "WSurf")
+        #expect(kept?[kLSQuarantineAgentNameKey as String] as? String == "kl42 Surf")
         #expect(kept?[kLSQuarantineTypeKey as String] as? String == kLSQuarantineTypeWebDownload as String)
     }
 }

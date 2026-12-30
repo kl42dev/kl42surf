@@ -27,7 +27,7 @@ final class OpenAIMCPOAuthSession: NSObject, ASWebAuthenticationPresentationCont
             try Task.checkCancellation()
             return try await withCheckedThrowingContinuation { continuation in
                 self.continuation = continuation
-                let session = ASWebAuthenticationSession(url: url, callback: .customScheme("io.wsagency.wsurf.oauth")) { @Sendable [weak self] callback, _ in
+                let session = ASWebAuthenticationSession(url: url, callback: .customScheme("dev.kl42.surf.oauth")) { @Sendable [weak self] callback, _ in
                     Task { @MainActor in
                         if let callback {
                             self?.finish(.success(callback), id: id)

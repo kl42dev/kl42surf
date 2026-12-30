@@ -124,7 +124,7 @@ nonisolated enum PaymentCardError: Error, LocalizedError {
         case .tooLarge:
             String(localized: "This export is too large. Unzip it and choose PaymentCards.json.")
         case .keychain:
-            String(localized: "WSurf couldn’t unlock or save your cards in Keychain. Try again in a signed build.")
+            String(localized: "kl42 Surf couldn’t unlock or save your cards in Keychain. Try again in a signed build.")
         case .privateBrowsing:
             String(localized: "Saved payment cards aren’t available in Private Browsing.")
         case .changedPage:

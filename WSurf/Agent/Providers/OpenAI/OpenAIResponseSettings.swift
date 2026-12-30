@@ -76,7 +76,7 @@ nonisolated enum OpenAISettingsError: LocalizedError {
         case .managedField:
             String(
                 localized:
-                    "WSurf manages model, input, instructions, tools, output limits, storage, service tier, and continuation fields. Use the controls for these settings."
+                    "kl42 Surf manages model, input, instructions, tools, output limits, storage, service tier, and continuation fields. Use the controls for these settings."
             )
         case .invalidInclude:
             String(localized: "The include option must be an array of strings.")

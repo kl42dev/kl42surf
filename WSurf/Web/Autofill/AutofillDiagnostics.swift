@@ -25,7 +25,7 @@ nonisolated enum AutofillDiagnostics {
         case frameNotTrusted, menuNotEditable, menuNotOffered
     }
 
-    private static let log = Logger(subsystem: "io.wsagency.wsurf", category: "autofill")
+    private static let log = Logger(subsystem: "dev.kl42.surf", category: "autofill")
     private static let limiter = OSAllocatedUnfairLock(initialState: RefusalLimiter())
 
     /// Why `offerOrigin` gave no dropdown, in the order it checks, or nil when nothing refuses. Mirrors that guard chain; the inputs are

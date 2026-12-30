@@ -53,7 +53,7 @@ enum MCPAccessConsent {
         guard !pages.isEmpty else {
             return Sheet(
                 title: String(localized: "No Tab Available to Share"),
-                message: String(localized: "Open a webpage in WSurf, then ask \(name) to try again."),
+                message: String(localized: "Open a webpage in kl42 Surf, then ask \(name) to try again."),
                 buttons: [.init(title: String(localized: "OK"), access: nil, isEscape: false)])
         }
         let names = pages.map { page in
@@ -230,14 +230,14 @@ enum MCPAccessConsent {
 
         var parts: [String] = []
         if hasSavedLogin {
-            parts.append(String(localized: "\(name) asked to sign in to \(host) using your saved WSurf Vault login. Passwords are never shown to \(name)."))
+            parts.append(String(localized: "\(name) asked to sign in to \(host) using your saved kl42 Surf Vault login. Passwords are never shown to \(name)."))
             if accounts.count == 1, !accounts[0].label.isEmpty {
                 parts.append(String(localized: "Saved account: \(accounts[0].label)"))
             } else if accounts.count > 1 {
                 parts.append(String(localized: "Choose a saved account to fill:"))
             }
         } else {
-            parts.append(String(localized: "\(name) asked you to sign in to \(host). No saved WSurf Vault login is available for this website."))
+            parts.append(String(localized: "\(name) asked you to sign in to \(host). No saved kl42 Surf Vault login is available for this website."))
         }
         if let cleanedReason {
             parts.append(String(localized: "Reason from \(name): \(cleanedReason)"))

@@ -59,7 +59,7 @@ struct ProviderKeySyncSection: View {
             ) {
                 DetailRow(
                     title: "Share saved keys with iCloud Keychain",
-                    caption: "Choose an AI provider and share the API key saved for its endpoint in WSurf on this Mac. Each Mac keeps its local key."
+                    caption: "Choose an AI provider and share the API key saved for its endpoint in kl42 Surf on this Mac. Each Mac keeps its local key."
                 ) {
                     SettingsToggle(Binding(get: { enabled }, set: { next in
                         guard !next || (account != nil && account == keys.accountContext) else { return }

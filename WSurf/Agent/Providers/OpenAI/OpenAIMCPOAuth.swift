@@ -12,7 +12,7 @@ nonisolated struct OpenAIMCPOAuthConfiguration: Codable, Equatable, Sendable {
     var clientID: String
     var scope: String
     var resource: String = ""
-    static let redirect = "io.wsagency.wsurf.oauth://callback"
+    static let redirect = "dev.kl42.surf.oauth://callback"
 
     func validate() throws {
         _ = try Self.https(issuer)
@@ -117,7 +117,7 @@ nonisolated struct OpenAIMCPOAuthAttempt: Sendable {
 
     func exchangeFields(callback: URL) throws -> [String: String] {
         guard let url = URLComponents(url: callback, resolvingAgainstBaseURL: false), url.fragment == nil,
-              url.scheme == "io.wsagency.wsurf.oauth", url.host == "callback", url.path.isEmpty,
+              url.scheme == "dev.kl42.surf.oauth", url.host == "callback", url.path.isEmpty,
               url.user == nil, url.password == nil, url.port == nil else { throw OpenAIMCPOAuthFailure.callback }
         let items = url.queryItems ?? []
         guard Set(items.map(\.name)).count == items.count else { throw OpenAIMCPOAuthFailure.callback }

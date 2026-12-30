@@ -75,7 +75,7 @@ struct FileAccessScopeTests {
         ))
         // Not the temporary directory: WebKit's web content process may read all of that, which would hide the scope under test.
         let caches = try FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        let folder = caches.appendingPathComponent("io.wsagency.wsurf.tests/Probe Site \(UUID().uuidString)", isDirectory: true)
+        let folder = caches.appendingPathComponent("dev.kl42.surf.tests/Probe Site \(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: folder.appendingPathComponent("img"), withIntermediateDirectories: true)
         let site = Site(folder: folder)
         let html = "<!doctype html><title>Probe</title><script>\(Self.imageProbe)\n\(Self.styleProbe)</script>"

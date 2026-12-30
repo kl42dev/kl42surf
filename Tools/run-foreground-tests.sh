@@ -28,7 +28,7 @@ export WSURF_BUNDLE_ID_SUFFIX
 . Tools/disk-hygiene.sh
 wsurf_preflight_disk_guard || exit 2
 wsurf_setup_run_tmpdir
-trap 'wsurf_exit_cleanup "io.wsagency.wsurf$WSURF_BUNDLE_ID_SUFFIX"' EXIT
+trap 'wsurf_exit_cleanup "dev.kl42.surf$WSURF_BUNDLE_ID_SUFFIX"' EXIT
 derived=${WSURF_DERIVED_DATA:-build/DD}
 lock=${WSURF_NATIVE_LOCK:-}
 

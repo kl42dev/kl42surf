@@ -60,7 +60,7 @@ struct ChromiumServiceHardeningTests {
             #expect(Set(request.keys).subtracting(kept.keys) == refusedNames, "\(request)")
             #expect(CefRemoteSwitches.refused(wire: kept.mapValues { $0 ?? "" }).isEmpty, "\(request)")
         }
-        #expect(ChromiumRuntime.extraCommandLineSwitches == CefRemoteSwitches.allowed, "WSurf's in-process list is the shared one")
+        #expect(ChromiumRuntime.extraCommandLineSwitches == CefRemoteSwitches.allowed, "kl42 Surf's in-process list is the shared one")
     }
 
     @Test
@@ -491,13 +491,15 @@ struct ChromiumServiceHardeningTests {
 
     @Test
     func aRootMustBeStrictlyBelowOneOfWSurfsFolders() {
-        let bases = ["/Users/someone/Library/Application Support/WSurf", "/private/var/folders/ab/cd/T"]
-        #expect(CefRemoteRoot.isAllowed("/Users/someone/Library/Application Support/WSurf/Chromium", bases: bases))
-        #expect(CefRemoteRoot.isAllowed("/private/var/folders/ab/cd/T/wsurf-stage/home/Chromium", bases: bases))
-        #expect(!CefRemoteRoot.isAllowed("/Users/someone/Library/Application Support/WSurf", bases: bases), "the base itself is not a root")
+        #expect(CefRemoteRoot.supportFolderName == "kl42 Surf")
+        let bases = ["/Users/someone/Library/Application Support/\(CefRemoteRoot.supportFolderName)", "/private/var/folders/ab/cd/T"]
+        #expect(!CefRemoteRoot.isAllowed("/Users/someone/Library/Application Support/WSurf/Chromium", bases: bases))
+        #expect(CefRemoteRoot.isAllowed("/Users/someone/Library/Application Support/kl42 Surf/Chromium", bases: bases))
+        #expect(CefRemoteRoot.isAllowed("/private/var/folders/ab/cd/T/kl42surf-stage/home/Chromium", bases: bases))
+        #expect(!CefRemoteRoot.isAllowed("/Users/someone/Library/Application Support/kl42 Surf", bases: bases), "the base itself is not a root")
         #expect(!CefRemoteRoot.isAllowed("/private/var/folders/ab/cd/T", bases: bases))
         #expect(!CefRemoteRoot.isAllowed("/private/var/folders/ab/cd/Tx/root", bases: bases), "component by component")
-        #expect(!CefRemoteRoot.isAllowed("/Users/someone/Library/Application Support/WSurf-other/root", bases: bases))
+        #expect(!CefRemoteRoot.isAllowed("/Users/someone/Library/Application Support/kl42 Surf-other/root", bases: bases))
         #expect(!CefRemoteRoot.isAllowed("/Users/someone", bases: bases))
         #expect(!CefRemoteRoot.isAllowed("/", bases: bases))
         #expect(!CefRemoteRoot.isAllowed("/private/tmp/root", bases: bases))
@@ -536,13 +538,13 @@ struct ChromiumServiceHardeningTests {
         // The first one is harmless on purpose: a service that wrongly took it would start Chromium with it, and the cases after it
         // (no sandbox, a debugging port) would then find CEF already up and start nothing.
         let refused: [(String, [String: String?])] = [
-            ("a switch WSurf does not have", ["wsurf-d4-20-not-a-switch": nil]),
+            ("a switch kl42 Surf does not have", ["wsurf-d4-20-not-a-switch": nil]),
             ("no-sandbox", ["no-sandbox": nil]),
             ("a debugging port", ["remote-debugging-port": "9222"]),
             ("web security off", ["disable-web-security": nil]),
             ("file access", ["allow-file-access-from-files": nil]),
-            ("a WSurf switch with another value", ["disable-chrome-login-prompt": "1"]),
-            ("WSurf's switches and one more", ["disable-chrome-login-prompt": nil, "user-data-dir": "/tmp/elsewhere"]),
+            ("a kl42 Surf switch with another value", ["disable-chrome-login-prompt": "1"]),
+            ("kl42 Surf's switches and one more", ["disable-chrome-login-prompt": nil, "user-data-dir": "/tmp/elsewhere"]),
         ]
         for (name, switches) in refused {
             let reply = try client.call(Self.hello(client, switches: switches), timeout: Self.helloTimeout)
@@ -742,8 +744,8 @@ struct ChromiumServiceHardeningTests {
         #expect(again.bool(CefRemote.Key.success), "a repeat of the same hello is answered ok: \(again.string(CefRemote.Key.error))")
         // After CEF is up, a hello with a switch that is not WSurf's is refused as the first one would be (it was ok'd before).
         let bad = try client.call(Self.hello(client, switches: ["no-sandbox": nil]), timeout: Self.helloTimeout)
-        #expect(!bad.bool(CefRemote.Key.success), "a second hello with a switch that is not WSurf's must be refused")
-        #expect(bad.string(CefRemote.Key.error).contains("not WSurf's own"), "refused for the switch itself, not only for differing: \(bad.string(CefRemote.Key.error))")
+        #expect(!bad.bool(CefRemote.Key.success), "a second hello with a switch that is not kl42 Surf's must be refused")
+        #expect(bad.string(CefRemote.Key.error).contains("not kl42 Surf's own"), "refused for the switch itself, not only for differing: \(bad.string(CefRemote.Key.error))")
         // So is one that is allowed by itself and is not what CEF was started with: other switches, another root, another log.
         let fewer = try client.call(Self.hello(client), timeout: Self.helloTimeout)
         #expect(!fewer.bool(CefRemote.Key.success), "other switches than CEF was started with")
@@ -781,7 +783,7 @@ struct ChromiumServiceHardeningTests {
         defer { try? FileManager.default.removeItem(at: outside) }
         let temporary = try #require(realpath(NSTemporaryDirectory(), nil).map { String(cString: $0) })
         let candidates: [(String, String)] = [
-            ("a canonical folder outside WSurf's own", outside.path),
+            ("a canonical folder outside kl42 Surf's own", outside.path),
             ("the temporary folder itself", temporary),
             ("the root of the disk", "/"),
             ("the home folder", NSHomeDirectory()),
@@ -789,7 +791,7 @@ struct ChromiumServiceHardeningTests {
         for (name, root) in candidates {
             let reply = try client.call(Self.hello(client, root: root), timeout: Self.helloTimeout)
             #expect(!reply.bool(CefRemote.Key.success), "\(name) (\(root)) must be refused")
-            #expect(reply.string(CefRemote.Key.error).contains("below WSurf"), "\(name): \(reply.string(CefRemote.Key.error))")
+            #expect(reply.string(CefRemote.Key.error).contains("below kl42 Surf"), "\(name): \(reply.string(CefRemote.Key.error))")
             #expect(!(try client.stats()).bool(CefRemote.Key.started), "\(name): a refused hello starts no CEF")
         }
         #expect(try FileManager.default.contentsOfDirectory(atPath: outside.path).isEmpty, "nothing was made in the folder that was refused")
@@ -837,7 +839,7 @@ struct ChromiumServiceHardeningTests {
         let refused = CefRemoteMessage(CefRemote.Op.debugExitOnHello)
         refused.set(CefRemote.Key.rootPath, outside.path)
         refused.set(CefRemote.Key.count, 1)
-        #expect(!(try client.call(refused)).bool(CefRemote.Key.success), "a root outside WSurf's folders gets no marker")
+        #expect(!(try client.call(refused)).bool(CefRemote.Key.success), "a root outside kl42 Surf's folders gets no marker")
         #expect(!FileManager.default.fileExists(atPath: outside.appending(path: ".debug-exit-on-hello").path))
         let relative = CefRemoteMessage(CefRemote.Op.debugExitOnHello)
         relative.set(CefRemote.Key.rootPath, "relative/folder")
@@ -854,7 +856,7 @@ struct ChromiumServiceHardeningTests {
     func theServiceTheLaneBuiltHasTheDebugOpsTheStringsCheckLooksFor() throws {
         // The other half of the strings check, on the real thing: this service is built with the ops (the tests above need them),
         // so the check must see them. The same check on the service built without them is the lane's second build.
-        let executable = ChromiumServiceBundle.url.appending(path: "Contents/MacOS/WSurf Chromium")
+        let executable = ChromiumServiceBundle.url.appending(path: "Contents/MacOS/kl42 Surf Chromium")
         let run = try Self.runChecker(["--expect-debug", executable.path])
         #expect(run.status == 0, "\(run.output)")
         let plain = try Self.runChecker([executable.path])

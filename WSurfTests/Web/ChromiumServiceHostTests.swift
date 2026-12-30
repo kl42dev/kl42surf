@@ -13,7 +13,7 @@ import XPC
 /// D4-4a: the Chromium service's host, driven over raw XPC with `CefRemoteMessage`. No WSurf client code is involved (that is
 /// D4-5), and no browser is created (D4-4b): the lifecycle is exercised with the service's DEBUG stub browsers.
 ///
-/// Every test needs `WSurf Chromium.xpc`, which only a build with `WSURF_CHROMIUM_OOP_BUILD=YES` has
+/// Every test needs `kl42 Surf Chromium.xpc`, which only a build with `WSURF_CHROMIUM_OOP_BUILD=YES` has
 /// (`Tools/run-chromium-oop-tests.sh ChromiumServiceHostTests`), so each is gated on `ChromiumServiceBundle.isPresent`. All the
 /// connections of this host reach one service instance (JoinExistingSession), so the suite is serialized and each test ends
 /// by waiting for that instance to leave, which gives the next test a fresh one. Each test gets its own temporary root, and

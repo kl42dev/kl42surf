@@ -78,7 +78,7 @@ struct SiteMenuTests {
     @Test func pagesThatAreNotWebsitesShowNothing() async {
         await withSiteSetting {
             let addresses = [
-                "about:blank", "file:///Users/someone/secret.html", "data:text/html,hi", "wsurf://settings",
+                "about:blank", "file:///Users/someone/secret.html", "data:text/html,hi", "kl42surf://settings",
                 "javascript:alert(1)", "not a url", "",
             ]
             for address in addresses {

@@ -23,7 +23,7 @@ enum DebugOps {
     static let debugAbort = "debug.abort: the service ends itself with SIGKILL"
     static let debugStats = "debug.stats: the service answers with its live counts"
     static let debugExitOnHello = "debug.exitOnHello: the next hellos end the service"
-    static let debugAskHost = "debug.askHost: the service asks WSurf a question"
+    static let debugAskHost = "debug.askHost: the service asks kl42 Surf a question"
     static let debugMemoryPressure = "debug.memoryPressure: the pressure handler runs"
     static let debugStubBrowser = "debug.stubBrowser: a stub browser is registered"
     static let debugHangExit = "debug.hangExit: the main thread blocks after the exit begins"

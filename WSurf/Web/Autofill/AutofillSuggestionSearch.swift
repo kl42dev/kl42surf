@@ -229,13 +229,22 @@ nonisolated extension AutofillSuggestionSearch.KeyInput {
 
 /// Tracks a physical key from its consumed down through release, even if the dropdown closes in between.
 nonisolated struct AutofillSearchKeyHolds {
-    private var owners: [UInt16: UUID] = [:]
+    private enum Owner {
+        case list(UUID)
+        case disclosure
+    }
+
+    private var owners: [UInt16: Owner] = [:]
     var isEmpty: Bool {
         owners.isEmpty
     }
 
     mutating func hold(_ key: UInt16, presentation: UUID) {
-        owners[key] = presentation
+        owners[key] = .list(presentation)
+    }
+
+    mutating func holdDisclosure(_ key: UInt16) {
+        owners[key] = .disclosure
     }
 
     mutating func release(_ key: UInt16) -> Bool {
@@ -247,7 +256,14 @@ nonisolated struct AutofillSearchKeyHolds {
             _ = release(key)
             return false
         }
-        return owners[key].map { $0 != presentation } ?? false
+        switch owners[key] {
+        case .list(let owner):
+            return owner != presentation
+        case .disclosure:
+            return true
+        case nil:
+            return false
+        }
     }
 
     mutating func reset() {
@@ -257,7 +273,55 @@ nonisolated struct AutofillSearchKeyHolds {
 
 final class AutofillSuggestionPanel: NSPanel {
     /// When the panel appeared (`passkeyRowIsArmed`).
-    let shownAt = ContinuousClock.now
+    private(set) var shownAt = ContinuousClock.now
+    private var expandedContent: (view: NSView, frame: NSRect)?
+
+    var offersPasswords: Bool {
+        expandedContent != nil
+    }
+
+    /// WebKit can already have an email chooser under the Google identifier. Keep account
+    /// names out of that space until the person explicitly asks for the vault.
+    func offerPasswords(near field: NSRect, within area: NSRect) {
+        guard let contentView else { return }
+        let button = NSButton(title: String(localized: "Passwords"), target: self, action: #selector(revealPasswords))
+        button.image = NSImage(systemSymbolName: "key", accessibilityDescription: nil)
+        button.imagePosition = .imageLeading
+        button.bezelStyle = .rounded
+        button.sizeToFit()
+        button.toolTip = button.title + " (⌥↓)"
+        let width = min(area.width - 16, button.frame.width + 12)
+        let height = max(30, button.frame.height)
+        let x = max(area.minX + 8, min(field.maxX, area.maxX - 8) - width)
+        // If the field is flush with the top edge, use the trailing end of the field.
+        let y = min(field.maxY + 4, area.maxY - height - 4)
+        let compact = NSRect(x: x, y: max(y, area.minY + 4), width: width, height: height)
+        expandedContent = (contentView, frame)
+        self.contentView = nil
+        resize(to: compact)
+        self.contentView = button
+    }
+
+    private func resize(to frame: NSRect) {
+        contentMinSize = .zero
+        contentMaxSize = frame.size
+        contentMinSize = frame.size
+        setFrame(frame, display: false)
+    }
+
+    func discardContent() {
+        expandedContent = nil
+        contentView = nil
+    }
+
+    @objc func revealPasswords() {
+        guard parent != nil, let expandedContent else { return }
+        self.expandedContent = nil
+        contentView = nil
+        resize(to: expandedContent.frame)
+        shownAt = .now
+        contentView = expandedContent.view
+    }
 
     override var canBecomeKey: Bool {
         false

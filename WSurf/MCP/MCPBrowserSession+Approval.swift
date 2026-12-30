@@ -36,7 +36,7 @@ final class MCPNewTabApprovals {
             [
                 "tabID": .string(id.uuidString), "origin": .string(origin),
                 "status": "awaiting_user_approval", "code": MCPFailureCode.waitingForUser.value,
-                "message": "Waiting for user approval in WSurf. Do not open another tab. Wait, then call listTabs or waitForPage with this tabID.",
+                "message": "Waiting for user approval in kl42 Surf. Do not open another tab. Wait, then call listTabs or waitForPage with this tabID.",
             ]
         }
     }

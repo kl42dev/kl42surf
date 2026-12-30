@@ -104,7 +104,7 @@ enum PageScripting {
         case .reply(let text):
             reply = text
             guard reply.utf8.count <= maximumReplyBytes, let answer = json(reply) else {
-                return .failed("The script returned more than the \(maximumReplyBytes / 1_024) KiB WSurf accepts for one call.")
+                return .failed("The script returned more than the \(maximumReplyBytes / 1_024) KiB kl42 Surf accepts for one call.")
             }
             if answer["stale"] as? Bool == true { return .stale }
             if answer["timedOut"] as? Bool == true { return .timedOut(interrupted: false) }
@@ -481,7 +481,7 @@ enum PageScripting {
           if (!/^[A-Za-z_][-A-Za-z0-9_:.]{0,63}$/.test(name)) return 'That is not a valid attribute name.';
           const lower = name.toLowerCase();
           if (lower.startsWith('on')) return 'Event handler attributes run script. Use evaluateScript.';
-          if (lower.startsWith('data-wsurf') || lower.startsWith('__wsurf')) return "WSurf's own attributes cannot be changed.";
+          if (lower.startsWith('data-wsurf') || lower.startsWith('__wsurf')) return "kl42 Surf's own attributes cannot be changed.";
           if (lower === 'srcdoc') return 'srcdoc runs a document. Use evaluateScript.';
           if (value != null && SCRIPTABLE.has(lower) && /^[\s\u0000-\u001f]*(javascript|vbscript|data:text\/html)/i.test(String(value).replace(/[\t\n\r]/g, ''))) {
             return 'A script URL runs code. Use evaluateScript.';
@@ -540,7 +540,7 @@ enum PageScripting {
           const el = found.el;
           if (!el.isConnected) return { error: 'That element is no longer in the page.', kind: 'stale' };
           if (el.ownerDocument !== document) return { error: 'That element is inside a frame. Only the page itself can be edited.', kind: 'denied' };
-          if (isOwn(el)) return { error: "That element belongs to WSurf's own page tools and cannot be edited.", kind: 'denied' };
+          if (isOwn(el)) return { error: "That element belongs to kl42 Surf's own page tools and cannot be edited.", kind: 'denied' };
           if (R.isSensitiveField(el)) return { error: 'A password, code or payment field cannot be edited by an app. The user fills it.', kind: 'denied' };
           const tag = el.localName;
           const refuse = (error, kind = 'invalid') => ({ error, kind });

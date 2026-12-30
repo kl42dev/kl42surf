@@ -160,14 +160,14 @@ jobs:
         run: |
           [[ "$WSURF_BUNDLE_ID_SUFFIX" =~ ^\.ci-[0-9]+-[0-9]+$ ]] || { echo "::error::invalid test identity suffix"; exit 1; }
           for lane in default oop; do
-            id="io.wsagency.wsurf$WSURF_BUNDLE_ID_SUFFIX"
+            id="dev.kl42.surf$WSURF_BUNDLE_ID_SUFFIX"
             dd="$DD"
             if [ "$lane" = oop ]; then
               id="$id-oop"
               dd="$DD-oop"
               [ -d "$dd" ] || continue
             fi
-            app="$dd/Build/Products/Debug/WSurf.app"
+            app="$dd/Build/Products/Debug/kl42 Surf.app"
             appex="$app/Contents/PlugIns/WSurfCredentialExchange.appex"
             if [ -d "$appex" ] && [ -n "$(pluginkit -m -A -D -i "$id.CredentialExchange")" ]; then
               pluginkit -r "$appex" || echo "::warning::could not unregister $id.CredentialExchange"

@@ -38,7 +38,7 @@ struct HistoryStoreTests {
 
         store.record(url: "", title: "Nothing")
         store.record(url: "about:blank", title: "Blank")
-        store.record(url: "https://wsurf.local/start", title: "Start page")
+        store.record(url: "https://kl42surf.local/start", title: "Start page")
         // An extension that replaces the new tab page: a real navigation, to
         // a page that is part of the browser rather than part of the web.
         store.record(

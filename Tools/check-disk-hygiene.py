@@ -46,30 +46,30 @@ def make(path: Path, age: float | None = None) -> Path:
 
 def check_code_sign_clone(tmp: Path) -> None:
     clones = tmp / "X"
-    protected = ("io.wsagency.wsurf", "io.wsagency.wsurf.stage", "io.wsagency.wsurf.stage.1", "io.wsagency.wsurf.stage.abc",
-                 "io.wsagency.wsurf.CredentialExchange")
-    for name in ("io.wsagency.wsurf.ci-123", "io.wsagency.wsurf.dev-foo", *protected):
+    protected = ("dev.kl42.surf", "dev.kl42.surf.stage", "dev.kl42.surf.stage.1", "dev.kl42.surf.stage.abc",
+                 "dev.kl42.surf.CredentialExchange")
+    for name in ("dev.kl42.surf.ci-123", "dev.kl42.surf.dev-foo", *protected):
         make(clones / f"{name}.code_sign_clone")
-    for name in ("io.wsagency.wsurf.ci-123", "io.wsagency.wsurf.dev-foo"):
+    for name in ("dev.kl42.surf.ci-123", "dev.kl42.surf.dev-foo"):
         result = bash(tmp, f'wsurf_safe_remove_code_sign_clone "{name}"')
         assert result.returncode == 0, result
         assert not (clones / f"{name}.code_sign_clone").exists(), name
-    for name in ("io.wsagency.wsurf", "io.wsagency.wsurf.", "io.wsagency.wsurf.stage", "io.wsagency.wsurf.stage.1",
-                 "io.wsagency.wsurf.CredentialExchange", "../foo", "io.wsagency.wsurf.../foo", "io.wsagency.wsurf.a/b",
-                 "io.wsagency.wsurf.*", "io.wsagency.wsurf.?", "io.wsagency.wsurf.[a]", "io.wsagency.wsurf.a b", "*", "",
+    for name in ("dev.kl42.surf", "dev.kl42.surf.", "dev.kl42.surf.stage", "dev.kl42.surf.stage.1",
+                 "dev.kl42.surf.CredentialExchange", "../foo", "dev.kl42.surf.../foo", "dev.kl42.surf.a/b",
+                 "dev.kl42.surf.*", "dev.kl42.surf.?", "dev.kl42.surf.[a]", "dev.kl42.surf.a b", "*", "",
                  # Case variants: APFS is case-insensitive, so each would name a protected directory.
-                 "io.wsagency.wsurf.STAGE.abc", "io.wsagency.wsurf.Stage", "io.wsagency.wsurf.credentialexchange",
-                 "io.wsagency.wsurf.CREDENTIALEXCHANGE", "IO.WSAGENCY.WSURF.foo"):
+                 "dev.kl42.surf.STAGE.abc", "dev.kl42.surf.Stage", "dev.kl42.surf.credentialexchange",
+                 "dev.kl42.surf.CREDENTIALEXCHANGE", "DEV.KL42.SURF.foo", "io.wsagency.wsurf.ci-1"):
         result = bash(tmp, f'wsurf_safe_remove_code_sign_clone "{name}"')
         assert result.returncode != 0 and "refusing" in result.stderr, (name, result)
     for name in protected:
         assert (clones / f"{name}.code_sign_clone").exists(), name
     # The EXIT-trap helper skips the unsuffixed id and never fails.
-    make(clones / "io.wsagency.wsurf.ci-9.code_sign_clone")
-    result = bash(tmp, 'wsurf_exit_cleanup io.wsagency.wsurf io.wsagency.wsurf.ci-9 io.wsagency.wsurf.stage')
+    make(clones / "dev.kl42.surf.ci-9.code_sign_clone")
+    result = bash(tmp, 'wsurf_exit_cleanup dev.kl42.surf dev.kl42.surf.ci-9 dev.kl42.surf.stage')
     assert result.returncode == 0, result
-    assert not (clones / "io.wsagency.wsurf.ci-9.code_sign_clone").exists()
-    assert (clones / "io.wsagency.wsurf.code_sign_clone").exists()
+    assert not (clones / "dev.kl42.surf.ci-9.code_sign_clone").exists()
+    assert (clones / "dev.kl42.surf.code_sign_clone").exists()
 
 
 def check_run_tmpdir(tmp: Path) -> None:
@@ -81,7 +81,7 @@ def check_run_tmpdir(tmp: Path) -> None:
                        'echo "$WSURF_RUN_TMP"; echo "$TMPDIR"')
     assert result.returncode == 0, result
     run_tmp, tmpdir = result.stdout.split()
-    assert Path(run_tmp).name.startswith("wsurf-run-") and Path(run_tmp).parent == tmp / "T", run_tmp
+    assert Path(run_tmp).name.startswith("kl42surf-run-") and Path(run_tmp).parent == tmp / "T", run_tmp
     assert tmpdir == run_tmp + "/", tmpdir
     assert not Path(run_tmp).exists(), "the run's TMPDIR survived its EXIT trap"
     # A nested run makes a sibling, not a child: Chromium's AF_UNIX socket paths under TMPDIR are limited to 104 bytes.
@@ -91,18 +91,18 @@ def check_run_tmpdir(tmp: Path) -> None:
     outer_parent, inner_parent = nested.stdout.split()
     assert outer_parent == inner_parent == str(tmp / "T"), nested.stdout
     assert lock.exists(), "the simulated Pro lock was removed"
-    # The cleanup refuses any directory that is not a wsurf-run-* directory, so the lock directory is safe.
+    # The cleanup refuses any directory that is not a kl42surf-run-* directory, so the lock directory is safe.
     result = bash(tmp, f'WSURF_RUN_TMP="{lock.parent}" wsurf_cleanup_run_tmpdir')
     assert result.returncode != 0 and lock.exists(), result
 
 
 def check_disk_guard(tmp: Path) -> None:
-    make(tmp / "X" / "io.wsagency.wsurf.big.code_sign_clone")
+    make(tmp / "X" / "dev.kl42.surf.big.code_sign_clone")
     make(tmp / "ptmp" / "wsurf-d4-leftover")
     low = bash(tmp, "wsurf_preflight_disk_guard", WSURF_FREE_DISK_GB_OVERRIDE="12")
     assert low.returncode == 1, low
     assert "below the 30 GB minimum" in low.stderr, low
-    assert "io.wsagency.wsurf.big.code_sign_clone" in low.stderr and "wsurf-d4-leftover" in low.stderr, low
+    assert "dev.kl42.surf.big.code_sign_clone" in low.stderr and "wsurf-d4-leftover" in low.stderr, low
     assert bash(tmp, "wsurf_preflight_disk_guard", WSURF_FREE_DISK_GB_OVERRIDE="30").returncode == 0
     hosted = bash(tmp, "wsurf_preflight_disk_guard", WSURF_FREE_DISK_GB_OVERRIDE="20", RUNNER_ENVIRONMENT="github-hosted")
     assert hosted.returncode == 0 and "warning" in hosted.stdout, hosted
@@ -163,7 +163,7 @@ def check_instructions() -> None:
     agents = (ROOT / "AGENTS.md").read_text()
     assert "@AGENTS.md" in claude, "CLAUDE.md must include AGENTS.md"
     assert "## Pro Disk Hygiene Rules (MANDATORY" in agents
-    for needle in ("code_sign_clone", "wsurf-run-XXXXXX", "/tmp/wsurf-cvs/pro.lock", ".xcresult", "git worktree prune",
+    for needle in ("code_sign_clone", "kl42surf-run-XXXXXX", "/tmp/wsurf-cvs/pro.lock", ".xcresult", "git worktree prune",
                    "30 GB", "wsurf-site", ".github/workflows/deploy-site.yml", "CLOUDFLARE_API_TOKEN",
                    ".well-known/apple-app-site-association", "_headers", "wrangler.jsonc",
                    "Co-Authored-By"):
@@ -174,17 +174,18 @@ def check_instructions() -> None:
 
 def check_cleaner(tmp: Path) -> None:
     clones = tmp / "X"
-    for name in ("io.wsagency.wsurf", "io.wsagency.wsurf.stage", "io.wsagency.wsurf.stage.abc", "io.wsagency.wsurf.ci-1"):
+    for name in ("dev.kl42.surf", "dev.kl42.surf.stage", "dev.kl42.surf.stage.abc", "dev.kl42.surf.ci-1"):
         make(clones / f"{name}.code_sign_clone")
     ptmp = tmp / "ptmp"
     lock = ptmp / "wsurf-cvs" / "pro.lock"
     lock.parent.mkdir(parents=True)
     lock.touch()
     os.utime(lock.parent, (OLD, OLD))
-    stale = make(ptmp / "wsurf-d4-old", OLD)
-    fresh = make(ptmp / "wsurf-run-fresh0")
-    # An old wsurf-run-* entry that resolves into wsurf-cvs is never a candidate.
-    link = ptmp / "wsurf-run-lock00"
+    stale = make(ptmp / "kl42surf-run-oldold", OLD)
+    unrelated = [make(ptmp / value, OLD) for value in ("WSurf-private-rules-active", "wsurf-run-oldold", "kl42surf-chromium-active")]
+    fresh = make(ptmp / "kl42surf-run-fresh0")
+    # An old kl42surf-run-* entry that resolves into wsurf-cvs is never a candidate.
+    link = ptmp / "kl42surf-run-lock00"
     link.symlink_to(lock.parent)
     os.utime(link, (OLD, OLD), follow_symlinks=False)
     repo = tmp / "repo"
@@ -206,14 +207,14 @@ def check_cleaner(tmp: Path) -> None:
 
     dry = subprocess.run([str(CLEANER)], env=env, capture_output=True, text=True, timeout=30)
     assert dry.returncode == 0, dry
-    for needle in ("io.wsagency.wsurf.ci-1.code_sign_clone", "wsurf-d4-old", "old.xcresult", "Would free"):
+    for needle in ("dev.kl42.surf.ci-1.code_sign_clone", "kl42surf-run-oldold", "old.xcresult", "Would free"):
         assert needle in dry.stdout, (needle, dry.stdout)
     assert "merged and clean" in dry.stdout and "keep (uncommitted changes" in dry.stdout, dry.stdout
     assert "merged and clean" not in "".join(l for l in dry.stdout.splitlines() if "/fresh" in l), dry.stdout
     assert "keep (no commits beyond origin/main" in dry.stdout, dry.stdout
-    for needle in ("io.wsagency.wsurf.code_sign_clone", "stage", "wsurf-cvs", "wsurf-run-fresh0", "wsurf-run-lock00"):
+    for needle in ("dev.kl42.surf.code_sign_clone", "stage", "wsurf-cvs", "kl42surf-run-fresh0", "kl42surf-run-lock00"):
         assert needle not in dry.stdout.replace("merged and clean", ""), (needle, dry.stdout)
-    assert (clones / "io.wsagency.wsurf.ci-1.code_sign_clone").exists() and stale.exists() and old_result.exists()
+    assert (clones / "dev.kl42.surf.ci-1.code_sign_clone").exists() and stale.exists() and old_result.exists()
 
     # --apply without a lock wrapper refuses and removes nothing.
     unlocked = subprocess.run([str(CLEANER), "--apply"], env={**env, "WSURF_PRO_LOCK": ""}, capture_output=True,
@@ -226,9 +227,10 @@ def check_cleaner(tmp: Path) -> None:
     applied = subprocess.run([str(CLEANER), "--apply"], env={**env, "WSURF_PRO_LOCK": str(wrapper)}, capture_output=True,
                              text=True, timeout=30)
     assert applied.returncode == 0 and (tmp / "locked").exists(), applied
-    assert not (clones / "io.wsagency.wsurf.ci-1.code_sign_clone").exists() and not stale.exists()
+    assert not (clones / "dev.kl42.surf.ci-1.code_sign_clone").exists() and not stale.exists()
     assert not old_result.exists() and fresh.exists()
-    for name in ("io.wsagency.wsurf", "io.wsagency.wsurf.stage", "io.wsagency.wsurf.stage.abc"):
+    assert all(item.exists() for item in unrelated)
+    for name in ("dev.kl42.surf", "dev.kl42.surf.stage", "dev.kl42.surf.stage.abc"):
         assert (clones / f"{name}.code_sign_clone").exists(), name
     assert lock.exists() and link.is_symlink() and (tmp / "merged").exists() and (tmp / "dirty" / "work.txt").exists()
 

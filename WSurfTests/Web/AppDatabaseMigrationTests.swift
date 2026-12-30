@@ -57,7 +57,7 @@ struct AppDatabaseMigrationTests {
     @Test func aDatabaseFrom010KeepsEveryRowAndGainsTheNewSchema() throws {
         let directory = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let url = directory.appendingPathComponent("WSurf.sqlite")
+        let url = directory.appendingPathComponent("kl42surf.sqlite")
         let old = try Deployed0110DatabaseFixture.make(at: url)
         let seeded = try old.write { try Self.seedRealisticProfile(in: $0) }
         let columns = try Self.columns(in: old)
@@ -130,7 +130,7 @@ struct AppDatabaseMigrationTests {
     @Test func aDatabaseFrom0114KeepsEveryRowAndGainsTheIndexes() throws {
         let directory = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let url = directory.appendingPathComponent("WSurf.sqlite")
+        let url = directory.appendingPathComponent("kl42surf.sqlite")
         let created = AppDatabase(at: url)
         try created.writer.write { db in
             try Self.dropV4(in: db)
@@ -165,7 +165,7 @@ struct AppDatabaseMigrationTests {
     @Test func aDatabaseWhoseSchemaHasNotChangedIsNotDefinedAgain() throws {
         let directory = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let url = directory.appendingPathComponent("WSurf.sqlite")
+        let url = directory.appendingPathComponent("kl42surf.sqlite")
         let first = AppDatabase(at: url)
         try first.writer.write { db in
             try db.execute(sql: "INSERT INTO historyPage_ft(rowid, url, title) VALUES (999999, 'phantom.example', 'phantom')")
@@ -185,7 +185,7 @@ struct AppDatabaseMigrationTests {
     @Test func aDatabaseWhoseSchemaChangedBehindTheAppIsDefinedAgain() throws {
         let directory = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let url = directory.appendingPathComponent("WSurf.sqlite")
+        let url = directory.appendingPathComponent("kl42surf.sqlite")
         let first = AppDatabase(at: url)
         try first.writer.write { db in
             try db.execute(sql: "ALTER TABLE sessionTab DROP COLUMN spaceID")
@@ -209,7 +209,7 @@ struct AppDatabaseMigrationTests {
     @Test func aStrayRowDoesNotKeepADatabaseFromOpening() throws {
         let directory = try makeDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let url = directory.appendingPathComponent("WSurf.sqlite")
+        let url = directory.appendingPathComponent("kl42surf.sqlite")
         let created = AppDatabase(at: url)
         try created.writer.write { try Self.dropV4(in: $0) }
         try created.writer.close()

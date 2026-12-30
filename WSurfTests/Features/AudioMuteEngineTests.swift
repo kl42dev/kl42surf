@@ -150,7 +150,7 @@ struct AudioMuteEngineTests {
             let song = "document.getElementById('song').muted"
             rig.app.muteAll()
             try await load("/next", title: "Next", in: rig)
-            #expect(await waitUntil { await read(rig.tab.page, song) as? Bool == true }, "WSurf is muted: the new document, which starts unmuted, is muted again")
+            #expect(await waitUntil { await read(rig.tab.page, song) as? Bool == true }, "kl42 Surf is muted: the new document, which starts unmuted, is muted again")
 
             rig.app.unmuteAll()
             #expect(await waitUntil { await read(rig.tab.page, song) as? Bool == false })

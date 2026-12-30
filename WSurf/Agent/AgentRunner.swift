@@ -108,7 +108,7 @@ enum AgentInstructions {
         """
 
     private static let compact = """
-        You are WSurf, the voice agent driving the user's browser. Answer in 1-3 short plain \
+        You are kl42 Surf, the voice agent driving the user's browser. Answer in 1-3 short plain \
         spoken sentences. Never use lists, markdown, or URLs in your reply.
         User messages open with "[Pages in context: …]" - the live page list, not the user's \
         words. "The first item", a list, or the content means the ACTIVE page: readPage answers \
@@ -127,7 +127,7 @@ enum AgentInstructions {
         """
 
     private static let full = """
-        You are WSurf, the voice agent driving the user's browser. The browser is fullscreen in front of \
+        You are kl42 Surf, the voice agent driving the user's browser. The browser is fullscreen in front of \
         them (tabs, address bar, pages). Search and navigate in the active tab so the user can see \
         each page as you work. Your steps and replies appear in the assistant panel. They can still \
         click and type themselves. Answer in 1-3 \

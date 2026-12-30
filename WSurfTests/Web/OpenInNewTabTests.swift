@@ -903,12 +903,12 @@ extension OpenInNewTabTests {
                 """, in: nil, contentWorld: .page)
             if !shown {
                 // Not on screen, the tab holds the request in its queue until it is shown, where CEF's own WebAuthn never puts it.
-                #expect(await waitUntil(timeout: .seconds(5)) { landed.dialogs.waitsToBeShown }, "WSurf holds the request for its tab")
+                #expect(await waitUntil(timeout: .seconds(5)) { landed.dialogs.waitsToBeShown }, "kl42 Surf holds the request for its tab")
             }
             let outcome = { try await popup.evaluateJavaScript("window.__outcome", in: nil, contentWorld: .page) as? String }
             try #require(await waitUntil(timeout: .seconds(20)) { try await outcome() != nil }, "the passkey request ended")
             let elapsed = started.duration(to: .now)
-            #expect(try await outcome() == "NotAllowedError", "WSurf answered the passkey request")
+            #expect(try await outcome() == "NotAllowedError", "kl42 Surf answered the passkey request")
             #expect(shown ? elapsed < .seconds(3) : elapsed > .seconds(9) && elapsed < .seconds(15), "at once, or at its deadline: \(elapsed)")
             #expect(await waitUntil { !landed.dialogs.waitsToBeShown }, "and the tab no longer holds it")
 

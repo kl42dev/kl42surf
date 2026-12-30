@@ -54,7 +54,7 @@ nonisolated extension MCPToolCatalog {
                 CSS selector that matches exactly one element of the page, open shadow roots included (any attribute may be tested except \
                 value). op: setAttribute (name, value), \
                 removeAttribute (name), setText (value), setStyle (name is a CSS property, value, optionally important), remove, or \
-                insert (tag; value is its text; position beforebegin, afterbegin, beforeend (default) or afterend). Refused: WSurf's own \
+                insert (tag; value is its text; position beforebegin, afterbegin, beforeend (default) or afterend). Refused: kl42 Surf's own \
                 page elements and marks; password, code and card fields, and every element that holds one (text, removal, insertion); where a form \
                 that takes such a field posts (action, method, target and the like, also on its buttons); elements inside frames; event \
                 handler attributes and script URLs (use evaluateScript); new script, iframe and other elements that load code, and the \

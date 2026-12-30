@@ -64,11 +64,11 @@ struct CredentialDeleteVaultSheet: View {
             if let backup = pending.preMigrationBackup {
                 note("""
                     A copy from before this vault was upgraded still exists at \(backup.path) and still holds its old contents. \
-                    WSurf never deletes it; delete it yourself if you want it gone.
+                    kl42 Surf never deletes it; delete it yourself if you want it gone.
                     """)
             }
             note("""
-                This removes the vault from WSurf only. It can’t reach copies of the vault saved elsewhere, such as backups. \
+                This removes the vault from kl42 Surf only. It can’t reach copies of the vault saved elsewhere, such as backups. \
                 You’ll confirm with this vault’s unlock passkey.
                 """)
             HStack(spacing: 8) {

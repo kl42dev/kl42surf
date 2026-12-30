@@ -43,7 +43,7 @@ struct ProfileTests {
 
     /// A named profile's settings live in their own preferences domain. Test runs used to write those domains into the real
     /// ~/Library/Preferences, and emptying a domain does not unlink its plist, so tens of thousands of empty
-    /// `io.wsagency.wsurf.profile.<UUID>.plist` files piled up on the Macs that ran the suite.
+    /// `dev.kl42.surf.profile.<UUID>.plist` files piled up on the Macs that ran the suite.
     @Test func aProfileMadeAndDeletedByATestLeavesNoRealPreferencesFile() async {
         let preferences = URL.libraryDirectory.appending(path: "Preferences", directoryHint: .isDirectory)
         let files = FileManager.default
@@ -74,15 +74,15 @@ struct ProfileTests {
     /// (`<name>.plist` in ~/Library/Preferences for the app's bare name, the path itself for a test run's), and nothing else.
     @Test func forgettingAProfileDeletesOnlyItsOwnPreferencesFile() {
         let id = UUID()
-        let name = "io.wsagency.wsurf.profile.\(id.uuidString)"
+        let name = "dev.kl42.surf.profile.\(id.uuidString)"
         let preferences = URL.libraryDirectory.appending(path: "Preferences", directoryHint: .isDirectory)
 
         #expect(ProfileSettingsStore.plistURL(forSuite: name) == preferences.appending(path: name + ".plist"))
         #expect(ProfileSettingsStore.plistURL(forSuite: "/Run/Preferences/" + name) == URL(filePath: "/Run/Preferences/\(name).plist"))
         #expect(ProfileSettingsStore.plistURL(forSuite: ProfileSettingsStore.suiteName(for: id))?.lastPathComponent == name + ".plist")
         let others = [
-            "io.wsagency.wsurf", "io.wsagency.wsurf.profile.", "io.wsagency.wsurf.profile.not-a-uuid", "com.apple.Safari",
-            "/Run/Preferences/io.wsagency.wsurf", "io.wsagency.wsurf.stage.\(id.uuidString)",
+            "dev.kl42.surf", "dev.kl42.surf.profile.", "dev.kl42.surf.profile.not-a-uuid", "com.apple.Safari",
+            "/Run/Preferences/dev.kl42.surf", "dev.kl42.surf.stage.\(id.uuidString)",
         ]
         for other in others {
             #expect(ProfileSettingsStore.plistURL(forSuite: other) == nil, "\(other)")

@@ -709,7 +709,7 @@ nonisolated extension VaultStoreFixture {
     }
 
     static func defaultsImage(of defaults: UserDefaults) -> [String: String] {
-        defaults.dictionaryRepresentation().filter { $0.key.hasPrefix("io.wsagency.") }.mapValues { String(describing: $0) }
+        defaults.dictionaryRepresentation().filter { $0.key.hasPrefix("dev.kl42.surf.") }.mapValues { String(describing: $0) }
     }
 
     func storedWrappersBytes(of vault: UUID) throws -> Data {

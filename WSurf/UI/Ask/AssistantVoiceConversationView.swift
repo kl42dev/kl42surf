@@ -20,7 +20,7 @@ struct AssistantVoiceConversationView: View {
                     .font(.system(size: 17, weight: .medium))
                     .multilineTextAlignment(.center)
                 if !needsAnswer && !session.usesEchoCancellation && session.isActive {
-                    Text("Your microphone pauses while WSurf speaks.")
+                    Text("Your microphone pauses while kl42 Surf speaks.")
                         .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 if let notice = session.inputNotice {
@@ -101,7 +101,7 @@ private struct ConversationTranscript: View {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     ForEach(session.transcript) { line in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(line.isUser ? "You" : "WSurf").font(.caption).foregroundStyle(.secondary)
+                            Text(line.isUser ? "You" : "kl42 Surf").font(.caption).foregroundStyle(.secondary)
                             Text(verbatim: line.text).font(.system(size: 15)).textSelection(.enabled)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

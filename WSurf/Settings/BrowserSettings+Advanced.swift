@@ -31,7 +31,7 @@ extension BrowserSettings {
         case .safari:
             WebViewPool.safariUserAgent
         case .wsurf:
-            "\(WebViewPool.safariUserAgent) WSurf/\(UpdateFeed.currentVersion)"
+            "\(WebViewPool.safariUserAgent) kl42Surf/\(UpdateFeed.currentVersion)"
         case .custom:
             customUserAgent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 ? WebViewPool.safariUserAgent

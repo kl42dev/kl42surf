@@ -240,7 +240,7 @@ struct CredentialStoreTests {
         let mcpProviderID = "fixture"
         let mcpServerID = UUID()
         let mcpAccount = "openai-mcp:\(mcpProviderID):\(mcpServerID.uuidString)"
-        let service = "io.wsagency.wsurf.tests.\(UUID().uuidString)"
+        let service = "dev.kl42.surf.tests.\(UUID().uuidString)"
         let storage = CredentialStore.Storage.keychainStorage(service: service)
         defer {
             for recordAccount in [account, mcpAccount] {
@@ -283,9 +283,9 @@ struct CredentialStoreTests {
     /// The service is chosen by `serviceName`, which has no `#if DEBUG`: a test host hosted by a Release build gets its own
     /// service too, and never the installed app's.
     @Test func aTestHostNeverUsesTheInstalledAppsKeychainService() {
-        #expect(CredentialStore.serviceName(isRunningTests: false, processID: 41) == "io.wsagency.wsurf")
-        #expect(CredentialStore.serviceName(isRunningTests: true, processID: 41) == "io.wsagency.wsurf.tests.41")
-        #expect(CredentialStore.productionService == "io.wsagency.wsurf")
+        #expect(CredentialStore.serviceName(isRunningTests: false, processID: 41) == "dev.kl42.surf")
+        #expect(CredentialStore.serviceName(isRunningTests: true, processID: 41) == "dev.kl42.surf.tests.41")
+        #expect(CredentialStore.productionService == "dev.kl42.surf")
         #expect(AppDatabase.isRunningTests)
         #expect(CredentialStore.service != CredentialStore.productionService)
         #expect(CredentialStore.service.hasPrefix(CredentialStore.productionService + "."))

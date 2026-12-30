@@ -52,7 +52,7 @@ struct CredentialSecureItemPrivacyTests {
 
     private final class Fixture {
         let profile: Profile
-        let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
         let vault: FixtureVault
         let verifier: Verifier
         let model: CredentialSettingsModel

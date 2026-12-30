@@ -110,7 +110,7 @@ extension MCPBrowserSession {
             return result(.scriptError, "The script could not run: \(message).", facts)
         case .completed(let text):
             guard let data = text.data(using: .utf8), case .object(var reply)? = try? JSONDecoder().decode(Value.self, from: data) else {
-                return result(.scriptError, "The page returned something WSurf could not read.", facts)
+                return result(.scriptError, "The page returned something kl42 Surf could not read.", facts)
             }
             let succeeded = reply["ok"]?.boolValue == true
             var fields = facts

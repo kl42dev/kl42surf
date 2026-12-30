@@ -160,7 +160,7 @@ private struct AnsweringNotice: View {
                 tint: Theme.warning,
                 symbol: "exclamationmark",
                 title: "\(model.selected.name) isn’t ready",
-                caption: "WSurf is using \(active.name) instead."
+                caption: "kl42 Surf is using \(active.name) instead."
             ) {
                 SettingsButton(title: "Set Up…", isProminent: true) {
                     model.open(model.selected)

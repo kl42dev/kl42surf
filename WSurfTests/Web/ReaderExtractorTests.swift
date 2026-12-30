@@ -171,7 +171,7 @@ struct ReaderExtractorTests {
         #expect(ReaderExtractor.isEligible(try #require(URL(string: "HTTP://example.test/a"))))
         #expect(!ReaderExtractor.isEligible(try #require(URL(string: "file:///tmp/a.html"))))
         #expect(!ReaderExtractor.isEligible(try #require(URL(string: "about:blank"))))
-        #expect(!ReaderExtractor.isEligible(try #require(URL(string: "wsurf://start"))))
+        #expect(!ReaderExtractor.isEligible(try #require(URL(string: "kl42surf://start"))))
     }
 
     @Test func theCeilingsAreFiveSecondsToAnswerAndTenToWatch() {

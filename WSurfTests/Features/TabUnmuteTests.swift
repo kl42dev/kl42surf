@@ -29,9 +29,9 @@ struct TabUnmuteTests {
             for isWSurfMuted in [false, true] {
                 for isTabMuted in [false, true] {
                     let answer = MediaCenter.answer(toUnmute: isTheUsers, isWSurfMuted: isWSurfMuted, isTabMuted: isTabMuted)
-                    let which = "users \(isTheUsers), WSurf muted \(isWSurfMuted), tab muted \(isTabMuted)"
+                    let which = "users \(isTheUsers), kl42 Surf muted \(isWSurfMuted), tab muted \(isTabMuted)"
                     if isWSurfMuted {
-                        #expect(answer == .putMuteBack, "nothing in a page lifts Mute WSurf, the person's press included: \(which)")
+                        #expect(answer == .putMuteBack, "nothing in a page lifts Mute kl42 Surf, the person's press included: \(which)")
                     } else if !isTabMuted {
                         #expect(answer == .ignore, "there is no mute of the tab to lift: \(which)")
                     } else if isTheUsers {
@@ -110,7 +110,7 @@ struct TabUnmuteTests {
                 let told = await pageIsToldAgain(tab.page) {
                     main.media.receiveScriptMessage(message, from: tab.page, isMainFrame: isMain)
                 }
-                #expect(app.isMuted && tab.isMuted, "\(message) from \(isMain ? "the page" : "a frame"): WSurf stays muted")
+                #expect(app.isMuted && tab.isMuted, "\(message) from \(isMain ? "the page" : "a frame"): kl42 Surf stays muted")
                 #expect(told, "and the page's players are silenced again")
             }
 

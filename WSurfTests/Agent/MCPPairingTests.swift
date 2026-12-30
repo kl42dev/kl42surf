@@ -363,7 +363,7 @@ struct MCPPairingTests {
         func entry(_ text: String) throws -> [String: Any] {
             let root = try #require(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
             let servers = try #require(root["mcpServers"] as? [String: Any])
-            return try #require(servers["wsurf"] as? [String: Any])
+            return try #require(servers["kl42surf"] as? [String: Any])
         }
         #expect(try entry(server.configuration)["env"] == nil)
         let paired = try entry(server.configuration(pairedWith: SyntheticToken.first))

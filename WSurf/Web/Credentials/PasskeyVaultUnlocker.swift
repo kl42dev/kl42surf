@@ -68,8 +68,8 @@ final class PasskeyVaultUnlocker: NSObject, ASAuthorizationControllerDelegate, A
         try Task.checkCancellation()
         let challenge = Self.random(), userID = Self.random(), prfInput = Self.random()
         let request = ASAuthorizationPlatformPublicKeyCredentialProvider(relyingPartyIdentifier: Self.relyingParty)
-            .createCredentialRegistrationRequest(challenge: challenge, name: "WSurf Vault Unlock", userID: userID)
-        request.displayName = "WSurf Vault Unlock"
+            .createCredentialRegistrationRequest(challenge: challenge, name: "kl42 Surf Vault Unlock", userID: userID)
+        request.displayName = "kl42 Surf Vault Unlock"
         request.userVerificationPreference = .required
         request.prf = .inputValues(.init(saltInput1: prfInput, saltInput2: nil))
 

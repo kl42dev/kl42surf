@@ -86,7 +86,7 @@ struct CloudVaultRow: View {
                     Button("Delete on Other Devices", role: .destructive) { model.releaseSyncRemovals() }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("WSurf moves them to Trash on your other devices that sync this vault. You can restore them there.")
+                    Text("kl42 Surf moves them to Trash on your other devices that sync this vault. You can restore them there.")
                 }
             }
             if isOn || status == .removalFailed || hasHistory {
@@ -109,7 +109,7 @@ struct CloudVaultRow: View {
                     Button("Cancel", role: .cancel) {}
                 } message: {
                     Text("""
-                        WSurf deletes this vault’s encrypted copy from your iCloud account and stops syncing it on all your devices. \
+                        kl42 Surf deletes this vault’s encrypted copy from your iCloud account and stops syncing it on all your devices. \
                         Each device keeps its own copy. Backups of your devices aren’t affected.
                         """)
                 }
@@ -184,7 +184,7 @@ struct CloudVaultRow: View {
                 parts.append(String(localized: "\(tally.unreadable) changes from iCloud couldn’t be read and were skipped."))
             }
             if tally.newer > 0 {
-                parts.append(String(localized: "\(tally.newer) entries are from a newer version of WSurf. Update WSurf to sync them."))
+                parts.append(String(localized: "\(tally.newer) entries are from a newer version of kl42 Surf. Update kl42 Surf to sync them."))
             }
         }
         return parts.joined(separator: " ")
@@ -218,7 +218,7 @@ struct CloudVaultRow: View {
         case .signedOut:
             String(localized: "Sign in with your Apple Account in System Settings to sync.")
         case .needsUpdate:
-            String(localized: "This vault was synced by a newer version of WSurf. Update WSurf to keep syncing it.")
+            String(localized: "This vault was synced by a newer version of kl42 Surf. Update kl42 Surf to keep syncing it.")
         case .rolledBack:
             String(localized: """
                 This vault on this Mac is older than when it last synced, so syncing stopped. Turn Sync with iCloud off and on to compare \
@@ -227,17 +227,17 @@ struct CloudVaultRow: View {
         case .removed(.deleted):
             String(localized: "This vault was removed from iCloud. This Mac keeps its copy. Turn on Sync with iCloud to upload this copy again.")
         case .removed(.purged):
-            String(localized: "WSurf’s iCloud data was deleted in iCloud settings. This Mac keeps its copy. Turn on Sync with iCloud to upload it again.")
+            String(localized: "kl42 Surf’s iCloud data was deleted in iCloud settings. This Mac keeps its copy. Turn on Sync with iCloud to upload it again.")
         case .removed(.encryptedDataReset):
             String(localized: "Your iCloud encrypted data was reset. This Mac keeps its copy. Turn on Sync with iCloud to upload it again.")
         case .removalUnconfirmed:
-            String(localized: "This vault may still be in iCloud. WSurf couldn’t confirm its removal or which Apple Account was used. This Mac keeps its copy.")
+            String(localized: "This vault may still be in iCloud. kl42 Surf couldn’t confirm its removal or which Apple Account was used. This Mac keeps its copy.")
         case .removalFailed:
             String(localized: "Couldn’t remove this vault from iCloud. It’s still there, and this Mac no longer syncs it.")
         case .removalPending:
             String(localized: "Waiting for iCloud to confirm removal. This Mac keeps its copy.")
         case .accountChanged where unownedHistory:
-            String(localized: "WSurf has no Apple Account saved for this vault. This Mac keeps its copy.")
+            String(localized: "kl42 Surf has no Apple Account saved for this vault. This Mac keeps its copy.")
         case .accountChanged:
             String(localized: """
                 You’re signed in with a different Apple Account. This Mac keeps its copy. Turn on Sync with iCloud to upload it to this \

@@ -250,7 +250,7 @@ final class HistoryStore {
         guard let scheme = URL(string: url)?.scheme?.lowercased(),
               scheme == "http" || scheme == "https"
         else { return false }
-        return !url.hasPrefix("https://wsurf.local")
+        return !url.hasPrefix("https://kl42surf.local")
     }
 
     private struct SavedVisit {

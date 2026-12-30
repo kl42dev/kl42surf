@@ -544,7 +544,7 @@ struct CredentialImportReviewSheet: View {
                 }
             }
             if !report.ignoredColumns.isEmpty {
-                Text("Columns \(report.ignoredColumns.map(String.init).joined(separator: ", ")) hold data WSurf doesn’t import.")
+                Text("Columns \(report.ignoredColumns.map(String.init).joined(separator: ", ")) hold data kl42 Surf doesn’t import.")
             }
         }
         .font(Theme.Font.label)

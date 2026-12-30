@@ -215,8 +215,8 @@ struct LyricsMatchingTests {
     }
 
     @Test func theUserAgentNamesTheProject() {
-        #expect(LRCLIB.userAgent.hasPrefix("WSurf/"))
-        #expect(LRCLIB.userAgent.contains("github.com/wsagency"))
+        #expect(LRCLIB.userAgent.hasPrefix("kl42Surf/"))
+        #expect(LRCLIB.userAgent.contains("github.com/kl42dev/kl42surf"))
     }
 }
 

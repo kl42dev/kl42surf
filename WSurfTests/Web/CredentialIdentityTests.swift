@@ -30,7 +30,7 @@ struct CredentialIdentityTests {
         let vault: FixtureVault
         let verifier: Verifier
         let model: CredentialSettingsModel
-        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("io.wsagency.wsurf.tests.\(UUID().uuidString)"))
+        private let pasteboard = NSPasteboard(name: NSPasteboard.Name("dev.kl42.surf.tests.\(UUID().uuidString)"))
 
         @MainActor init() async throws {
             let profile = Profile(id: UUID(), name: "Identities", symbol: "person", color: .blue)

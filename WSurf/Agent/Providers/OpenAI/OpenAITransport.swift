@@ -60,7 +60,7 @@ nonisolated struct OpenAIFailure: LocalizedError, Sendable {
         case .http:
             "OpenAI could not complete the request. Check the provider settings and try again."
         case .invalidResponse:
-            "OpenAI returned a response WSurf could not process."
+            "OpenAI returned a response kl42 Surf could not process."
         case .incomplete:
             "OpenAI stopped before completing the response. Your confirmed progress is saved."
         case .streamInterrupted:
@@ -68,7 +68,7 @@ nonisolated struct OpenAIFailure: LocalizedError, Sendable {
         case .contextLimit:
             "The OpenAI conversation needs compaction before continuing."
         case .unsupportedAction:
-            "OpenAI requested an action that this version of WSurf cannot execute."
+            "OpenAI requested an action that this version of kl42 Surf cannot execute."
         }
     }
 }

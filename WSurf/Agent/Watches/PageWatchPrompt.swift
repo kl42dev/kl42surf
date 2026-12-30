@@ -47,10 +47,10 @@ enum PageWatchPrompt {
     static func explanation(for request: PageWatchRequest, fromAssistant: Bool) -> String {
         var parts = [String]()
         parts.append(String(localized: """
-            WSurf reads this page in the background while it’s open and tells you once. The page is judged on this Mac, never \
+            kl42 Surf reads this page in the background while it’s open and tells you once. The page is judged on this Mac, never \
             by an online model. A watch ends after 30 days.
             """))
-        parts.append(String(localized: "Without your sign-ins, WSurf reads the page as a visitor would."))
+        parts.append(String(localized: "Without your sign-ins, kl42 Surf reads the page as a visitor would."))
         if request.readsWithWebKitInstead {
             parts.append(String(localized: PageWatchReader.webKitNote))
         }
@@ -157,7 +157,7 @@ enum PageWatchCreation {
         case .alreadyMet:
             String(localized: "The page already shows that, so no watch was set.")
         case .unreadable:
-            String(localized: "WSurf couldn’t read this page in the background, so it can’t watch it.")
+            String(localized: "kl42 Surf couldn’t read this page in the background, so it can’t watch it.")
         case .noModel:
             String(localized: "Waiting for something specific needs Apple Intelligence on this Mac. Leave it empty to watch for any change.")
         case .undecided:
@@ -165,9 +165,9 @@ enum PageWatchCreation {
         case .duplicate:
             String(localized: "This page is already watched for that.")
         case .full:
-            String(localized: "WSurf watches up to \(PageWatch.limit) pages. Stop one in the Watches tab first.")
+            String(localized: "kl42 Surf watches up to \(PageWatch.limit) pages. Stop one in the Watches tab first.")
         case .denied:
-            String(localized: "This website’s Assistant Access is No Access, so WSurf doesn’t read it.")
+            String(localized: "This website’s Assistant Access is No Access, so kl42 Surf doesn’t read it.")
         }
     }
 }

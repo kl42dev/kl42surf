@@ -10,7 +10,7 @@ extension ChromiumPage {
     /// How long `close()` waits for CEF's `on_before_close` before it asks once more and lets the page go without the answer.
     static let closeTimeout: Duration = .seconds(5)
 
-    private static let closeLog = Logger(subsystem: "io.wsagency.wsurf", category: "chromium")
+    private static let closeLog = Logger(subsystem: "dev.kl42.surf", category: "chromium")
 
     /// `timingOut`: the first request, which `closeTimeout` bounds.
     func requestBrowserClose(timingOut: Bool = false) {

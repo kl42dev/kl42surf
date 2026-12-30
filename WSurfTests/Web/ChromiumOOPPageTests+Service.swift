@@ -10,7 +10,7 @@ import WebKit
 @testable import WSurf
 
 /// The second group of `ChromiumOOPPageTests`: real pages through the real service, fixtures on 127.0.0.1. Each test needs
-/// `WSurf Chromium.xpc` (the OOP lane: `Tools/run-chromium-oop-tests.sh ChromiumOOPPageTests`) and is skipped without it. The lane's
+/// `kl42 Surf Chromium.xpc` (the OOP lane: `Tools/run-chromium-oop-tests.sh ChromiumOOPPageTests`) and is skipped without it. The lane's
 /// invocation holds no in-process Chromium suite: the process is latched out of process by the first page here, for good.
 extension ChromiumOOPPageTests {
     /// A page that runs in the service, shown in a window, and the fixture server it loads from.
@@ -86,7 +86,7 @@ extension ChromiumOOPPageTests {
             #expect(ChromiumOOP.latch.mode == .outOfProcess)
             #expect(live.native.remote != nil && live.native.client == nil, "the browser is the service's, and there is no client in process")
             #expect(ChromiumRemote.shared.isRunning)
-            #expect(!CefRuntime.shared.isInitialized, "CEF never started in WSurf")
+            #expect(!CefRuntime.shared.isInitialized, "CEF never started in kl42 Surf")
             #expect(ChromiumRuntime.shared.ensureInitializedCalls == calls, "the page never reached the in-process start")
             // The startup sequence, as it is measured: the load replaces the startup page, the list has one entry, and nothing
             // was dropped by a collapse. WSurf's list has the page and no Back.
@@ -111,7 +111,7 @@ extension ChromiumOOPPageTests {
             let one = try await loaded(live, "/one")
             #expect(await waitUntil { live.native.startupEntry == .dropped })
             #expect(await waitUntil { live.native.history.currentItem?.url == one })
-            #expect(live.native.history.backList.isEmpty, "no startup page in WSurf's list")
+            #expect(live.native.history.backList.isEmpty, "no startup page in kl42 Surf's list")
             #expect(!live.page.canGoBack)
             print("ChromiumOOPPageTests observed: a load after about:blank finished: native entries \(remote.history?.map(\.url) ?? []), collapses sent \(remote.collapsesSent)")
             // Back is on once there is a real entry to go back to.
@@ -268,7 +268,7 @@ extension ChromiumOOPPageTests {
         #expect(ChromiumRemote.shared.browserCount >= 1)
         await live.finish()
         #expect(live.native.isClosed && live.native.remote == nil)
-        #expect(await waitUntil { ChromiumRemote.shared.browserCount == 0 }, "the service's browser is closed and WSurf lets go of it")
+        #expect(await waitUntil { ChromiumRemote.shared.browserCount == 0 }, "the service's browser is closed and kl42 Surf lets go of it")
         // The process went out of process at the first start: in-process Chromium is refused with the tab's own error, and CEF is not
         // started here.
         #expect(ChromiumOOP.latch.mode == .outOfProcess)

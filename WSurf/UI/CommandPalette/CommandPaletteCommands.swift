@@ -837,14 +837,14 @@ enum CommandPaletteCatalog {
                 make(
                     .aboutWSurf,
                     group: .library,
-                    title: "About WSurf",
+                    title: "About kl42 Surf",
                     symbol: "info.circle",
                     aliases: ["app version", "credits"]
                 ),
                 make(
                     .quitWSurf,
                     group: .library,
-                    title: "Quit WSurf",
+                    title: "Quit kl42 Surf",
                     symbol: "power",
                     shortcut: "⌘Q",
                     aliases: ["exit app", "quit browser"]

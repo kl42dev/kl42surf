@@ -52,7 +52,7 @@ nonisolated extension MCPToolCatalog {
         Entry(
             name: "browser_press_key",
             description:
-                "Playwright MCP name for pressKey. WSurf sends the key to a control, so pass its ref too, and the tab must be on screen "
+                "Playwright MCP name for pressKey. kl42 Surf sends the key to a control, so pass its ref too, and the tab must be on screen "
                 + "(switchTab).",
             parameters: [
                 Parameter(name: "key", type: "string", description: "A key name such as Enter, Tab, Escape or ArrowDown, or one printable character."),
@@ -60,7 +60,7 @@ nonisolated extension MCPToolCatalog {
             ], scope: nil),
         Entry(
             name: "browser_hover",
-            description: "Playwright MCP name for hoverOnPage: moves the real pointer, so WSurf must be the active app with the tab on screen.",
+            description: "Playwright MCP name for hoverOnPage: moves the real pointer, so kl42 Surf must be the active app with the tab on screen.",
             parameters: [element, playwrightRef], scope: nil),
         Entry(
             name: "browser_select_option",
@@ -128,7 +128,7 @@ nonisolated extension MCPToolCatalog {
             parameters: [Parameter(name: "includeStatic", type: "boolean", description: "Ignored.", required: false)], scope: nil, readOnly: true),
         Entry(
             name: "browser_close",
-            description: "Playwright MCP name for closeTab on the current tab. WSurf asks the user first unless this connection opened it.",
+            description: "Playwright MCP name for closeTab on the current tab. kl42 Surf asks the user first unless this connection opened it.",
             parameters: [], scope: nil),
         Entry(
             name: "browser_resize",
@@ -153,7 +153,7 @@ nonisolated extension MCPToolCatalog {
         Entry(
             name: "browser_file_upload",
             description:
-                "Playwright MCP name only. WSurf never reads files from this Mac for a connection, so this is always refused; ask the "
+                "Playwright MCP name only. kl42 Surf never reads files from this Mac for a connection, so this is always refused; ask the "
                 + "user to choose the file in the page.",
             parameters: [Parameter(name: "paths", type: "strings", description: "Refused.", required: false)], scope: nil),
     ]

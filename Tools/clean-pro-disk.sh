@@ -11,9 +11,9 @@
 # --apply runs under the Pro lock (WSURF_PRO_LOCK, the with-pro-lock.sh wrapper Tools/ci-local.sh uses), so no build or
 # test is using a clone or temp directory while it goes. --no-lock skips it: only when nothing else can build, such as
 # below the wrapper's own 15 GiB floor, where it starts nothing.
-#   1. Suffixed test identities' code_sign_clone directories in X/. Never io.wsagency.wsurf.code_sign_clone (the real
-#      app) or a Stage identity (io.wsagency.wsurf.stage.*).
-#   2. WSurf temp directories older than 24 hours at the top of the user temp directory and /private/tmp. Never a
+#   1. Suffixed test identities' code_sign_clone directories in X/. Never dev.kl42.surf.code_sign_clone (the real
+#      app) or a Stage identity (dev.kl42.surf.stage.*).
+#   2. kl42 Surf test runs older than 24 hours at the top of the user temp directory and /private/tmp. Never a
 #      wsurf-cvs directory (/tmp/wsurf-cvs holds the Pro lock), nor anything that resolves into one.
 #   3. .xcresult bundles older than 48 hours under each worktree's build/.
 #   4. Worktrees: report only. A merged, clean worktree with commits of its own is listed with its removal command;
@@ -70,21 +70,20 @@ for path in "$clone_root/$WSURF_PRODUCTION_ID".*.code_sign_clone; do
   [ -z "$apply" ] || wsurf_safe_remove_code_sign_clone "$id"
 done
 
-echo "== WSurf temp directories older than 24 hours"
+echo "== kl42 Surf test runs older than 24 hours"
 IFS=: read -r -a roots <<< "$tmp_roots"
 for root in "${roots[@]}"; do
   root="${root%/}"
   [ -d "$root" ] || continue
   while IFS= read -r path; do
-    # Resolves a symlink too, so a wsurf-run-* link into wsurf-cvs is skipped rather than followed.
+    # Resolves a symlink too, so a kl42surf-run-* link into wsurf-cvs is skipped rather than followed.
     resolved=$(cd "$path" 2>/dev/null && pwd -P || printf '%s' "$path")
     case "$resolved" in
       */wsurf-cvs|*/wsurf-cvs/*) continue ;;
     esac
     candidate "$path"
     [ -z "$apply" ] || { chmod -R u+w "$path" 2>/dev/null || true; rm -rf -- "$path"; }
-  done < <(find "$root" -mindepth 1 -maxdepth 1 -mmin +1440 \( -name 'WSurf-private-*' -o -name 'wsurf-d4-*' \
-             -o -name 'WSurf-tests-*' -o -name 'wsurf-chromium-*' -o -name 'wsurf-run-*' \) 2>/dev/null)
+  done < <(find "$root" -mindepth 1 -maxdepth 1 -type d -mmin +1440 -name 'kl42surf-run-??????' 2>/dev/null)
 done
 
 worktrees=()

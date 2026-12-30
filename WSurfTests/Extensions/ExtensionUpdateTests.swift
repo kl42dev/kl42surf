@@ -15,7 +15,7 @@ struct ExtensionUpdateTests {
     private let key = "extensions.lastUpdateCheck"
 
     private func scratchDefaults() -> UserDefaults {
-        let suite = AppDatabase.defaultsSuite("io.wsagency.wsurf.tests.\(UUID().uuidString)")
+        let suite = AppDatabase.defaultsSuite("dev.kl42.surf.tests.\(UUID().uuidString)")
         return UserDefaults(suiteName: suite) ?? .standard
     }
 

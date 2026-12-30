@@ -31,7 +31,7 @@ struct MCPSecretConnectionTests {
         """
 
     private final class Running {
-        let directory = "/tmp/wsurf-mcp-secret-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-secret-\(UUID().uuidString)"
         var endpoint: String { directory + "/browser.sock" }
         let developerProfile = Profile(id: UUID(), name: "Developer", symbol: "hammer", color: .teal)
         let developer: BrowserModel

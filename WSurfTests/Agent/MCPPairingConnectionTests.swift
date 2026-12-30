@@ -18,7 +18,7 @@ struct MCPPairingConnectionTests {
     }
 
     private final class Running {
-        let directory = "/tmp/wsurf-mcp-pairing-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-pairing-\(UUID().uuidString)"
         var endpoint: String { directory + "/browser.sock" }
         let browser = BrowserModel(database: .temporary())
         let windows = RetainedWindows()
@@ -204,7 +204,7 @@ struct MCPPairingConnectionTests {
     // MARK: Transport
 
     @Test(.timeLimit(.minutes(1))) func aSlowHelloIsDroppedWhileOtherConnectionsKeepWorking() async throws {
-        let directory = "/tmp/wsurf-mcp-pairing-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-pairing-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let endpoint = directory + "/browser.sock"
         var accepted: [LocalMCPTransport] = []
@@ -233,7 +233,7 @@ struct MCPPairingConnectionTests {
     }
 
     @Test(.timeLimit(.minutes(1))) func aConnectionWithoutHelloReachesMCPUnchangedWhenTheServerListensForOne() async throws {
-        let directory = "/tmp/wsurf-mcp-pairing-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-pairing-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let endpoint = directory + "/browser.sock"
         let recorder = HelloRecorder()
@@ -255,7 +255,7 @@ struct MCPPairingConnectionTests {
 
     @Test(.timeLimit(.minutes(1)), arguments: [true, false])
     func theRelayPresentsItsTokenOnlyInTheHelloLine(withToken: Bool) async throws {
-        let directory = "/tmp/wsurf-mcp-pairing-\(UUID().uuidString)"
+        let directory = "/tmp/kl42surf-mcp-pairing-\(UUID().uuidString)"
         defer { try? FileManager.default.removeItem(atPath: directory) }
         let endpoint = directory + "/browser.sock"
         let recorder = HelloRecorder()

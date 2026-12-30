@@ -408,7 +408,7 @@ nonisolated final class WindowPerformanceTests: XCTestCase, @unchecked Sendable 
     private func previewBrightness(panelShown: Bool, budgeted: Bool) throws {
         try MainActor.assumeIsolated {
             guard let bundleID = Bundle.main.bundleIdentifier,
-                  bundleID.hasPrefix("io.wsagency.wsurf.dev-") || bundleID.hasPrefix("io.wsagency.wsurf.ci-") else {
+                  bundleID.hasPrefix("dev.kl42.surf.dev-") || bundleID.hasPrefix("dev.kl42.surf.ci-") else {
                 throw XCTSkip("Brightness measurement requires an isolated dev or CI test-host identity.")
             }
             #if DEBUG

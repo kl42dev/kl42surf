@@ -44,7 +44,7 @@ nonisolated final class ChromiumFrameSink: @unchecked Sendable {
     let framesQueue: DispatchQueue
     private let state = OSAllocatedUnfairLock(initialState: State())
 
-    init(label: String = "io.wsagency.wsurf.chromium-frames") {
+    init(label: String = "dev.kl42.surf.chromium-frames") {
         framesQueue = DispatchQueue(label: label, qos: .userInteractive)
     }
 

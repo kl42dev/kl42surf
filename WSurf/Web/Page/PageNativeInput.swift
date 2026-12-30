@@ -18,7 +18,7 @@ extension PageDriver {
     /// Moves the real pointer to the element's center, so CSS `:hover`, pointer and mouse handlers all run as they would for a
     /// person. Needs WSurf to be the active app with a key window and an on-screen tab; it never activates or raises anything.
     static func hover(ref: Int, in view: BrowserPage) async -> String {
-        let unavailable = "Hover needs WSurf to be the active app."
+        let unavailable = "Hover needs kl42 Surf to be the active app."
         guard await validateObservation(in: view, ref: ref) else { return await referenceFailureMessage(ref: ref, in: view) }
         guard let window = view.window, NSApp.isActive, window.isKeyWindow, window.isVisible,
             window.occlusionState.contains(.visible), window.attachedSheet == nil

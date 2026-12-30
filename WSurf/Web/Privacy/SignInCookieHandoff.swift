@@ -13,7 +13,7 @@ import WSurfVault
 /// (WebKit has no partition to keep it in), and only within one profile: the Chromium page must belong to the tab's own context.
 @MainActor
 enum SignInCookieHandoff {
-    private static let log = Logger(subsystem: "io.wsagency.wsurf", category: "signin-handoff")
+    private static let log = Logger(subsystem: "dev.kl42.surf", category: "signin-handoff")
 
     /// The cookies of `cookies` that a page of one of `origins` receives, without those of a WebKit-only site.
     nonisolated static func cookies(_ cookies: [SiteCookie], for origins: Set<String>) -> [SiteCookie] {

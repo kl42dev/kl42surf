@@ -36,7 +36,7 @@ class FloatingBarPanel: NSPanel {
         isRestorable = false
         animationBehavior = .none
         collectionBehavior = [.ignoresCycle]
-        setAccessibilityLabel(String(localized: "WSurf Toolbar"))
+        setAccessibilityLabel(String(localized: "kl42 Surf Toolbar"))
         setAccessibilitySubrole(.floatingWindow)
     }
 

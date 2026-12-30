@@ -108,7 +108,7 @@ extension MCPDevelopmentOwnershipTests {
         window.orderBack(nil)
         hosting.windows[tab.id] = window
         if forward {
-            window.title = "WSurf development verification"
+            window.title = "kl42 Surf development verification"
             NSApp.setActivationPolicy(.regular)
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)

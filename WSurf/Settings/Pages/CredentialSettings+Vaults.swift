@@ -32,7 +32,7 @@ extension CredentialSettings {
                 footnote: """
                     Each vault has its own unlock passkeys and its own lock time. The default vault is the one autofill and saving use \
                     when they don’t need to ask. Credentials also lock when your Mac or its display sleeps, the screen locks, or you \
-                    quit WSurf. A shorter lock time applies now; a longer one from the next unlock.
+                    quit kl42 Surf. A shorter lock time applies now; a longer one from the next unlock.
                     """,
                 accessory: {
                     ToolbarChip(symbol: "plus", label: "New Vault") { showsCreateWarning = true }
@@ -345,7 +345,7 @@ struct CredentialNewVaultSheet: View {
                 }
             }
             Text("""
-                The vault is encrypted with your unlock passkeys. If you lose every unlock passkey, WSurf cannot \
+                The vault is encrypted with your unlock passkeys. If you lose every unlock passkey, kl42 Surf cannot \
                 recover the vault or anything stored in it, and there is no recovery option. Removing an unlock \
                 passkey does not change the vault’s encryption key. Someone with that passkey and an older vault \
                 file can still decrypt later copies of this vault they obtain. Deleting the vault does not delete \

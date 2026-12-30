@@ -49,11 +49,11 @@ struct MCPSettingsPage: View {
                 title: "Paired apps",
                 attributedCaption: trustStore.isAvailable
                     ? SettingsIndex.caption(
-                        "Pairing lets WSurf recognize an app. Manage its access and engine in Connected apps.",
+                        "Pairing lets kl42 Surf recognize an app. Manage its access and engine in Connected apps.",
                         naming: "Connected apps",
                         at: "assistant.connectedApps"
                     )
-                    : AttributedString(String(localized: "Pairing isn’t available because WSurf can’t reach its secure storage. Apps ask for approval each time they connect."))
+                    : AttributedString(String(localized: "Pairing isn’t available because kl42 Surf can’t reach its secure storage. Apps ask for approval each time they connect."))
             ) {
                 EmptyView()
             }

@@ -12,7 +12,7 @@ import Security
 /// MCP layer, a log, a command-line argument or UserDefaults. It identifies a configured client; it does not defend
 /// against malware that runs as the same user and can read that client's configuration.
 nonisolated enum MCPPairing {
-    static let environmentName = "WSURF_MCP_TOKEN"
+    static let environmentName = "KL42SURF_MCP_TOKEN"
     /// 32 random bytes in unpadded base64url.
     static let tokenLength = 43
 

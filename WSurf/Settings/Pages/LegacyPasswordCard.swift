@@ -23,6 +23,6 @@ struct LegacyPasswordCard: View {
     private func caption(_ state: LegacyPasswordMigration.State) -> LocalizedStringResource {
         state == .imported
             ? "Your passwords are imported. Remove the old list in Credential Manager when you’re ready."
-            : "Import the passwords saved before Credential Manager. WSurf doesn’t fill them until you do."
+            : "Import the passwords saved before Credential Manager. kl42 Surf doesn’t fill them until you do."
     }
 }
