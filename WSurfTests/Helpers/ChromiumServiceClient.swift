@@ -60,6 +60,10 @@ nonisolated final class ChromiumServiceClient: @unchecked Sendable {
         state.withLock { $0.pid }
     }
 
+    var interruptionCount: Int {
+        state.withLock { $0.interruptions }
+    }
+
     var hasEndedConnection: Bool {
         state.withLock { $0.connectionEnded }
     }
