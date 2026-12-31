@@ -351,24 +351,43 @@ struct ChromiumServiceHostTests {
     }
 
     @Test(.enabled(if: ChromiumServiceBundle.isPresent))
-    func debugExitOnHelloKillsTheNextHellosEvenOfARelaunchedServiceAndThenAnswers() throws {
+    func debugExitOnHelloKillsTheNextHellosEvenOfARelaunchedServiceAndThenAnswers() async throws {
         let client = try ChromiumServiceClient()
         defer { client.finish() }
         let arm = CefRemoteMessage(CefRemote.Op.debugExitOnHello)
         arm.set(CefRemote.Key.rootPath, client.root.path)
         arm.set(CefRemote.Key.count, 2)
-        #expect(try client.call(arm).bool(CefRemote.Key.success))
+        try #require(try client.call(arm).bool(CefRemote.Key.success))
         _ = try client.stats()
         let first = try #require(client.pid)
-        // Hello 1 reaches the service that was armed, and hello 2 the instance launchd starts after it: a crash loop. Neither
-        // is answered, and neither starts CEF (the connection reports the interruption).
-        #expect(throws: ChromiumServiceClient.Failure.self) { _ = try client.hello() }
-        #expect(ChromiumServiceClient.secondsUntilGone(first, within: 5) != nil)
-        #expect(throws: ChromiumServiceClient.Failure.self) { _ = try client.hello() }
-        // The marker is used up: the third instance answers.
+        try #require(first > 1)
+        try await requireInterruptedHello(on: client, pid: first, interruption: 1)
+
+        // Probe the new instance on the same connection. stats() deliberately rejects a change of PID.
+        let stats = try client.call(CefRemoteMessage(CefRemote.Op.debugStats))
+        let second = try #require(pid_t(exactly: stats.int(CefRemote.Key.pid)))
+        try #require(second > 1 && second != first)
+        #expect(!stats.bool(CefRemote.Key.started))
+        try await requireInterruptedHello(on: client, pid: second, interruption: 2)
+
+        // The marker is used up: the third instance answers its first hello.
         let reply = try client.hello()
-        #expect(reply.bool(CefRemote.Key.success), "\(reply.string(CefRemote.Key.error))")
+        try #require(reply.bool(CefRemote.Key.success), "\(reply.string(CefRemote.Key.error))")
+        try #require(reply.has(CefRemote.Key.pid))
         let third = try #require(client.pid)
-        #expect(third != first, "a new process")
+        #expect(third > 1 && third != first && third != second)
+        #expect(client.interruptionCount == 2)
+    }
+
+    private func requireInterruptedHello(on client: ChromiumServiceClient, pid: pid_t, interruption: Int) async throws {
+        do {
+            _ = try client.hello()
+            throw ChromiumServiceClient.Failure.setup("The armed service answered hello \(interruption)")
+        } catch ChromiumServiceClient.Failure.serviceEnded {
+            // The per-message error can arrive before XPC reconnects. Wait for the connection event
+            // and for this process to exit before sending anything else on the same connection.
+            _ = try #require(ChromiumServiceClient.secondsUntilGone(pid, within: 5))
+            try #require(await waitUntil(timeout: .seconds(5)) { client.interruptionCount == interruption })
+        }
     }
 }
