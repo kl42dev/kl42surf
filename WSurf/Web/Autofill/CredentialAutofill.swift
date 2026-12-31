@@ -110,6 +110,12 @@ nonisolated enum CredentialAccountSelection {
             lhs[0] == rhs[0] && lhs[1].lowercased() == rhs[1].lowercased()
     }
 
+    static func mismatchHint(_ account: some AutofillListable, entered: String?, origin: String) -> String? {
+        guard let entered, !entered.isEmpty, account.hasPassword, !account.usernameIsConcealed, !account.username.isEmpty,
+              !sameUsername(account.username, entered, origin: origin) else { return nil }
+        return String(localized: "Different username")
+    }
+
     /// Accounts the user may pick for `field` on `origin`, best first. Only an explicit origin association
     /// qualifies an account; a login URL or TOTP issuer never widens that. Usernames are compared exactly, so
     /// case-distinct and duplicate accounts stay separate choices; the case-insensitive prefix below only filters
@@ -228,7 +234,7 @@ nonisolated enum CredentialAccountSelection {
     /// Native picker rows. Each row carries enough context to tell similar accounts apart.
     static func suggestions(
         _ accounts: [some AutofillListable], origin: String, pageURL: URL?, entered: String?,
-        field: CredentialAutofillField, pinned: UUID? = nil
+        field: CredentialAutofillField, pinned: UUID? = nil, passwordUsername: String? = nil
     ) -> [AutofillSuggestion] {
         let rows = candidates(in: accounts, origin: origin, pageURL: pageURL, entered: entered, field: field, pinned: pinned)
             .map { (account: $0, title: title($0, origin: origin), detail: detail($0, origin: origin, field: field)) }
@@ -241,7 +247,9 @@ nonisolated enum CredentialAccountSelection {
             let detail = totals[key, default: 1] > 1
                 ? [row.detail, String(localized: "Account \(seen[key, default: 1])")].filter { !$0.isEmpty }.joined(separator: " · ")
                 : row.detail
-            return AutofillSuggestion(id: row.account.id, title: row.title, detail: detail, origin: origin)
+            let hint = mismatchHint(row.account, entered: passwordUsername, origin: origin)
+            let parts = [hint, detail].compactMap { $0 }.filter { !$0.isEmpty }
+            return AutofillSuggestion(id: row.account.id, title: row.title, detail: parts.joined(separator: " · "), origin: origin)
         }
     }
 
@@ -287,7 +295,8 @@ nonisolated enum CredentialAccountSelection {
         for vault in vaults where restricted == nil || restricted?.vault == vault.id {
             let exact = typed.map { name in Set(vault.accounts.lazy.filter { sameUsername($0.username, name, origin: origin) }.map(\.id)) } ?? []
             for row in suggestions(vault.accounts, origin: origin, pageURL: pageURL,
-                                   entered: offerAlternatives ? nil : entered, field: field, pinned: restricted?.account) {
+                                   entered: offerAlternatives ? nil : entered, field: field, pinned: restricted?.account,
+                                   passwordUsername: field == .password && !isUsernameField ? typed : nil) {
                 let detail = vault.label.map { [row.detail, $0].filter { !$0.isEmpty }.joined(separator: " · ") } ?? row.detail
                 rows.append((Listed(vault: vault.id, account: row.id, title: row.title, detail: detail), exact.contains(row.id)))
             }
@@ -467,6 +476,12 @@ nonisolated extension AutofillSuggestion {
 }
 
 extension AutofillSaveSession {
+    func usernameForSubmission(origin: String, documentID: String) -> String? {
+        guard let username, username.origin == origin, username.completed || username.documentID != documentID,
+              Date.now.timeIntervalSince(username.date) < 300 else { return nil }
+        return username.value
+    }
+
     /// A displayed account may spell its email domain differently. Saving a submitted username still uses its exact value.
     func usernameForDisplayHint(_ hint: String?, origin: String) -> String? {
         guard let hint, let value = username?.value, CredentialAccountSelection.sameUsername(value, hint, origin: origin) else { return hint }

@@ -36,6 +36,7 @@ final class CredentialPicker {
         let field: Field
         /// Present on a Google password challenge. An empty value means it displays no unambiguous account.
         var googleUsername: String?
+        var enteredUsername: String?
         let received: ContinuousClock.Instant
 
         func matches(_ page: BrowserPage) -> Bool {
@@ -188,7 +189,8 @@ final class CredentialPicker {
         targets[ObjectIdentifier(page)] = Target(
             page: page, context: page.context, vaultScope: page.vaultScope, generation: page.credentialGeneration, frame: frame, token: token,
             documentID: documentID, frameURL: frameURL, origin: origin,
-            field: field, googleUsername: origin == "https://accounts.google.com" ? body["googleUsername"] as? String : nil, received: .now
+            field: field, googleUsername: origin == "https://accounts.google.com" ? body["googleUsername"] as? String : nil,
+            enteredUsername: body["enteredUsername"] as? String, received: .now
         )
         return true
     }
@@ -391,7 +393,7 @@ final class CredentialPicker {
             }
             reading.rows += Self.rows(
                 candidates.candidates, vaultID: vault.vaultID, origin: target.origin, vault: listing.count > 1 ? vault.label : nil,
-                used: used, googleUsername: target.googleUsername
+                used: used, googleUsername: target.googleUsername, enteredUsername: target.enteredUsername
             )
         }
         reading.rows = Self.ordered(reading.rows, for: target.field)
@@ -461,9 +463,17 @@ final class CredentialPicker {
             }
             return ["token": token, "url": url, "documentID": documentID, "fields": fields]
         }
-        let outcome = await deliver(prepare, target: target, in: page, isCurrent: isCurrent)
-        guard case .filled(let count) = outcome else { return outcome }
-        guard isCurrent() else { return .filled(count) }
+        let delivery: Delivery
+        do {
+            guard let result = try await deliver(prepare, target: target, in: page, isCurrent: isCurrent) else { return .nothing }
+            delivery = result
+        } catch {
+            return .failed(error)
+        }
+        let count = delivery.count
+        guard isCurrent(), !delivery.usedDifferentAccount(account.username, origin: target.origin, documentID: documentID, in: page) else {
+            return .filled(count)
+        }
         let session = AutofillSaveCoordinator.shared.session(for: page)
         if account.origins.contains(target.origin) {
             target.context.autofillLastUsed.record(account: account.id, origin: target.origin, in: manager)
@@ -493,17 +503,22 @@ final class CredentialPicker {
         guard isCurrent() else { return .nothing }
         nonisolated(unsafe) let fields: [String: Any] = ["code": code]
         let token = target.token, url = target.frameURL.absoluteString, documentID = target.documentID
-        return await deliver({
-            guard isCurrent() else { throw ContactAutofillError.changedPage }
-            return ["token": token, "url": url, "documentID": documentID, "fields": fields]
-        }, target: target, in: page, isCurrent: isCurrent)
+        do {
+            let result = try await deliver({
+                guard isCurrent() else { throw ContactAutofillError.changedPage }
+                return ["token": token, "url": url, "documentID": documentID, "fields": fields]
+            }, target: target, in: page, isCurrent: isCurrent)
+            return result.map { .filled($0.count) } ?? .nothing
+        } catch {
+            return .failed(error)
+        }
     }
 
     /// `pickFill` in the right-clicked frame, with the arguments `prepare` makes at the engine's dispatch boundary.
     private func deliver(
         _ prepare: @escaping @MainActor @Sendable () throws -> [String: Any], target: Target, in page: BrowserPage,
         isCurrent: @escaping @MainActor @Sendable () -> Bool
-    ) async -> Outcome {
+    ) async throws(Failure) -> Delivery? {
         let answer: Any
         do {
             answer = try await page.callAsyncJavaScript(
@@ -511,21 +526,49 @@ final class CredentialPicker {
                 in: target.frame, contentWorld: PasswordAutofill.world, prepareArguments: prepare
             )
         } catch {
-            return isCurrent() ? .failed(.noField) : .nothing
+            guard isCurrent() else { return nil }
+            throw .noField
         }
-        do {
-            return try Self.deliveredCount(answer).map(Outcome.filled) ?? .nothing
-        } catch {
-            return .failed(error)
+        return try Self.delivery(answer)
+    }
+
+    /// Only a password went into an existing account's form. Do not assign the borrowed
+    /// login's identity, verification codes, last use or website association to that account.
+    struct Delivery {
+        let count: Int
+        var pageUsername: String?
+        var ambiguous = false
+
+        func usedDifferentAccount(_ saved: String, origin: String, documentID: String, in page: BrowserPage) -> Bool {
+            guard let pageUsername else { return false }
+            let coordinator = AutofillSaveCoordinator.shared
+            let session = coordinator.session(for: page)
+            if ambiguous {
+                session?.manualPick = nil
+                session?.username = nil
+                return true
+            }
+            let previous = session?.usernameForSubmission(origin: origin, documentID: documentID)
+            let name = pageUsername.isEmpty ? previous ?? "" : pageUsername
+            guard !name.isEmpty else { return origin == "https://accounts.google.com" }
+            guard !CredentialAccountSelection.sameUsername(name, saved, origin: origin) else { return false }
+            session?.manualPick = nil
+            if !pageUsername.isEmpty {
+                coordinator.rememberFilledUsername(pageUsername, origin: origin, documentID: documentID, in: page)
+            }
+            return true
         }
     }
 
-    /// Both native pickers receive the field count. Opening the site's chooser ends this pick without a fill.
-    static func deliveredCount(_ answer: Any?) throws(Failure) -> Int? {
+    static func delivery(_ answer: Any?) throws(Failure) -> Delivery? {
+        if let info = answer as? [String: Any], let username = info["passwordOnly"] as? String, username.count <= 500,
+           let ambiguous = info["ambiguous"] as? Bool {
+            return Delivery(count: 1, pageUsername: username, ambiguous: ambiguous)
+        }
         let count = (answer as? NSNumber)?.intValue ?? 0
         switch count {
         case 1...:
-            return count
+            return Delivery(count: count)
         case PasswordAutofillScript.openedAccountChooser:
             return nil
         case PasswordAutofillScript.differentAccount:
@@ -567,7 +610,8 @@ final class CredentialPicker {
     /// addresses and identities are not offered here. `used` dates only a credential saved for `origin`. Titles and search keys follow
     /// the Credential Manager's rule (`CredentialSummary.naming`), item titles included, from what a list may read of a credential.
     nonisolated static func rows(
-        _ accounts: [some AutofillListable], vaultID: UUID, origin: String, vault: String?, used: [UUID: Date] = [:], googleUsername: String? = nil
+        _ accounts: [some AutofillListable], vaultID: UUID, origin: String, vault: String?, used: [UUID: Date] = [:],
+        googleUsername: String? = nil, enteredUsername: String? = nil
     ) -> [Row] {
         accounts.flatMap { account -> [Row] in
             let named = CredentialSummary.naming(account)
@@ -578,7 +622,8 @@ final class CredentialPicker {
             } == true
             let website = account.origins.lazy.compactMap(WebsiteLookalike.displayHost(of:)).first
             func row(_ fill: Row.Fill, _ first: String?) -> Row {
-                let parts = [first, website, vault].compactMap { $0 }.filter { !$0.isEmpty && $0 != named.title }
+                let hint = fill == .login ? CredentialAccountSelection.mismatchHint(account, entered: enteredUsername, origin: origin) : nil
+                let parts = [hint, first, website, vault].compactMap { $0 }.filter { !$0.isEmpty && $0 != named.title }
                 return Row(
                     id: UUID(), vaultID: vaultID, accountID: account.id, fill: fill, title: named.title,
                     detail: parts.joined(separator: " · "), matchesSite: matches, searchKey: named.searchKey,

@@ -44,7 +44,19 @@ an email chooser below the username field. When kl42 Surf has suggestions,
 it offers a **Passwords** button first. Typing, arrow keys and Return still
 reach the field. Click the button or press Option–Down Arrow to see the list.
 It opens above the field when there is room for the controls and a result.
-Password fields and Chromium keep their usual behavior.
+
+On a current-password field, choosing a suggestion or **Pick Credential…**
+keeps the existing username, including a read-only or hidden one. A row marked
+**Different username** can still supply its password. This works even when
+Google's password step shows no recognizable address. An empty editable pair
+still takes both parts of the login. Choosing on the username field also
+requests the whole login.
+
+For example, after changing an email address, enter the new address on the
+site and pick the old entry in the password field. The browser leaves the new
+address in place and does not submit. On completion, a new username can
+produce a **Save password?** offer. Only Save creates an entry. The old
+account keeps its verification codes and website associations.
 
 A password or verification-code list holds only accounts saved for the page's
 exact origin. When it would be empty but an unlocked vault holds accounts (for

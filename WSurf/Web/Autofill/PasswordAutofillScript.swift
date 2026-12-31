@@ -107,8 +107,10 @@ nonisolated enum PasswordAutofillScript {
         pick.token = fits ? crypto.randomUUID() : null;
         pick.url = location.href;
         const named = fits && current(target) ? googleAccount() : null;
+        const entered = fits && secret(target) ? passwordAccount(forms.group(target), named).name : '';
         return {action:'context',token:pick.token,url:pick.url,documentID:forms.documentID,field:fits ? pickKind(target) : '',
-          ...(named ? {googleUsername:named.username || ''} : {})};
+          ...(named ? {googleUsername:named.username || ''} : {}),
+          ...(entered ? {enteredUsername:entered} : {})};
       };
       document.addEventListener('contextmenu', event => {
         if (!event.isTrusted || !enabled) return;
@@ -138,6 +140,7 @@ nonisolated enum PasswordAutofillScript {
       // a native sheet such as the picker has the window; a focus or blur the engine did not send is then sent here, so the page
       // sees the same sequence in both engines.
       const put = (el,value,authorize) => {
+        forms.passwordOnlyUsers.delete(el);
         el.setAttribute(secret(el) || pickKind(el) === 'code' ? 'data-wsurf-password' : 'data-wsurf-autofilled','');
         const seen = new Set(), note = event => { if (event.target === el) seen.add(event.type); };
         const focus = (type,bubbles) => el.dispatchEvent(new FocusEvent(type,{bubbles,composed:true}));
@@ -181,7 +184,43 @@ nonisolated enum PasswordAutofillScript {
         const inForm = field => field.isConnected && pickable(field) && forms.scope(field) === root;
         return location.href === url && inForm(el) && (target === el || inForm(target)) && forms.safe(forms.group(el)?.root);
       };
-      // A fixed form account also binds the password. A different explicit choice can open Google's own switch control.
+      // Prefer the account the person can see over a stale hidden copy. Conflicting visible identities
+      // cannot identify a vault entry, even though the person can still choose the password.
+      const passwordAccount = (group, google) => {
+        const named = (group?.usernames || []).map(field => field.element).filter(el => el.value);
+        const shown = named.filter(forms.present);
+        const users = shown.length || google?.username ? shown : named;
+        const name = google?.username || users[0]?.value || '';
+        const matches = google ? sameEmail : (left, right) => left === right;
+        if (google?.ambiguous || name.length > 500 || (google && name && !email(name)) || users.some(el => !matches(el.value, name))) {
+          return {name:'',element:null,ambiguous:true};
+        }
+        return {name,element:users[0] || null,ambiguous:false};
+      };
+      // An explicit choice in a password field may borrow just the password. Leave an existing
+      // username alone. An empty editable pair still takes the whole login. Never click an account switch.
+      const chosenPassword = (target, url, login, partner) => {
+        if (!secret(target) || typeof login?.password !== 'string') return null;
+        const group = forms.group(target), google = googleAccount();
+        if (!group?.safe) return -1;
+        const kind = forms.field(target)?.kind;
+        const users = group.usernames.map(field => field.element);
+        const values = users.map(el => el.value);
+        if (!google && !values.some(Boolean) && partner && pickable(partner) && !partner.value) return null;
+        const account = passwordAccount(group, google);
+        const result = fillAll(target, () => put(target, login.password, () => {
+          if (!still(target, group.root, url) || !secret(target) || forms.field(target)?.kind !== kind) return 0;
+          // A difference already present when chosen is fine. A page swapping the account during
+          // beforeinput is a different target from the one the person just chose.
+          const now = forms.group(target).usernames, chip = googleAccount();
+          if (chip?.username !== google?.username || chip?.ambiguous !== google?.ambiguous ||
+              now.length !== users.length || now.some(({element}, i) => element !== users[i] || element.value !== values[i])) return 0;
+          if (account.element || account.ambiguous || google?.username) forms.passwordOnlyUsers.set(target, account.element);
+          return 1;
+        }));
+        return result === 1 ? {passwordOnly:account.name,ambiguous:account.ambiguous} : result;
+      };
+      // A whole login still binds the password to the username it fills.
       const checkAccount = (password, login, afterUsername = false, delivered = null) => {
         const users = (forms.group(password)?.usernames || []).map(field => field.element);
         const fixed = users.filter(el => (afterUsername || !forms.rendered(el)) && el.value).map(el => el.value);
@@ -256,6 +295,10 @@ nonisolated enum PasswordAutofillScript {
         if (hasPassword && password && !forms.safe(group?.root)) return -1;
         pick.token = null;
         if (hasPassword && password) {
+          if (target === password) {
+            const chosen = chosenPassword(target, url, login, username);
+            if (chosen !== null) return chosen;
+          }
           const refused = checkAccount(password, login);
           if (refused) return refused;
         }
@@ -351,7 +394,7 @@ nonisolated enum PasswordAutofillScript {
         generateTarget,
         generateFill,
         bounds(token,url) { return eligible(token,url) ? suggestions.geometry(state.target) : null; },
-        fill(token,url,login) {
+        fill(token,url,login,explicitChoice = false) {
           if (!eligible(token,url)) return 0;
           const target = state.target;
           if (typeof login?.code === 'string') {
@@ -366,6 +409,10 @@ nonisolated enum PasswordAutofillScript {
           state.token = null;
           const password = found.passwords[0];
           if (password && typeof login.password === 'string') {
+            if (explicitChoice && password === target) {
+              const chosen = chosenPassword(target, url, login, found.username);
+              if (chosen !== null) return chosen;
+            }
             const refused = checkAccount(password, login);
             if (refused) return refused;
           }

@@ -116,7 +116,8 @@ extension AutofillSuggestions {
         if request.field == .password, !request.vaultScope.isRestricted {
             request.allLogins = reads.flatMap { read in
                 Self.searchableLogins(
-                    read.candidates.candidates, vaultID: read.manager.vaultID, label: reads.count > 1 ? read.label : nil, origin: origin
+                    read.candidates.candidates, vaultID: read.manager.vaultID, label: reads.count > 1 ? read.label : nil, origin: origin,
+                    passwordUsername: request.typeToSearch ? nil : request.enteredUsername
                 )
             }.sorted(by: SearchableLogin.precedes)
         }
@@ -209,7 +210,7 @@ extension AutofillSuggestions {
 
     /// The all-logins search reads only candidate metadata from the unlocked profile vaults.
     private nonisolated static func searchableLogins(
-        _ accounts: [AutofillCandidate], vaultID: UUID, label: String?, origin: String
+        _ accounts: [AutofillCandidate], vaultID: UUID, label: String?, origin: String, passwordUsername: String?
     ) -> [SearchableLogin] {
         let receivingSite = CredentialAccountSelection.site(of: origin)
         var sites = ImportDuplicates.Sites()
@@ -218,7 +219,8 @@ extension AutofillSuggestions {
             let hosts = account.origins.compactMap(WebsiteLookalike.displayHost(of:))
             let title = [account.displayName, hosts.first, account.username]
                 .compactMap { $0?.displaySafe }.first { !$0.isEmpty } ?? String(localized: "Credential")
-            let detail = [account.username.displaySafe, hosts.first, label]
+            let hint = CredentialAccountSelection.mismatchHint(account, entered: passwordUsername, origin: origin)
+            let detail = [hint, account.username.displaySafe, hosts.first, label]
                 .compactMap { $0?.displaySafe }.filter { !$0.isEmpty && $0 != title }.joined(separator: " · ")
             let key = AutofillSuggestionSearch.fold(([title, account.username] + hosts).joined(separator: "\n"))
             let suggestion = AutofillSuggestion(id: UUID(), title: title, detail: detail, origin: origin)
@@ -314,6 +316,25 @@ extension AutofillSuggestions {
     nonisolated static func vaultItemRows(kind: AutofillSaveKind, underAssistantControl: Bool, allVaultsLocked: Bool) -> VaultItemRows {
         guard kind != .password, !underAssistantControl else { return .none }
         return allVaultsLocked ? .unlock : .items
+    }
+
+    func recordDelivery(_ delivery: CredentialPicker.Delivery, id: UUID, username: String?, request: Request, in page: BrowserPage) {
+        guard request.kind == .password, let picked = request.rows[id], let origin = SavedPassword.origin(for: request.frameURL) else { return }
+        if let username, delivery.usedDifferentAccount(username, origin: origin, documentID: request.documentID, in: page) {
+            return
+        }
+        if !request.crossOriginRows.contains(id) {
+            if !request.siblingRows.contains(id), let manager = manager(for: request, vault: picked.vaultID) {
+                request.context.autofillLastUsed.record(account: picked.accountID, origin: origin, in: manager)
+            }
+            if request.field == .password, let username {
+                AutofillSaveCoordinator.shared.rememberFilledUsername(
+                    username, origin: origin, documentID: request.documentID, in: page,
+                    accountID: picked.accountID, epoch: request.grants[picked.vaultID]?.epoch
+                )
+            }
+        }
+        offerWebsiteAfterFill(id, request: request, in: page)
     }
 
     /// Follow the manual pick's association rules for an unrelated website.

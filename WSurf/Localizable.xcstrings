@@ -4927,6 +4927,9 @@
     "Different here and in iCloud." : {
       "comment" : "Row caption in the Review Sync Changes sheet when the two versions differ and there is no earlier common state."
     },
+    "Different username" : {
+      "comment" : "Nonblocking hint beside a saved password for another username. Choosing it keeps the account on the page."
+    },
     "Dinner ideas" : {
 
     },
