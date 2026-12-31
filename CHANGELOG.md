@@ -1,8 +1,10 @@
 <!-- Modified for WSurf by wsagency in 2026; based on Linen by Kavoye. -->
 # Changelog
-kl42 Surf starts from WSurf 0.3.0 (42). The sections below Unreleased preserve the original WSurf and Linen history.
+kl42 Surf starts from WSurf 0.3.0 (42). The notes for 0.3.0 and earlier preserve the original WSurf and Linen history.
 
-## Unreleased
+## 0.3.1 (build 43) — 2026-12-31
+
+- When you choose a saved password for a different username, Surf keeps the account shown on the page and fills the password you picked. “Different username” lets you know the names differ. After a successful sign-in, you can save the new login and keep the original entry.
 
 - kl42 Surf by Noscode runs alongside WSurf with its own local profiles, credentials, sync container, update feeds and MCP pairing.
 - Choose Light (Default), Dark, Colour or Stack artwork in Settings → Appearance.
