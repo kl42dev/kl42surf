@@ -312,6 +312,8 @@ nonisolated enum AutofillFormScript {
       observe(document);
       globalThis.__wsurfAutofillForms = {documentID,id,parent,ancestors,contains,elements,metadata,tokens,section,hint,
         present,rendered,visible,scope,safe,group,field,summary,isAction,contactKinds,cardKinds,passwordKinds,invalidate,
+        // A manual password-only fill names the account field to read again at submit. No values are cached.
+        passwordOnlyUsers:new WeakMap(),
         subscribe(listener) { listeners.add(listener); return () => listeners.delete(listener); }};
     })();
     """#

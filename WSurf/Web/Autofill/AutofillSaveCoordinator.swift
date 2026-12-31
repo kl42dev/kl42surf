@@ -947,10 +947,8 @@ final class AutofillSaveCoordinator {
         var candidates: [AutofillSaveCandidate] = []
         if isEnabled(.password, context: context), let login = body["password"] as? [String: String], let password = login["password"] {
             var username = login["username"] ?? ""
-            if username.isEmpty, let remembered = session.username, remembered.origin == origin,
-               remembered.completed || remembered.documentID != documentID,
-               Date.now.timeIntervalSince(remembered.date) < 300 {
-                username = remembered.value
+            if username.isEmpty, let remembered = session.usernameForSubmission(origin: origin, documentID: documentID) {
+                username = remembered
             }
             if let record = try? SavedPassword(website: origin, username: username, password: password) {
                 candidates.append(.password(record))

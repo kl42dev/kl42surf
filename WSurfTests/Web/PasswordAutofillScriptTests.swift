@@ -60,7 +60,27 @@ struct PasswordAutofillScriptTests {
         return try #require(result as? Int)
     }
 
-    @Test(.boundedWebViews) func pickingAnotherGoogleLoginOpensTheSitesAccountChooserBeforeAnyPasswordIsFilled() async throws {
+    @Test(.boundedWebViews, arguments: [true, false])
+    func explicitlyChoosingASuggestionFillsEvenWhenGoogleCannotIdentifyTheAccount(known: Bool) async throws {
+        let url = "https://accounts.google.com/v3/signin/challenge/pwd"
+        let chip = known ? #"<span id="profileIdentifier">new@example.test</span>"# : ""
+        let (page, sink) = try await load(#"""
+        <button type="button" onclick="document.body.dataset.switched='yes'">\#(chip)</button>
+        <form onsubmit="document.body.dataset.sent='yes';return false"><input type="password" id="password" autocomplete="current-password"></form>
+        """#, url: url)
+        let token = try await select(in: page, sink: sink)
+        let answer = try await page.callAsyncJavaScript(
+            "return globalThis.__wsurfPasswords.fill(token,url,login,true);",
+            arguments: ["token": token, "url": url, "login": ["username": "old@example.test", "password": "fixture-password"]],
+            in: nil, contentWorld: PasswordAutofill.world
+        )
+        let delivered = try #require(try CredentialPicker.delivery(answer))
+        #expect(delivered.count == 1 && delivered.pageUsername == (known ? "new@example.test" : ""))
+        #expect(try await page.evaluateJavaScript("password.value === 'fixture-password' && !document.body.dataset.switched && !document.body.dataset.sent") as? Bool == true)
+        #expect(try await fill(token, in: page, url: url) == 0)
+    }
+
+    @Test(.boundedWebViews) func aFillWithoutAnExplicitPasswordChoiceStillRequiresTheGoogleAccountToMatch() async throws {
         let url = "https://accounts.google.com/v3/signin/challenge/pwd"
         let (page, sink) = try await load(#"""
         <button type="button" onclick="document.body.dataset.chooser='open'"><span id="profileIdentifier">ada@example.test</span></button>

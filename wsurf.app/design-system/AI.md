@@ -6,7 +6,9 @@ Use this guide when changing WSurf, making an interface prototype or writing a p
 
 ## Native autofill
 
-In WebKit, keep the Google identifier field’s automatic email chooser clear. Place the native **Passwords** button above the field and expand on click or Option–Down Arrow. Pass ordinary typing, arrows and Return through until disclosure. Keep the existing password field and other sites’ behavior.
+In WebKit, keep the Google identifier field’s automatic email chooser clear. Place the native **Passwords** button above the field and expand on click or Option–Down Arrow. Pass ordinary typing, arrows and Return through until disclosure.
+
+For kl42 Surf, show **Different username** in a saved login’s secondary text when its username differs from the one already on the password step. Keep that row selectable. For example, choosing the password saved for `old@example.test` while the page shows `new@example.test` keeps the new address in place. Apply this to **Pick Credential…** and the native password suggestions. Keep cross-site confirmation separate and leave submission and saving to the person.
 
 ## Start from the surface you are changing
 

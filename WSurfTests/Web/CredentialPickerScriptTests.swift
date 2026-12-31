@@ -154,6 +154,9 @@ struct CredentialPickerScriptTests {
                 arguments: ["token": context.body["token"] as? String ?? "", "url": context.body["url"] as? String ?? "", "fields": fields],
                 in: frame ?? context.frame, contentWorld: PasswordAutofill.world
             )
+            if answer is [String: Any] {
+                return try CredentialPicker.delivery(answer)?.count ?? 0
+            }
             return (answer as? NSNumber)?.intValue ?? 0
         }
 
@@ -295,7 +298,7 @@ struct CredentialPickerScriptTests {
     }
 
     @Test(.boundedWebViews, arguments: BrowserEngine.allCases)
-    func aPickAcceptsTheFormattedEmailOnlyInTheEditableFieldItFilled(engine: BrowserEngine) async throws {
+    func aPickKeepsAFixedEmailAndRejectsAnAccountSwapDuringInput(engine: BrowserEngine) async throws {
         let extra = #"""
         <form><input id="formatUser" autocomplete="username" oninput="this.value = this.value.trim().toLowerCase()">
           <input id="formatPassword" type="password"></form>
@@ -311,8 +314,8 @@ struct CredentialPickerScriptTests {
             #expect(try await harness.values(["formatUser", "formatPassword"]) == ["ada@example.test", "dummy-secret"])
 
             let fixed = try await harness.rightClick("fixedPassword")
-            #expect(try await harness.fill(fixed, login) == PasswordAutofillScript.differentAccount)
-            #expect(try await harness.values(["fixedUser", "fixedPassword"]) == ["ada@example.test", ""])
+            #expect(try await harness.fill(fixed, login) == 1)
+            #expect(try await harness.values(["fixedUser", "fixedPassword"]) == ["ada@example.test", "dummy-secret"])
 
             let changed = try await harness.rightClick("changedPassword")
             #expect(try await harness.fill(changed, login) == PasswordAutofillScript.differentAccount)
@@ -334,11 +337,38 @@ struct CredentialPickerScriptTests {
 
             let password = try await harness.rightClick("rp")
             #expect(password.body["field"] as? String == "password" && UUID(uuidString: password.body["token"] as? String ?? "") != nil)
-            _ = try await harness.fill(password, ["username": "someone-else", "password": "other-secret"])
-            #expect(try await harness.values(["ru", "rp", "ro"]) == ["prefilled", "", "read only"])
+            #expect(try await harness.fill(password, ["username": "someone-else", "password": "other-secret"]) == 1)
+            #expect(try await harness.values(["ru", "rp", "ro"]) == ["prefilled", "other-secret", "read only"])
             let matching = try await harness.rightClick("rp")
             #expect(try await harness.fill(matching, ["username": "prefilled", "password": "dummy-secret"]) == 1)
             #expect(try await harness.values(["ru", "rp", "ro"]) == ["prefilled", "dummy-secret", "read only"])
+        }
+    }
+
+    @Test(.boundedWebViews, arguments: BrowserEngine.allCases)
+    func aManualPasswordKeepsTheEnteredOrHiddenAccountAndRechecksTheDestination(engine: BrowserEngine) async throws {
+        let extra = #"""
+        <form><input id="entered" autocomplete="username" value="new@example.test"><input type="password" id="enteredPass"></form>
+        <form><input id="fixed" autocomplete="username" type="hidden" value="new@example.test"><input type="password" id="fixedPass"></form>
+        <form><input id="reset" autocomplete="username" readonly value="new@example.test"><input type="password" autocomplete="new-password" id="resetPass"></form>
+        <form><input autocomplete="username" readonly value="new@example.test">
+          <input type="password" id="redirect" onbeforeinput="this.form.action='https://elsewhere.test/collect'"></form>
+        <form><input autocomplete="username" value="new@example.test">
+          <input type="password" id="swap" onbeforeinput="this.form.elements[0].value='changed'"></form>
+        """#
+        let login = ["username": "old@example.test", "password": "fixture-password"]
+        try await withHarness(engine, extra: extra) { harness in
+            for name in ["entered", "fixed", "reset"] {
+                let click = try await harness.rightClick(name + "Pass")
+                #expect(try await harness.fill(click, login) == 1)
+                #expect(try await harness.values([name, name + "Pass"]) == ["new@example.test", "fixture-password"])
+                #expect(try await harness.fill(click, login) == 0)
+            }
+            for name in ["redirect", "swap"] {
+                let click = try await harness.rightClick(name)
+                #expect(try await harness.fill(click, login) == 0)
+                #expect(try await harness.value(name) == "")
+            }
         }
     }
 

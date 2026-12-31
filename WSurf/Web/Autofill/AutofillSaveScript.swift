@@ -100,9 +100,12 @@ nonisolated enum AutofillSaveScript {
             const candidates = fresh.length ? fresh : passwords;
             const value = candidates[0]?.element.value;
             if (value && value.length <= 4096 && candidates.every(field => field.element.value === value)) {
-              // Several account fields: the one just before the password is the one this form asks for.
+              // A manual choice can preserve a visible username beside a stale hidden copy. Read its
+              // current value only if it still belongs to this form. Other fills use the preceding field.
               const first = fields.indexOf(passwords[0]);
-              const account = users.filter(field => fields.indexOf(field) < first).pop() || users[0];
+              const picked = forms.passwordOnlyUsers.get(candidates[0].element);
+              const account = picked === undefined ? users.filter(field => fields.indexOf(field) < first).pop() || users[0] :
+                users.find(field => field.element === picked);
               const username = account?.element.value || '';
               if (username.length <= 500) {
                 result.password = {username,password:value};

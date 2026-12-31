@@ -10,6 +10,91 @@ import WebKit
 @testable import WSurfVault
 
 extension CredentialPickerTests {
+    private enum AccountForm: CaseIterable { case google, hiddenFirst, hiddenLast }
+
+    @Test(.boundedWebViews, arguments: AccountForm.allCases)
+    private func pickingAnOldPasswordKeepsTheVisibleAccountAndOffersANewLogin(form: AccountForm) async throws {
+        let site = form == .google ? "https://accounts.google.com" : Self.site
+        try await withFlow { flow, vaults in
+            let old = account("old@example.test", password: "fixture-password", origins: [site])
+            try await VaultManagerFixture.save([old], in: vaults[0])
+            let chip = #"<button type="button" onclick="document.body.dataset.switched='yes'"><span id="profileIdentifier">new@example.test</span></button>"#
+            let stale = #"<input type="hidden" autocomplete="username" value="old@example.test">"#
+            let shown = #"<input autocomplete="username" value="new@example.test">"#
+            let fields = switch form {
+            case .google:
+                ""
+            case .hiddenFirst:
+                stale + shown
+            case .hiddenLast:
+                shown + stale
+            }
+            flow.window.orderFrontRegardless()
+            try await flow.load(#"""
+            \#(form == .google ? chip : "")
+            <form>\#(fields)<input id="pass" type="password" autocomplete="current-password"></form>
+            """#, at: site + "/v3/signin/challenge/pwd")
+            let target = try await flow.rightClick("pass")
+            let result = await flow.pick(target) { rows in rows.first { $0.accountID == old.id }.map { .row($0.id) } }
+            #expect(result == .filled(1))
+            #expect(flow.offered.first?.first?.detail.contains(String(localized: "Different username")) == true)
+            #expect(try await flow.page.evaluateJavaScript("!document.body.dataset.switched") as? Bool == true)
+            #expect(try await flow.value("pass") == "fixture-password")
+            #expect(flow.session.username?.accountID == nil)
+            #expect(flow.session.offers.isEmpty && flow.session.websiteOffer == nil)
+            #expect(flow.session.username?.value == "new@example.test")
+
+            // Exercise the real submission tracker with a synthetic Enter and a completed password step.
+            _ = try await flow.page.callAsyncJavaScript(#"""
+                const save = globalThis.__wsurfAutofillSave, field = document.getElementById('pass');
+                save.setPolicy({password:true,card:false,contact:false});
+                save.__test.enter(field);
+                save.__test.submit(field.form);
+                field.form.remove();
+                save.check();
+                save.__test.age(1000);
+                save.check();
+                """#, arguments: [:], in: nil, contentWorld: AutofillPage.world)
+            try #require(await waitUntil { flow.session.current != nil })
+            let offer = try #require(flow.session.current)
+            #expect(offer.plan == .create && offer.candidate.summary == "new@example.test")
+            #expect(try await vaults[0].manager.snapshot().accounts.map(\.username) == [old.username])
+            await flow.session.save(offer)
+            let accounts = try await vaults[0].manager.snapshot().accounts
+            #expect(accounts.count == 2 && accounts.contains { $0.id == old.id && $0.username == old.username && $0.password == old.password })
+            #expect(accounts.contains { $0.id != old.id && $0.username == "new@example.test" && $0.password == old.password })
+        }
+    }
+
+    @Test(.boundedWebViews) func conflictingVisibleNamesDoNotSelectTheBorrowedAccount() async throws {
+        try await withFlow { flow, vaults in
+            let old = account("old@example.test", origins: ["https://elsewhere.test"])
+            try await VaultManagerFixture.save([old], in: vaults[0])
+            try await flow.load(#"""
+            <form><input autocomplete="username" value="one@example.test"><input autocomplete="username" value="two@example.test">
+            <input id="pass" type="password" autocomplete="current-password"></form>
+            """#)
+            flow.session.stageUsername("previous@example.test", origin: Self.site, documentID: "previous", attemptID: UUID(), in: flow.page)
+            let result = await flow.pick(try await flow.rightClick("pass")) { rows in rows.first.map { .row($0.id) } }
+            #expect(result == .filled(1))
+            #expect(try await flow.value("pass") == old.password)
+            #expect(flow.session.username == nil && flow.session.manualPick == nil && flow.session.websiteOffer == nil)
+        }
+    }
+
+    @Test(.boundedWebViews) func aPasswordOnlyStepKeepsTheUsernameEnteredOnThePreviousPage() async throws {
+        try await withFlow { flow, vaults in
+            let old = account("old@example.test")
+            try await VaultManagerFixture.save([old], in: vaults[0])
+            try await flow.load(#"<form><input id="pass" type="password" autocomplete="current-password"></form>"#)
+            flow.session.stageUsername("new@example.test", origin: Self.site, documentID: "previous", attemptID: UUID(), in: flow.page)
+            let result = await flow.pick(try await flow.rightClick("pass")) { rows in rows.first.map { .row($0.id) } }
+            #expect(result == .filled(1))
+            #expect(try await flow.value("pass") == old.password)
+            #expect(flow.session.username?.value == "new@example.test" && flow.session.username?.accountID == nil)
+        }
+    }
+
     @Test(.boundedWebViews, arguments: [false, true])
     func theManualPickerPrioritizesTheGoogleAccountAndOffersOnlyLoginsOnItsPasswordStep(fromEdit: Bool) async throws {
         let site = "https://accounts.google.com"
@@ -77,6 +162,11 @@ extension CredentialPickerTests {
             _ = await suggestions.lookUp(request, origin: Self.site, presentation: suggestions.presentationID, in: flow.page)
             #expect(request.rows.values.map(\.accountID) == [open.id])
             #expect(request.actions.values.contains(.unlock))
+            let id = try #require(request.rows.keys.first)
+            #expect(request.allLogins.first { $0.accountID == open.id }?.row.detail.contains(String(localized: "Different username")) == true)
+            suggestions.fill(id, request: request, in: flow.page)
+            try #require(await waitUntil { (try? await flow.value("pass")) == open.password && !suggestions.isFilling(in: flow.page) })
+            #expect(flow.session.username?.value == locked.username && flow.session.username?.accountID == nil)
             #expect(!vaults[1].manager.isUnlocked)
         }
     }

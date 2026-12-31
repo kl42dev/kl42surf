@@ -892,36 +892,22 @@ extension AutofillSuggestions {
                         return Self.fillArguments(request, fields: values)
                     }
                 }
+                // This path runs only after a click or keyboard choice in the native suggestions.
                 let delivered = try await page.callAsyncJavaScript(
-                    "if (globalThis.__wsurfAutofillForms?.documentID !== documentID) return 0; return globalThis[bridge]?.fill(token, url, fields) || 0;",
+                    """
+                    if (globalThis.__wsurfAutofillForms?.documentID !== documentID) return 0;
+                    return globalThis[bridge]?.fill(token, url, fields, bridge === '__wsurfPasswords') || 0;
+                    """,
                     in: request.frame,
                     contentWorld: request.world,
                     prepareArguments: prepare
                 )
-                guard try CredentialPicker.deliveredCount(delivered) != nil else { return }
+                guard let delivery = try CredentialPicker.delivery(delivered) else { return }
                 // The page spent the request's token on this fill, so `validate`, which asks the page about that token, can no
                 // longer pass: a fill the page took is never reported as failed. The pick is recorded only under the request's
                 // native authority.
                 guard (try? self.requireAuthority(request, in: page)) != nil else { return }
-                // A credential of this website just used here leads its list next time; a sibling website's is not recorded here.
-                let crossOrigin = request.crossOriginRows.contains(id)
-                if request.kind == .password, !crossOrigin, !request.siblingRows.contains(id), let picked = request.rows[id],
-                   let manager = self.manager(for: request, vault: picked.vaultID), let origin = SavedPassword.origin(for: request.frameURL) {
-                    request.context.autofillLastUsed.record(account: picked.accountID, origin: origin, in: manager)
-                }
-                if request.kind == .password, request.field == .password, !crossOrigin, let username = filledUsername,
-                   let origin = SavedPassword.origin(for: request.frameURL) {
-                    let picked = request.rows[id]
-                    AutofillSaveCoordinator.shared.rememberFilledUsername(
-                        username,
-                        origin: origin,
-                        documentID: request.documentID,
-                        in: page,
-                        accountID: picked?.accountID,
-                        epoch: picked.flatMap { request.grants[$0.vaultID]?.epoch }
-                    )
-                }
-                self.offerWebsiteAfterFill(id, request: request, in: page)
+                self.recordDelivery(delivery, id: id, username: filledUsername, request: request, in: page)
             } catch {
                 let canceled = Self.isUserCancellation(error)
                 guard !canceled, self.requests[ObjectIdentifier(page)] === request,
