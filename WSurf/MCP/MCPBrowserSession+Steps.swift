@@ -214,6 +214,9 @@ extension MCPBrowserSession {
         if tab.dialogs.hasOpenDialog {
             return "A dialog is open. Answer it with handleDialog before going on."
         }
+        if let origin, let destination = tab.navigationDelegate?.pendingMainFrameOrigin, destination != origin {
+            return "The page is leaving its website. Wait for navigation to finish and read the new page before acting on it."
+        }
         if let origin, webURL(of: tab).map(SitePermissions.origin(for:)) != origin {
             return "The page left its website. Read the new page before acting on it."
         }

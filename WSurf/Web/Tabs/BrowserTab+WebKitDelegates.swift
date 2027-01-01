@@ -13,6 +13,11 @@ final class TabNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDelegate 
     private var pendingMainFrameURL: URL?
     private var mainFrameActionGeneration = 0
 
+    /// WebKit can still show the previous document's URL while it prepares a new process for an allowed navigation.
+    var pendingMainFrameOrigin: String? {
+        pendingMainFrameURL.map(SitePermissions.origin(for:))
+    }
+
     /// Only the first navigation of a new window opened directly to a web address can close it on download.
     private enum InitialPopupNavigation {
         case awaitingNavigation
