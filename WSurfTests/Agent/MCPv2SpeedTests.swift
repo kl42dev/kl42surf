@@ -401,6 +401,62 @@ struct MCPv2SpeedTests {
         _ = probe
     }
 
+    /// Pause an allowed main-frame load before WebKit reflects it in the tab's URL.
+    private final class HeldNavigation: NSObject, WKNavigationDelegate {
+        let delegate: TabNavigationDelegate
+        var decision: (@MainActor (WKNavigationActionPolicy) -> Void)?
+
+        init(delegate: TabNavigationDelegate) {
+            self.delegate = delegate
+        }
+
+        func webView(
+            _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+            decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
+        ) {
+            delegate.webView(webView, decidePolicyFor: action) { policy in
+                if policy == .allow, action.targetFrame?.isMainFrame == true, self.decision == nil {
+                    self.decision = decisionHandler
+                } else {
+                    decisionHandler(policy)
+                }
+            }
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func runStepsRefusesInputDuringAnApprovedCrossOriginNavigation() async throws {
+        let probe = try await HTTPFixtureServer.start(routes: ["/": .html("<p>Elsewhere</p>")])
+        defer { withExtendedLifetime(probe) {} }
+        let elsewhere = try probe.url().absoluteString
+        try await MCPPhase2Rig.with(engine: .webKit, routes: Self.routes(elsewhere)) { rig in
+            let read = try await rig.call("readPage", rig.shared)
+            let first = try MCPPhase2Rig.ref("field", "First", in: read)
+            let view = try #require(rig.shared.page.webKit)
+            let originalURL = try #require(view.url)
+            let delegate = try #require(rig.shared.navigationDelegate)
+            let held = HeldNavigation(delegate: delegate)
+            view.navigationDelegate = held
+            defer {
+                view.navigationDelegate = delegate
+                held.decision?(.cancel)
+                held.decision = nil
+            }
+            _ = try await rig.shared.page.evaluateJavaScript("document.getElementById('away').click()")
+            try #require(await waitUntil { held.decision != nil })
+            try #require(view.url == originalURL)
+            let result = try await rig.call("runSteps", rig.shared, [
+                "steps": .array([.object(["tool": "type", "arguments": .object(["ref": .int(first), "text": "never", "settle": "none"])])]),
+            ])
+            let fields = try #require(result.structuredContent?.objectValue)
+            #expect(result.isError == true)
+            #expect(fields["failedStepIndex"]?.intValue == 0)
+            #expect(fields["steps"]?.arrayValue?.isEmpty == true)
+            let value = try #require(await rig.js("document.getElementById('first').value") as? String)
+            #expect(value == "")
+        }
+    }
+
     @Test func runStepsStopsWhenTheUserTakesOver() async throws {
         try await MCPPhase2Rig.with(engine: .webKit, routes: Self.routes()) { rig in
             let read = try await rig.call("readPage", rig.shared)
