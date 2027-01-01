@@ -32,12 +32,20 @@ final class BrowserMCPServer {
     }
     private(set) var isPaused = false
     private(set) var status: String?
+    private(set) var maxConnections: Int
     private(set) var sessions: [MCPBrowserSession] = []
     /// The clients the user paired. Only this store can make a connection a paired one.
     @ObservationIgnored let trustStore: MCPTrustStore
-    /// Logs of connections that ended, newest last, so Agent Activity still shows what they did. Memory only.
+    /// Logs of connections that ended, newest last, so Agent Activity and MCP & AI still show what they did. Memory only.
     private(set) var endedLogs: [ExternalActivityLog] = []
-    static let endedLogLimit = 8
+    static let endedLogLimit = 32
+    static let defaultMaxConnections = 32
+    static let minMaxConnections = 1
+    static let maxMaxConnections = 128
+    static let connectionLimitOptions = [8, 16, 32, 64, 128]
+    static let maxConnectionsKey = "mcp.maxConnections"
+    @ObservationIgnored private static let startRetryDelays: [Duration] = [.milliseconds(150), .milliseconds(300), .milliseconds(600), .seconds(1)]
+    @ObservationIgnored private static let recoveryDelay: Duration = .milliseconds(500)
     @ObservationIgnored private let target: () -> BrowserModel?
     @ObservationIgnored private let available: (BrowserModel) -> Bool
     /// The window of the Developer profile with this ID, opened behind other windows if none exists. Never activates WSurf.
@@ -45,6 +53,8 @@ final class BrowserMCPServer {
     @ObservationIgnored private let defaults: UserDefaults?
     @ObservationIgnored private let endpoint: String
     @ObservationIgnored private var listener: LocalMCPListener?
+    @ObservationIgnored private var startTask: Task<Void, Never>?
+    @ObservationIgnored private var recoveryTask: Task<Void, Never>?
     @ObservationIgnored private var connections: [UUID: Connection] = [:]
     @ObservationIgnored private var generation = UUID()
     /// The calls running now, by call ID: the connection, the tabs (lanes) they hold, and their task.
@@ -54,9 +64,32 @@ final class BrowserMCPServer {
     /// Registry of detached Agent Micro Windows addressable exclusively via `windowToken`.
     @ObservationIgnored var agentWindowRegistry: MCPAgentWindowRegistry?
     /// External host bridge (`host-bridge.sock`) started and stopped alongside `browser.sock`.
-    @ObservationIgnored var hostBridge: MCPAgentWindowBridge?
+    @ObservationIgnored var hostBridge: MCPAgentWindowBridge? {
+        didSet {
+            oldValue?.onLogEnded = nil
+            hostBridge?.maxConnections = maxConnections
+            hostBridge?.onLogEnded = { [weak self] log in
+                self?.retire(log)
+            }
+        }
+    }
     @ObservationIgnored var onListeningChanged: ((Bool) -> Void)?
     @ObservationIgnored weak var chromiumStandby: MCPChromiumStandby?
+
+    static func clampedMaxConnections(_ value: Int) -> Int {
+        min(max(value, minMaxConnections), maxMaxConnections)
+    }
+
+    var activeConnectionCount: Int {
+        sessions.count + (hostBridge?.activeConnections.count ?? 0)
+    }
+
+    var allActivityLogs: [ExternalActivityLog] {
+        let liveMCP = sessions.map(\.activity).filter { !$0.entries.isEmpty }
+        let liveBridge = (hostBridge?.activeConnections.map(\.activity) ?? []).filter { !$0.entries.isEmpty }
+        let ended = endedLogs.filter { !$0.entries.isEmpty }
+        return (liveMCP + liveBridge + ended).sorted { $0.lastActivityDate > $1.lastActivityDate }
+    }
 
     static var appDefaults: UserDefaults {
         #if DEBUG
@@ -81,6 +114,11 @@ final class BrowserMCPServer {
         self.available = available
         self.developerTarget = developerTarget
         isEnabled = defaults?.bool(forKey: "mcp.enabled") ?? false
+        if let stored = defaults?.object(forKey: Self.maxConnectionsKey) as? Int {
+            maxConnections = Self.clampedMaxConnections(stored)
+        } else {
+            maxConnections = Self.defaultMaxConnections
+        }
         // Pausing a client, lowering its level, or changing the developer sites or profile takes effect on live connections.
         trustStore.onChange { [weak self] in
             self?.sessions.forEach { $0.refreshStanding() }
@@ -174,6 +212,30 @@ final class BrowserMCPServer {
         return String(decoding: data, as: UTF8.self)
     }
 
+    func setMaxConnections(_ limit: Int) {
+        let clamped = Self.clampedMaxConnections(limit)
+        maxConnections = clamped
+        defaults?.set(clamped, forKey: Self.maxConnectionsKey)
+        hostBridge?.maxConnections = clamped
+    }
+
+    func clearActivityHistory() {
+        endedLogs.removeAll()
+        for session in sessions {
+            session.activity.clear()
+        }
+        for connection in hostBridge?.activeConnections ?? [] {
+            connection.activity.clear()
+        }
+    }
+
+    func disconnectAllConnections() {
+        for id in Array(connections.keys) {
+            disconnect(id)
+        }
+        hostBridge?.disconnectAllConnections()
+    }
+
     func setEnabled(_ enabled: Bool) {
         isEnabled = enabled
         defaults?.set(enabled, forKey: "mcp.enabled")
@@ -186,30 +248,81 @@ final class BrowserMCPServer {
 
     func resume() {
         isPaused = false
-        guard isEnabled, listener == nil else { return }
+        recoveryTask?.cancel()
+        recoveryTask = nil
+        guard isEnabled, listener == nil, startTask == nil else { return }
         status = nil
         let started = generation
-        Task { [weak self] in
-            guard let self, started == generation, isEnabled, listener == nil else { return }
-            do {
-                let listener = try LocalMCPListener(path: endpoint) { [weak self] connection in
-                    self?.accept(connection)
+        startTask = Task { [weak self] in
+            defer {
+                if let self, self.generation == started {
+                    self.startTask = nil
                 }
-                self.listener = listener
-                try await listener.start()
-                guard started == generation, isEnabled else { return }
+            }
+            await self?.startWithRetry(generation: started)
+        }
+    }
+
+    private func startWithRetry(generation started: UUID) async {
+        for attempt in 0...Self.startRetryDelays.count {
+            guard !Task.isCancelled, started == generation, isEnabled, listener == nil else { return }
+            var candidate: LocalMCPListener?
+            do {
+                let created = try LocalMCPListener(
+                    path: endpoint,
+                    onInvalidated: { [weak self] in
+                        self?.handleListenerInvalidated(generation: started)
+                    },
+                    accept: { [weak self] connection in
+                        self?.accept(connection)
+                    }
+                )
+                candidate = created
+                listener = created
+                try await created.start()
+                guard started == generation, isEnabled else {
+                    created.stop()
+                    return
+                }
                 isListening = true
+                status = nil
                 hostBridge?.start()
+                return
             } catch {
-                guard started == generation else { return }
+                candidate?.stop()
+                if listener === candidate {
+                    listener = nil
+                }
+                guard started == generation, isEnabled else { return }
+                if attempt < Self.startRetryDelays.count {
+                    try? await Task.sleep(for: Self.startRetryDelays[attempt])
+                    continue
+                }
                 stop()
                 status = String(localized: "Couldn’t start the MCP server. Another copy of kl42 Surf may be using the connection.")
             }
         }
     }
 
+    private func handleListenerInvalidated(generation started: UUID) {
+        guard started == generation, isEnabled else { return }
+        listener?.stop()
+        listener = nil
+        isListening = false
+        recoveryTask?.cancel()
+        recoveryTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.recoveryDelay)
+            guard let self, !Task.isCancelled, started == self.generation, self.isEnabled, self.listener == nil else { return }
+            self.resume()
+        }
+    }
+
     func stop() {
         generation = UUID()
+        startTask?.cancel()
+        startTask = nil
+        recoveryTask?.cancel()
+        recoveryTask = nil
         isListening = false
         isPaused = false
         status = nil
@@ -270,7 +383,9 @@ final class BrowserMCPServer {
     }
 
     private func retire(_ log: ExternalActivityLog) {
+        log.endedAt = log.endedAt ?? Date()
         endedLogs.removeAll { $0.entries.isEmpty }
+        guard !log.entries.isEmpty else { return }
         endedLogs.append(log)
         if endedLogs.count > Self.endedLogLimit {
             endedLogs.removeFirst(endedLogs.count - Self.endedLogLimit)
@@ -413,13 +528,18 @@ final class BrowserMCPServer {
     }
 
     private func accept(_ connection: NWConnection) {
-        guard isEnabled, connections.count < 8 else {
+        guard isEnabled, connections.count < maxConnections else {
             connection.cancel()
             return
         }
         let initialSession = makeSessionForConnection()
         let requiresWindowScope = initialSession == nil
-        guard initialSession != nil || agentWindowRegistry?.hasActiveWindows == true else {
+        if requiresWindowScope, developerTarget != nil {
+            trustStore.loadIfNeeded()
+        }
+        let canAcceptScopedOrDeveloper = agentWindowRegistry?.hasActiveWindows == true
+            || (developerTarget != nil && trustStore.developerProfileID != nil)
+        guard initialSession != nil || canAcceptScopedOrDeveloper else {
             connection.cancel()
             return
         }
@@ -447,8 +567,10 @@ final class BrowserMCPServer {
             do {
                 try await server.start(transport: transport) { [weak self] info, _ in
                     await MainActor.run {
-                        self?.connections[id]?.session?.clientName = String(
+                        guard let session = self?.connections[id]?.session else { return }
+                        session.clientName = String(
                             info.name.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) }.prefix(100))
+                        session.activity.client = session.displayName
                     }
                 }
                 await server.waitUntilCompleted()
@@ -465,6 +587,9 @@ final class BrowserMCPServer {
     /// Binds the connection to the paired client that owns `token`, and when `windowToken` is present binds it
     /// exclusively to that Agent Micro Window (rejecting invalid `windowToken` without falling back to regular windows).
     private func pair(_ id: UUID, token: String?, windowScope: MCPWindowScopeHello, requiresWindowScope: Bool) -> Bool {
+        guard isEnabled, connections[id] != nil else {
+            return false
+        }
         if case .requested(let windowToken) = windowScope {
             guard let token,
                   let client = trustStore.authenticate(token: token),
@@ -492,13 +617,27 @@ final class BrowserMCPServer {
             return true
         }
         guard !requiresWindowScope else {
-            disconnect(id)
-            return false
+            guard let token,
+                  let client = trustStore.authenticate(token: token),
+                  MCPDeveloperAccess.standingAccess(for: client, trust: trustStore) != nil,
+                  let profileID = trustStore.developerProfileID,
+                  let browser = developerTarget?(profileID),
+                  let developerSession = makeSessionForConnection(browser: browser, id: id)
+            else {
+                disconnect(id)
+                return false
+            }
+            developerSession.pairedClient = client
+            developerSession.activity.client = developerSession.displayName
+            connections[id]?.session = developerSession
+            sessions.append(developerSession)
+            return true
         }
         guard let session = connections[id]?.session, let token, let client = trustStore.authenticate(token: token) else {
             return true
         }
         session.pairedClient = client
+        session.activity.client = session.displayName
         bindToDeveloperWindow(id, client: client)
         return true
     }
@@ -513,6 +652,7 @@ final class BrowserMCPServer {
               let replacement = makeSessionForConnection(browser: browser, id: id)
         else { return }
         replacement.pairedClient = client
+        replacement.activity.client = replacement.displayName
         connections[id]?.session = replacement
         if let index = sessions.firstIndex(where: { $0 === current }) {
             sessions[index] = replacement

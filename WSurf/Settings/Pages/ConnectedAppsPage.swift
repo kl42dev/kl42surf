@@ -13,13 +13,6 @@ struct ConnectedAppsPage: View {
     var isPrivateProfile = false
     let onBack: () -> Void
 
-    @State private var revoking: PairedClient?
-    @State private var failure: String?
-
-    private var store: MCPTrustStore {
-        server.trustStore
-    }
-
     var body: some View {
         SubPageHeader(backTitle: "Assistant", onBack: onBack)
 
@@ -28,13 +21,37 @@ struct ConnectedAppsPage: View {
             caption: "Apps you paired with kl42 Surf. Unpaired apps ask each time they connect."
         )
 
-        SettingsCard {
+        ConnectedAppsContent(
+            server: server,
+            profiles: profiles,
+            permissions: permissions,
+            isPrivateProfile: isPrivateProfile
+        )
+    }
+}
+
+/// Reusable paired-apps, default website access, and Developer work sections for MCP & AI and Connected apps.
+struct ConnectedAppsContent: View {
+    let server: BrowserMCPServer
+    var profiles: ProfileStore = .shared
+    let permissions: SitePermissions
+    var isPrivateProfile = false
+
+    @State private var revoking: PairedClient?
+    @State private var failure: String?
+
+    private var store: MCPTrustStore {
+        server.trustStore
+    }
+
+    var body: some View {
+        SettingsSection(title: "Paired apps", symbol: "app.connected.to.app.below.fill") {
             if store.clients.isEmpty {
                 SettingsEmptyState(
                     symbol: "app.connected.to.app.below.fill",
                     title: "No paired apps",
                     caption: store.isAvailable
-                        ? "Pair an app under Advanced › External connections."
+                        ? "Pair a client to grant standing access and customize permissions."
                         : "Pairing isn’t available because kl42 Surf can’t reach its secure storage."
                 )
             } else {
@@ -60,7 +77,7 @@ struct ConnectedAppsPage: View {
                 DetailRow(verbatimTitle: failure) { EmptyView() }
             }
         }
-        .padding(.top, 6)
+        .settingsAnchor("assistant.connectedApps")
         .task { store.reload() }
         .confirmationDialog(
             revoking.map { Text("Revoke “\($0.name)”?") } ?? Text(verbatim: ""),
@@ -82,10 +99,8 @@ struct ConnectedAppsPage: View {
 
         if store.isAvailable {
             WebsiteDefaultSection(store: store, permissions: permissions, isPrivate: isPrivateProfile)
-                .padding(.top, 6)
 
             DeveloperWorkSection(store: store, profiles: profiles)
-                .padding(.top, 6)
         }
     }
 
@@ -101,7 +116,8 @@ struct ConnectedAppsPage: View {
 
     private func caption(for client: PairedClient) -> String {
         var parts: [String] = []
-        if server.sessions.contains(where: { $0.pairedClient?.id == client.id }) {
+        if server.sessions.contains(where: { $0.pairedClient?.id == client.id })
+            || server.hostBridge?.activeConnections.contains(where: { $0.pairedClientId == client.id }) == true {
             parts.append(String(localized: "Connected now"))
         } else if let lastUsed = client.lastUsed {
             parts.append(String(localized: "Last used \(lastUsed.formatted(.relative(presentation: .named)))"))

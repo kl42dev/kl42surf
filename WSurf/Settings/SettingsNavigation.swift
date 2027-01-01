@@ -10,6 +10,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     case appearance
     case search
     case provider
+    case connections
     case profiles
     case sync
     case privacy
@@ -35,6 +36,8 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             "Appearance"
         case .provider:
             "Assistant"
+        case .connections:
+            "MCP & AI"
         case .sync:
             "Sync"
         case .profiles:
@@ -68,6 +71,8 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             "circle.lefthalf.filled"
         case .provider:
             "sparkles"
+        case .connections:
+            "cable.connector"
         case .sync:
             "icloud"
         case .profiles:
@@ -95,7 +100,7 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
         switch self {
         case .general, .search, .appearance, .sync:
             .setup
-        case .provider:
+        case .provider, .connections:
             .intelligence
         case .privacy, .autofill, .websites, .downloads, .extensions:
             .browsing
@@ -116,6 +121,8 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             Color(nsColor: .systemIndigo)
         case .provider:
             Color(nsColor: .systemPurple)
+        case .connections:
+            Color(nsColor: .systemMint)
         case .profiles, .sync:
             Color(nsColor: .systemCyan)
         case .autofill:
@@ -149,6 +156,11 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
             ["model", "api key", "openai", "anthropic", "ollama", "endpoint", "reasoning", "llm", "engine",
              "intelligence", "provider", "voice", "speech", "spoken", "push to talk", "microphone",
              "dictation", "shortcut",
+             ]
+        case .connections:
+            ["mcp", "ai", "external", "connections", "connected apps", "paired", "revoke", "codex",
+             "claude", "cursor", "omp", "kl42code", "t3", "automation", "clients", "limit", "history",
+             "activity", "developer",
              ]
         case .sync:
             ["icloud", "sync", "spaces", "tabs", "favorites", "pins", "vault", "passwords", "website settings", "provider", "keys"]

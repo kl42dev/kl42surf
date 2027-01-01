@@ -3,19 +3,27 @@
 // Modified for WSurf by wsagency in 2026; based on Linen by Kavoye.
 // Linen portions: Apache-2.0; WSurf modifications: MIT. See NOTICE.
 
+import Darwin
 import Foundation
 import Logging
 import MCP
 import Network
 
 actor MCPStdioRelay {
+    private enum ConnectOutcome {
+        case connected
+        case socketMissing
+        case socketStale
+        case connectionRejected
+    }
+
     private let socketPath: String
     /// The client's pairing token. It goes only into the hello line on the socket.
     private let hello: Data?
     private var clientName = "External Connection"
     private var backend: (client: MCP.Client, transport: LocalMCPTransport)?
     /// The connect in progress, which concurrent calls wait for instead of opening a second socket.
-    private var connecting: Task<Bool, Never>?
+    private var connecting: Task<ConnectOutcome, Never>?
     private var stopped = false
     /// The tools this client sees and may call (`--tools`).
     nonisolated let profile: MCPToolCatalog.Profile
@@ -70,33 +78,46 @@ actor MCPStdioRelay {
         }
         try entry.validate(params.arguments ?? [:])
         // Calls run side by side; WSurf orders those for one tab and refuses a flood.
-        guard await connectedBackend() else {
-            return failure("kl42 Surf is unavailable. Open kl42 Surf with MCP enabled, then retry. You do not need to restart the client.")
+        switch await connectedBackend() {
+        case .connected:
+            return try await send(params)
+        case .socketMissing:
+            return failure("kl42 Surf is unavailable. Open kl42 Surf and enable MCP server in Settings → MCP & AI, then retry. You do not need to restart the client.")
+        case .socketStale:
+            return failure(
+                "kl42 Surf is not listening on its MCP socket. Make sure kl42 Surf is running with MCP server enabled in Settings → MCP & AI, then retry. "
+                + "You do not need to restart the client."
+            )
+        case .connectionRejected:
+            return failure(
+                "kl42 Surf rejected the MCP connection. Check that a regular (non-private) kl42 Surf window is open and focused, "
+                + "the built-in assistant is not busy, and the connection limit in Settings → MCP & AI has not been reached, then retry. "
+                + "You do not need to restart the client."
+            )
         }
-        return try await send(params)
     }
 
     /// Whether a backend connection is up, connecting once for every call that needs it at the same time.
-    private func connectedBackend() async -> Bool {
+    private func connectedBackend() async -> ConnectOutcome {
         if let backend, !(await backend.transport.isConnected), self.backend?.client === backend.client {
             self.backend = nil
             await backend.client.disconnect()
         }
         if backend != nil {
-            return true
+            return .connected
         }
         if let connecting {
             return await connecting.value
         }
         let task = Task { await self.connect() }
         connecting = task
-        let connected = await task.value
+        let outcome = await task.value
         connecting = nil
-        return connected
+        return outcome
     }
 
-    private func connect() async -> Bool {
-        guard !stopped, !Task.isCancelled else { return false }
+    private func connect() async -> ConnectOutcome {
+        guard !stopped, !Task.isCancelled else { return .connectionRejected }
         if backend == nil {
             let client = MCP.Client(name: clientName, version: "1.0.0")
             let transport = LocalMCPTransport(
@@ -127,12 +148,17 @@ actor MCPStdioRelay {
                 // Published only once connected: a call that arrives meanwhile waits for `connecting`.
                 backend = (client, transport)
             } catch {
+                let reachedReady = await transport.didReachReady
                 await client.disconnect()
                 await transport.disconnect()
-                return false
+                if reachedReady {
+                    return .connectionRejected
+                }
+                var info = stat()
+                return lstat(socketPath, &info) == 0 ? .socketStale : .socketMissing
             }
         }
-        return backend != nil
+        return backend != nil ? .connected : .connectionRejected
     }
 
     private func send(_ params: CallTool.Parameters) async throws -> CallTool.Result {
