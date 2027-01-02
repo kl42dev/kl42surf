@@ -8,19 +8,15 @@ import SwiftUI
 struct AdvancedSettings: View {
     @Bindable var settings: BrowserSettings
     @Bindable var profileSettings: BrowserSettings
-    var mcpServer: BrowserMCPServer?
     var highlight: String?
 
     @FocusState private var customFieldFocused: Bool
     @State private var confirmingReset = false
     @State private var readingFeatures = false
-    @State private var readingMCP = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
-            if readingMCP, let mcpServer {
-                MCPSettingsPage(server: mcpServer) { readingMCP = false }
-            } else if readingFeatures {
+            if readingFeatures {
                 WebKitFeaturesPage { readingFeatures = false }
             } else {
                 page
@@ -28,7 +24,6 @@ struct AdvancedSettings: View {
         }
         .onChange(of: highlight, initial: true) { _, anchor in
             guard let anchor, anchor.hasPrefix("advanced.") else { return }
-            readingMCP = anchor == "advanced.mcp"
             readingFeatures = anchor == "advanced.features"
         }
     }
@@ -96,18 +91,6 @@ struct AdvancedSettings: View {
                             .focused($customFieldFocused)
                     }
                 }
-            }
-        }
-
-        if mcpServer != nil {
-            SettingsCard {
-                DrillInRow(
-                    title: "External connections", symbol: "cable.connector",
-                    caption: "Connect an external assistant to tabs you choose."
-                ) {
-                    readingMCP = true
-                }
-                .settingsAnchor("advanced.mcp")
             }
         }
 

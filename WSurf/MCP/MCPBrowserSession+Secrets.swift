@@ -61,7 +61,7 @@ extension MCPBrowserSession {
     func secretEntryRefusal(_ entry: SecretEntry, tab: BrowserTab) -> CallTool.Result? {
         guard allowsPasswordEntry(for: tab) else {
             return failure(
-                "Password and secret entry requires Control and Allow password entry in Settings › Connected apps. Paired apps also need their own opt-in. Nothing was typed.",
+                "Password and secret entry requires Control and Allow password entry in Settings → MCP & AI. Paired apps also need their own opt-in. Nothing was typed.",
                 code: .accessDenied)
         }
         for value in entry.values {

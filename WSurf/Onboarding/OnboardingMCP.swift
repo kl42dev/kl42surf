@@ -21,7 +21,7 @@ extension OnboardingUI {
 
         private var otherAgentsCaption: LocalizedStringResource {
             if trustStore.isAvailable {
-                return "Copy a paired configuration for any other MCP client. Manage permissions later in Settings → Advanced → External connections."
+                return "Copy a paired configuration for any other MCP client. Manage permissions later in Settings → MCP & AI."
             }
             return "Pairing isn’t available because kl42 Surf can’t reach its secure storage. Apps ask for approval each time they connect."
         }
@@ -55,7 +55,7 @@ extension OnboardingUI {
                 .padding(.top, 20)
 
                 SettingsCard {
-                    MCPClientSetupRows(trustStore: trustStore)
+                    MCPClientSetupRows(server: server)
 
                     RowSeparator()
 

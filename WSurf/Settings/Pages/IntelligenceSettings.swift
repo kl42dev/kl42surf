@@ -128,7 +128,7 @@ private struct AssistantOverview: View {
             .settingsAnchor("privacy.assistant")
         }
 
-        ConnectedAppsSection(model: model, trustStore: coordinator.mcpServer.trustStore)
+        MCPAndAISettingsSection(coordinator: coordinator)
 
         Footnote(AIDisclosure.settingsCaption)
     }

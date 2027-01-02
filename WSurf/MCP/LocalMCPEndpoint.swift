@@ -7,6 +7,7 @@ import Darwin
 import Foundation
 import MCP
 import Network
+import os
 
 nonisolated enum LocalMCPEndpoint {
     static var directory: String {
@@ -84,14 +85,18 @@ final class LocalMCPListener {
     private let listener: NWListener
     private let lock: Int32
     private let path: String
+    private let onInvalidated: (@MainActor () -> Void)?
+    private let settled = OSAllocatedUnfairLock(initialState: false)
     private var stopped = false
 
     init(
         path: String = LocalMCPEndpoint.path,
         lockName: String = "server.lock",
+        onInvalidated: (@MainActor () -> Void)? = nil,
         accept: @escaping @MainActor (NWConnection) -> Void
     ) throws {
         self.path = path
+        self.onInvalidated = onInvalidated
         lock = try LocalMCPEndpoint.lockDirectory(URL(fileURLWithPath: path).deletingLastPathComponent().path, lockName: lockName)
         unlink(path)
         let parameters = NWParameters.tcp
@@ -102,28 +107,82 @@ final class LocalMCPListener {
             close(lock)
             throw error
         }
-        listener.newConnectionHandler = { connection in
-            Task { @MainActor in accept(connection) }
+        listener.newConnectionHandler = { [weak self] connection in
+            Task { @MainActor [weak self] in
+                guard let self, !self.stopped else {
+                    connection.cancel()
+                    return
+                }
+                accept(connection)
+            }
         }
     }
 
     func start() async throws {
+        let settled = self.settled
+        let invalidationNotified = OSAllocatedUnfairLock(initialState: false)
         try await withCheckedThrowingContinuation { (ready: CheckedContinuation<Void, any Error>) in
-            listener.stateUpdateHandler = { [listener, path] state in
+            listener.stateUpdateHandler = { [weak self, weak listener, path] state in
                 switch state {
                 case .ready:
-                    listener.stateUpdateHandler = nil
+                    let shouldResume = settled.withLock { already in
+                        guard !already else { return false }
+                        already = true
+                        return true
+                    }
+                    guard shouldResume else { return }
                     if chmod(path, 0o600) == 0 {
                         ready.resume()
                     } else {
+                        listener?.stateUpdateHandler = nil
                         ready.resume(throwing: LocalMCPEndpoint.failure())
                     }
                 case .failed(let error), .waiting(let error):
-                    listener.stateUpdateHandler = nil
-                    ready.resume(throwing: error)
+                    let shouldResume = settled.withLock { already in
+                        guard !already else { return false }
+                        already = true
+                        return true
+                    }
+                    if shouldResume {
+                        listener?.stateUpdateHandler = nil
+                        ready.resume(throwing: error)
+                        return
+                    }
+                    let notify = invalidationNotified.withLock { sent in
+                        guard !sent else { return false }
+                        sent = true
+                        return true
+                    }
+                    if notify {
+                        listener?.stateUpdateHandler = nil
+                        Task { @MainActor [weak self] in
+                            guard let self, !self.stopped else { return }
+                            self.onInvalidated?()
+                        }
+                    }
                 case .cancelled:
-                    listener.stateUpdateHandler = nil
-                    ready.resume(throwing: CancellationError())
+                    let shouldResume = settled.withLock { already in
+                        guard !already else { return false }
+                        already = true
+                        return true
+                    }
+                    if shouldResume {
+                        listener?.stateUpdateHandler = nil
+                        ready.resume(throwing: CancellationError())
+                        return
+                    }
+                    let notify = invalidationNotified.withLock { sent in
+                        guard !sent else { return false }
+                        sent = true
+                        return true
+                    }
+                    if notify {
+                        listener?.stateUpdateHandler = nil
+                        Task { @MainActor [weak self] in
+                            guard let self, !self.stopped else { return }
+                            self.onInvalidated?()
+                        }
+                    }
                 default:
                     break
                 }
@@ -135,6 +194,10 @@ final class LocalMCPListener {
     func stop() {
         guard !stopped else { return }
         stopped = true
+        listener.newConnectionHandler = nil
+        if settled.withLock({ $0 }) {
+            listener.stateUpdateHandler = nil
+        }
         listener.cancel()
         unlink(path)
         close(lock)

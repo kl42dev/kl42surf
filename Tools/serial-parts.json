@@ -265,6 +265,7 @@
    "MCPChromiumStandbyTests",
    "MCPClientInstallerTests",
    "MCPCompareTabsTests",
+   "MCPConnectionsManagementTests",
    "MCPDOMEditTests",
    "MCPDefaultAccessPolicyTests",
    "MCPDeveloperAccessTests",

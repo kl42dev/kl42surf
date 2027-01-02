@@ -769,11 +769,11 @@ final class MCPAgentWindowRegistry {
             return
         case .development:
             guard client.standing == .development || client.standing == .developer else {
-                throw MCPAgentWindowError(.denied, "Development access requires Development or Developer standing in Connected apps.")
+                throw MCPAgentWindowError(.denied, "Development access requires Development or Developer standing in Settings → MCP & AI.")
             }
         case .developer:
             guard client.standing == .developer else {
-                throw MCPAgentWindowError(.denied, "Developer access requires Developer standing in Connected apps.")
+                throw MCPAgentWindowError(.denied, "Developer access requires Developer standing in Settings → MCP & AI.")
             }
         }
     }

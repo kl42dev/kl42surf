@@ -16,6 +16,7 @@ actor LocalMCPTransport: Transport {
     private let continuation: AsyncThrowingStream<Data, any Error>.Continuation
     private var reader: Task<Void, Never>?
     private var connected = false
+    private(set) var didReachReady = false
     private let onDisconnect: (@Sendable () async -> Void)?
     private let hello: Data?
     private let onHello: (@Sendable (String?) async -> Void)?
@@ -77,6 +78,7 @@ actor LocalMCPTransport: Transport {
             }
             connection.start(queue: queue)
         }
+        didReachReady = true
         if let hello {
             try await send(hello)
         }

@@ -7,9 +7,13 @@ import AppKit
 import SwiftUI
 
 struct MCPClientSetupRows: View {
-    let trustStore: MCPTrustStore
+    let server: BrowserMCPServer
     @State private var targets: [MCPClientTarget] = []
     @State private var installer = MCPClientInstaller()
+
+    private var trustStore: MCPTrustStore {
+        server.trustStore
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -17,7 +21,7 @@ struct MCPClientSetupRows: View {
                 if target.id != targets.first?.id {
                     RowSeparator()
                 }
-                MCPClientSetupRow(target: target, installer: installer, trustStore: trustStore)
+                MCPClientSetupRow(target: target, installer: installer, server: server)
             }
         }
         .task {
@@ -30,7 +34,7 @@ struct MCPClientSetupRows: View {
 private struct MCPClientSetupRow: View {
     let target: MCPClientTarget
     let installer: MCPClientInstaller
-    let trustStore: MCPTrustStore
+    let server: BrowserMCPServer
     @State private var selectedURL: URL?
     @State private var message: String?
     @State private var backupURL: URL?
@@ -38,6 +42,10 @@ private struct MCPClientSetupRow: View {
     @State private var installation = MCPClientInstallation.absent
     @State private var isChecking = true
     @State private var refreshID = UUID()
+
+    private var trustStore: MCPTrustStore {
+        server.trustStore
+    }
 
     var body: some View {
         DetailRow(verbatimTitle: target.kind.name, verbatimCaption: caption) {
@@ -125,6 +133,9 @@ private struct MCPClientSetupRow: View {
                 } else {
                     backupURL = try await installer.install(destination, command: MCPClientConfiguration.command).backupURL
                 }
+                if !server.isEnabled {
+                    server.setEnabled(true)
+                }
             } catch {
                 failure = error.localizedDescription
             }
@@ -186,6 +197,11 @@ final class MCPConfigurationCopier {
     /// Confirmation note shown after copying a configuration; cleared automatically.
     private(set) var notice: String?
     @ObservationIgnored private var clearTask: Task<Void, Never>?
+    @ObservationIgnored private let copyHandler: ((String, Bool) -> Void)?
+
+    init(copyHandler: ((String, Bool) -> Void)? = nil) {
+        self.copyHandler = copyHandler
+    }
 
     func buttonTitle(for trustStore: MCPTrustStore) -> LocalizedStringResource {
         if trustStore.isAvailable {
@@ -200,6 +216,9 @@ final class MCPConfigurationCopier {
             namingConfiguration = true
         } else {
             copy(server.configuration, concealed: false)
+            if !server.isEnabled {
+                server.setEnabled(true)
+            }
             failure = nil
             showNotice(String(localized: "Copied"))
         }
@@ -210,6 +229,9 @@ final class MCPConfigurationCopier {
             let token = try MCPPairing.makeToken()
             try server.trustStore.pair(token: token, name: configurationName, kind: nil)
             copy(server.configuration(pairedWith: token), concealed: true)
+            if !server.isEnabled {
+                server.setEnabled(true)
+            }
             failure = nil
             showNotice(String(localized: "Copied. It leaves the clipboard in a minute."))
         } catch {
@@ -230,6 +252,10 @@ final class MCPConfigurationCopier {
     }
 
     private func copy(_ configuration: String, concealed: Bool) {
+        if let copyHandler {
+            copyHandler(configuration, concealed)
+            return
+        }
         if concealed {
             // The pairing token is a secret: for this Mac only, concealed from clipboard managers, and gone after a minute or at quit.
             SecretClipboard.shared.copy(configuration, from: .mcp)

@@ -13,6 +13,11 @@ import Observation
 @MainActor
 @Observable
 final class ExternalActivityLog: Identifiable {
+    enum ConnectionKind: String, Equatable, Sendable {
+        case mcp
+        case hostBridge
+    }
+
     struct Entry: Identifiable, Equatable {
         enum Event: Equatable {
             case tool(String)
@@ -47,12 +52,25 @@ final class ExternalActivityLog: Identifiable {
     static let titleLimit = 80
 
     let id = UUID()
+    let kind: ConnectionKind
+    let startedAt: Date
+    var endedAt: Date?
     /// The client's name as the user sees it. The session keeps it current because a client names itself after connecting.
     var client: String
     private(set) var entries: [Entry] = []
 
-    init(client: String = "") {
+    var lastActivityDate: Date {
+        entries.last?.date ?? endedAt ?? startedAt
+    }
+
+    init(client: String = "", kind: ConnectionKind = .mcp, startedAt: Date = Date()) {
         self.client = client
+        self.kind = kind
+        self.startedAt = startedAt
+    }
+
+    func clear() {
+        entries.removeAll()
     }
 
     /// `scrub` is applied to the tab title, target and note before they are kept: a page can echo what an agent typed into its

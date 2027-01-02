@@ -10,19 +10,35 @@ import Observation
 @MainActor
 @Observable
 final class MCPAgentWindowBridge {
+    struct ActiveConnection: Identifiable {
+        let id: UUID
+        let pairedClientId: UUID
+        let hostName: String
+        let connectedAt: Date
+        var completedCalls: Int
+        var lastActionTitle: String?
+        let activity: ExternalActivityLog
+    }
+
     private(set) var isListening = false
     private(set) var status: String?
+    private(set) var activeConnections: [ActiveConnection] = []
 
     @ObservationIgnored let endpoint: String
     @ObservationIgnored let trustStore: MCPTrustStore
     @ObservationIgnored let registry: MCPAgentWindowRegistry
+    @ObservationIgnored var maxConnections: Int = BrowserMCPServer.defaultMaxConnections
+    @ObservationIgnored var onLogEnded: ((ExternalActivityLog) -> Void)?
     @ObservationIgnored private let authTimeout: Duration
     @ObservationIgnored private var listener: LocalMCPListener?
+    @ObservationIgnored private var startTask: Task<Void, Never>?
+    @ObservationIgnored private var recoveryTask: Task<Void, Never>?
     @ObservationIgnored private var pendingConnections: [UUID: BridgeClientConnection] = [:]
     @ObservationIgnored private var authenticatedConnections: [UUID: BridgeClientConnection] = [:]
     @ObservationIgnored private var generation = UUID()
     @ObservationIgnored static let maxPendingConnections = 8
-    @ObservationIgnored static let maxAuthenticatedConnections = 8
+    @ObservationIgnored private static let startRetryDelays: [Duration] = [.milliseconds(150), .milliseconds(300), .milliseconds(600)]
+    @ObservationIgnored private static let recoveryDelay: Duration = .milliseconds(500)
 
     init(
         endpoint: String = LocalMCPEndpoint.hostBridgePath,
@@ -46,38 +62,97 @@ final class MCPAgentWindowBridge {
     }
 
     func start() {
-        guard listener == nil else { return }
+        guard listener == nil, startTask == nil else { return }
+        recoveryTask?.cancel()
+        recoveryTask = nil
         status = nil
         let started = generation
-        Task { [weak self] in
-            guard let self, started == generation, listener == nil else { return }
-            do {
-                let listener = try LocalMCPListener(path: endpoint, lockName: "host-bridge.lock") { [weak self] connection in
-                    self?.accept(connection)
+        startTask = Task { [weak self] in
+            defer {
+                if let self, self.generation == started {
+                    self.startTask = nil
                 }
-                self.listener = listener
-                try await listener.start()
-                guard started == generation else { return }
+            }
+            await self?.startWithRetry(generation: started)
+        }
+    }
+
+    private func startWithRetry(generation started: UUID) async {
+        for attempt in 0...Self.startRetryDelays.count {
+            guard !Task.isCancelled, started == generation, listener == nil else { return }
+            var candidate: LocalMCPListener?
+            do {
+                let created = try LocalMCPListener(
+                    path: endpoint,
+                    lockName: "host-bridge.lock",
+                    onInvalidated: { [weak self] in
+                        self?.handleListenerInvalidated(generation: started)
+                    },
+                    accept: { [weak self] connection in
+                        self?.accept(connection)
+                    }
+                )
+                candidate = created
+                listener = created
+                try await created.start()
+                guard started == generation else {
+                    created.stop()
+                    return
+                }
                 isListening = true
+                status = nil
+                return
             } catch {
+                candidate?.stop()
+                if listener === candidate {
+                    listener = nil
+                }
                 guard started == generation else { return }
+                if attempt < Self.startRetryDelays.count {
+                    try? await Task.sleep(for: Self.startRetryDelays[attempt])
+                    continue
+                }
                 stop()
                 status = "Could not start the host bridge."
             }
         }
     }
 
+    private func handleListenerInvalidated(generation started: UUID) {
+        guard started == generation else { return }
+        listener?.stop()
+        listener = nil
+        isListening = false
+        recoveryTask?.cancel()
+        recoveryTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.recoveryDelay)
+            guard let self, !Task.isCancelled, started == self.generation, self.listener == nil else { return }
+            self.start()
+        }
+    }
+
     func stop() {
         generation = UUID()
+        startTask?.cancel()
+        startTask = nil
+        recoveryTask?.cancel()
+        recoveryTask = nil
         isListening = false
+        status = nil
         listener?.stop()
         listener = nil
         // Tear down all active window tokens and sessions so disabling MCP leaves no usable windowToken behind.
         registry.teardownAll()
-        let active = Array(pendingConnections.values) + Array(authenticatedConnections.values)
+        let pending = Array(pendingConnections.values)
         pendingConnections.removeAll()
-        authenticatedConnections.removeAll()
-        for client in active {
+        let activeIDs = Array(authenticatedConnections.keys)
+        var endedClients: [BridgeClientConnection] = []
+        for id in activeIDs {
+            if let client = finishAuthenticatedConnection(id) {
+                endedClients.append(client)
+            }
+        }
+        for client in pending + endedClients {
             Task { await client.close() }
         }
     }
@@ -87,18 +162,49 @@ final class MCPAgentWindowBridge {
         registry.revokeClient(clientID)
     }
 
-    private func disconnectConnections(clientID: UUID) {
-        let matching = authenticatedConnections.values.filter { $0.pairedClientId == clientID }
-        for client in matching {
-            authenticatedConnections.removeValue(forKey: client.id)
+    func disconnectConnection(id: UUID) {
+        guard let client = finishAuthenticatedConnection(id) else { return }
+        if let pairedClientId = client.pairedClientId {
+            cancelOperationsIfClientDisconnected(pairedClientId)
+        }
+        Task { await client.close() }
+    }
+
+    func disconnectAllConnections() {
+        let ids = Array(authenticatedConnections.keys)
+        var clients: [BridgeClientConnection] = []
+        var affectedPairedIDs: Set<UUID> = []
+        for id in ids {
+            if let client = finishAuthenticatedConnection(id) {
+                if let pairedClientId = client.pairedClientId {
+                    affectedPairedIDs.insert(pairedClientId)
+                }
+                clients.append(client)
+            }
+        }
+        for pairedClientId in affectedPairedIDs {
+            cancelOperationsIfClientDisconnected(pairedClientId)
+        }
+        for client in clients {
             Task { await client.close() }
+        }
+    }
+
+    private func disconnectConnections(clientID: UUID) {
+        let matchingIDs = authenticatedConnections.compactMap { id, client in
+            client.pairedClientId == clientID ? id : nil
+        }
+        for id in matchingIDs {
+            if let client = finishAuthenticatedConnection(id) {
+                Task { await client.close() }
+            }
         }
     }
 
     // MARK: - Private
 
     private func accept(_ rawConnection: NWConnection) {
-        guard pendingConnections.count < Self.maxPendingConnections else {
+        guard listener != nil, pendingConnections.count < Self.maxPendingConnections else {
             rawConnection.cancel()
             return
         }
@@ -129,7 +235,7 @@ final class MCPAgentWindowBridge {
         guard let paired = trustStore.authenticate(token: hello.token),
               !paired.paused,
               !registry.isClientStopped(paired.id),
-              authenticatedConnections.count < Self.maxAuthenticatedConnections,
+              authenticatedConnections.count < BrowserMCPServer.clampedMaxConnections(maxConnections),
               let client = pendingConnections.removeValue(forKey: connectionId)
         else {
             return nil
@@ -139,6 +245,18 @@ final class MCPAgentWindowBridge {
         let resolvedName = verifiedName.isEmpty ? "Agent" : verifiedName
         client.markAuthenticated(pairedClientId: paired.id, hostName: resolvedName)
         authenticatedConnections[connectionId] = client
+        let activity = ExternalActivityLog(client: resolvedName, kind: .hostBridge)
+        activeConnections.append(
+            ActiveConnection(
+                id: connectionId,
+                pairedClientId: paired.id,
+                hostName: resolvedName,
+                connectedAt: activity.startedAt,
+                completedCalls: 0,
+                lastActionTitle: nil,
+                activity: activity
+            )
+        )
         return (paired.id, resolvedName)
     }
 
@@ -171,6 +289,7 @@ final class MCPAgentWindowBridge {
             return MCPAgentBridgeProtocol.responseErrorLine(id: requestId, code: .unauthorized, message: "Client trust was revoked, paused, or stopped.")
         }
         trustStore.touch(pairedClientId)
+        let started = ContinuousClock.now
         do {
             let result = try await dispatch(
                 op: op,
@@ -178,10 +297,31 @@ final class MCPAgentWindowBridge {
                 pairedClientId: pairedClientId,
                 hostName: hostName
             )
+            recordActivity(
+                connectionId: connectionId,
+                op: op,
+                params: params,
+                outcome: .succeeded,
+                started: started
+            )
             return MCPAgentBridgeProtocol.responseSuccessLine(id: requestId, result: result)
         } catch let error as MCPAgentWindowError {
+            recordActivity(
+                connectionId: connectionId,
+                op: op,
+                params: params,
+                outcome: error.code == .cancelled ? .stopped : .failed,
+                started: started
+            )
             return MCPAgentBridgeProtocol.responseErrorLine(id: requestId, code: error.code, message: error.message)
         } catch {
+            recordActivity(
+                connectionId: connectionId,
+                op: op,
+                params: params,
+                outcome: .failed,
+                started: started
+            )
             return MCPAgentBridgeProtocol.responseErrorLine(id: requestId, code: .internalError, message: error.localizedDescription)
         }
     }
@@ -242,14 +382,159 @@ final class MCPAgentWindowBridge {
         }
     }
 
-    private func connectionDidClose(_ connectionId: UUID) {
-        pendingConnections.removeValue(forKey: connectionId)
+    private func recordActivity(
+        connectionId: UUID,
+        op: String,
+        params: [String: Any],
+        outcome: ExternalActivityLog.Entry.Outcome,
+        started: ContinuousClock.Instant
+    ) {
+        guard let index = activeConnections.firstIndex(where: { $0.id == connectionId }) else { return }
+        let elapsed = started.duration(to: .now).components
+        let milliseconds = max(0, Int(elapsed.seconds) * 1_000 + Int(elapsed.attoseconds / 1_000_000_000_000_000))
+        let toolName = Self.activityToolName(op: op, params: params)
+        let target = Self.activityTarget(op: op, params: params)
+        let detail = Self.activityDetail(params: params)
+        activeConnections[index].completedCalls += 1
+        activeConnections[index].lastActionTitle = Self.activityTitle(op: op, toolName: toolName)
+        activeConnections[index].activity.record(
+            tool: toolName,
+            target: target,
+            outcome: outcome,
+            detail: detail,
+            milliseconds: milliseconds
+        )
+    }
+
+    private static let knownOperations: Set<String> = [
+        "openAgentWindow",
+        "closeAgentWindow",
+        "setOwner",
+        "listTabs",
+        "invokePreview",
+    ]
+
+    private static let knownPreviewOperations: Set<String> = [
+        "open",
+        "status",
+        "close",
+        "snapshot",
+        "navigate",
+        "act",
+        "evaluate",
+        "wait_for",
+        "resize",
+        "set_appearance",
+        "dialog",
+        "set_engine",
+    ]
+
+    private static func activityToolName(op: String, params: [String: Any]) -> String {
+        if op == "invokePreview" {
+            if let operation = params["operation"] as? String, knownPreviewOperations.contains(operation) {
+                return "preview.\(operation)"
+            }
+            return "invokePreview"
+        }
+        return knownOperations.contains(op) ? op : "unknownOperation"
+    }
+
+    static func activityTitle(op: String, toolName: String) -> String {
+        if let known = MCPBrowserSession.actionTitle(forTool: toolName) {
+            return known
+        }
+        return switch toolName {
+        case "openAgentWindow":
+            String(localized: "Open agent window")
+        case "closeAgentWindow":
+            String(localized: "Close agent window")
+        case "setOwner":
+            String(localized: "Change tab owner")
+        case "listTabs":
+            String(localized: "List tabs")
+        case "invokePreview":
+            String(localized: "Preview action")
+        case "preview.open":
+            String(localized: "Open preview")
+        case "preview.status":
+            String(localized: "Check preview status")
+        case "preview.close":
+            String(localized: "Close preview")
+        case "preview.snapshot":
+            String(localized: "Read preview page")
+        case "preview.navigate":
+            String(localized: "Navigate preview")
+        case "preview.act":
+            String(localized: "Act in preview")
+        case "preview.evaluate":
+            String(localized: "Run script in preview")
+        case "preview.wait_for":
+            String(localized: "Wait in preview")
+        case "preview.resize":
+            String(localized: "Resize preview")
+        case "preview.set_appearance":
+            String(localized: "Change preview appearance")
+        case "preview.dialog":
+            String(localized: "Handle preview dialog")
+        case "preview.set_engine":
+            String(localized: "Switch preview engine")
+        case "unknownOperation":
+            String(localized: "Unknown request")
+        default:
+            toolName
+        }
+    }
+
+    private static func activityTarget(op: String, params: [String: Any]) -> String? {
+        let nested = params["params"] as? [String: Any]
+        if let rawTitle = params["title"] as? String ?? params["threadTitle"] as? String ?? nested?["title"] as? String {
+            let cleaned = MCPAgentBridgeProtocol.cleanText(rawTitle, maxLength: ExternalActivityLog.targetLimit)
+            if !cleaned.isEmpty {
+                return cleaned
+            }
+        }
+        if op == "setOwner", let owner = params["owner"] as? String, let valid = AgentWindowOwner(rawValue: owner) {
+            return valid.rawValue
+        }
+        return nil
+    }
+
+    private static func activityDetail(params: [String: Any]) -> String? {
+        if let rawURL = params["url"] as? String, let host = URL(string: rawURL)?.host(), !host.isEmpty {
+            return host
+        }
+        if let nested = params["params"] as? [String: Any],
+           let rawURL = nested["url"] as? String,
+           let host = URL(string: rawURL)?.host(), !host.isEmpty {
+            return host
+        }
+        return nil
+    }
+
+    private func finishAuthenticatedConnection(_ connectionId: UUID) -> BridgeClientConnection? {
         let closedClient = authenticatedConnections.removeValue(forKey: connectionId)
-        guard let pairedClientId = closedClient?.pairedClientId else { return }
+        if let index = activeConnections.firstIndex(where: { $0.id == connectionId }) {
+            let record = activeConnections.remove(at: index)
+            record.activity.endedAt = Date()
+            if !record.activity.entries.isEmpty {
+                onLogEnded?(record.activity)
+            }
+        }
+        return closedClient
+    }
+
+    private func cancelOperationsIfClientDisconnected(_ pairedClientId: UUID) {
         let stillConnected = authenticatedConnections.values.contains { $0.pairedClientId == pairedClientId }
         if !stillConnected {
             registry.cancelInFlightOperations(for: pairedClientId)
         }
+    }
+
+    private func connectionDidClose(_ connectionId: UUID) {
+        pendingConnections.removeValue(forKey: connectionId)
+        let closedClient = finishAuthenticatedConnection(connectionId)
+        guard let pairedClientId = closedClient?.pairedClientId else { return }
+        cancelOperationsIfClientDisconnected(pairedClientId)
     }
 
     private func enforceTrustStoreState() {

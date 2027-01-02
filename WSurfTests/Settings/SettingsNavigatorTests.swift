@@ -12,7 +12,7 @@ import Testing
 struct SettingsNavigatorTests {
     @Test func categoryRawValuesAreStable() {
         let expected = [
-            "general", "appearance", "search", "provider", "profiles", "sync",
+            "general", "appearance", "search", "provider", "connections", "profiles", "sync",
             "privacy", "autofill", "websites", "downloads", "extensions", "advanced", "experiments", "about",
         ]
         #expect(SettingsCategory.allCases.map(\.rawValue) == expected)
@@ -30,6 +30,15 @@ struct SettingsNavigatorTests {
     @Test func theProviderPageIsTitledAssistant() {
         #expect(String(localized: SettingsCategory.provider.title) == "Assistant")
         #expect(SettingsCategory.provider.id == "provider")
+    }
+
+    @Test func connectionsPageIsDedicatedToMCPAndAI() throws {
+        let connections = try #require(SettingsCategory(rawValue: "connections"))
+        #expect(String(localized: connections.title) == "MCP & AI")
+        #expect(connections.group == .intelligence)
+        for keyword in ["mcp", "ai", "history", "limit", "codex", "claude"] {
+            #expect(connections.matches(keyword), "\(keyword)")
+        }
     }
 
     @Test func profilesIsReachedFromTheProfileBlockNotAGroup() {

@@ -71,7 +71,8 @@ final class SettingsWorkspace {
     }
 
     func reveal(_ anchor: String) {
-        guard let entry = SettingsIndex.all.first(where: { $0.id == anchor }) else { return }
+        let normalized = anchor == "advanced.mcp" ? "connections.mcp" : anchor
+        guard let entry = SettingsIndex.all.first(where: { $0.id == normalized }) else { return }
         open(entry)
     }
 
@@ -106,11 +107,12 @@ extension AppCoordinator {
     /// Opens Settings at the page and sub-page of one `SettingsIndex` entry, such as "autofill.inputHistory". `SettingsView` takes
     /// `pendingSettingsAnchor`, so this works whether the Settings page is open already or is created by this call.
     func openSettings(revealing anchor: String) {
-        guard let entry = SettingsIndex.all.first(where: { $0.id == anchor }) else {
+        let normalized = anchor == "advanced.mcp" ? "connections.mcp" : anchor
+        guard let entry = SettingsIndex.all.first(where: { $0.id == normalized }) else {
             openSettings()
             return
         }
-        pendingSettingsAnchor = anchor
+        pendingSettingsAnchor = normalized
         openSettings(entry.category)
     }
 }
@@ -138,6 +140,10 @@ struct SettingsView: View {
         let active = coordinator.browser.downloads.activeCount
         if active > 0 {
             badges[.downloads] = "\(active)"
+        }
+        let activeConnections = coordinator.mcpServer.activeConnectionCount
+        if activeConnections > 0 {
+            badges[.connections] = "\(activeConnections)"
         }
         return badges
     }
@@ -213,6 +219,13 @@ private struct SettingsDetail: View {
                         AppearanceSettings(coordinator: coordinator, settings: BrowserSettings.application)
                     case .provider:
                         AssistantSettings(model: intelligence, coordinator: coordinator)
+                    case .connections:
+                        MCPSettingsPage(
+                            server: coordinator.mcpServer,
+                            profiles: coordinator.profiles,
+                            permissions: coordinator.context.sitePermissions,
+                            isPrivateProfile: coordinator.context.profile.isPrivate
+                        )
                     case .profiles:
                         ProfileSettings(coordinator: coordinator)
                     case .sync:
@@ -236,7 +249,6 @@ private struct SettingsDetail: View {
                         AdvancedSettings(
                             settings: BrowserSettings.application,
                             profileSettings: coordinator.context.settings,
-                            mcpServer: coordinator.mcpServer,
                             highlight: highlight
                         )
                     case .experiments:
